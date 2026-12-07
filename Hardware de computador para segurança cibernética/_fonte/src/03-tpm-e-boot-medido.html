@@ -1,0 +1,87 @@
+<!--title: TPM e boot medido | Como um chip guarda a chave do seu disco e só a entrega se o boot foi exatamente o esperado.-->
+<figure class="map"><svg viewBox="0 0 700 190" role="img" aria-label="Mapa: cadeia de boot em cima registrando medições no TPM; TPM libera a chave do BitLocker e assina relatório para servidor de atestação">
+<rect class="bx2" x="10" y="14" width="150" height="44" rx="4"/><text x="85" y="41" text-anchor="middle">Firmware (CRTM)</text>
+<rect class="bx" x="190" y="14" width="150" height="44" rx="4"/><text x="265" y="41" text-anchor="middle">Bootloader</text>
+<rect class="bx" x="370" y="14" width="150" height="44" rx="4"/><text x="445" y="41" text-anchor="middle">Kernel e drivers</text>
+<line class="a-ink" x1="160" y1="36" x2="188" y2="36"/><line class="a-ink" x1="340" y1="36" x2="368" y2="36"/>
+<rect class="hl" x="140" y="110" width="260" height="60" rx="4"/><text x="270" y="136" text-anchor="middle" class="t-b">TPM</text><text x="270" y="155" text-anchor="middle" class="t-s">guarda medições e chaves</text>
+<line class="a-out" x1="85" y1="58" x2="190" y2="108"/><line class="a-out" x1="265" y1="58" x2="265" y2="108"/><line class="a-out" x1="445" y1="58" x2="350" y2="108"/>
+<rect class="bx" x="470" y="96" width="220" height="36" rx="4"/><text x="580" y="119" text-anchor="middle">Chave do BitLocker</text>
+<rect class="bx" x="470" y="142" width="220" height="36" rx="4"/><text x="580" y="165" text-anchor="middle">Servidor de atestação</text>
+<line class="a-back" x1="400" y1="130" x2="468" y2="116"/><line class="a-back" x1="400" y1="150" x2="468" y2="160"/>
+</svg></figure>
+
+<h2 c="blue" i="play">O cenário</h2>
+<p>O notebook da Júlia, analista de uma empresa, tem o disco criptografado com <strong>BitLocker</strong>. Ela liga a máquina e o Windows abre direto na tela de login, sem pedir senha do disco. Prático. Mas a chave que decifra o disco precisa estar em algum lugar.</p>
+<p>Na lição 2, vimos que o Secure Boot pode ser contornado (BlackLotus). Duas perguntas: <strong>onde guardar a chave</strong> para que um ladrão não a leve junto com o disco? E, se o boot for adulterado, <strong>como alguém fica sabendo</strong>?</p>
+
+<h2 c="red" i="alert">O que quebra</h2>
+<p>Pense nas opções ingênuas, uma por uma:</p>
+<ol>
+<li><strong>Chave gravada no próprio disco.</strong> O ladrão tira o SSD, liga em outro computador e lê a chave e os dados.</li>
+<li><strong>Chave digitada a cada boot (senha longa).</strong> Funciona, mas é incômodo; e uma senha curta pode ser adivinhada por força bruta.</li>
+<li><strong>Chave liberada a qualquer boot.</strong> O atacante dá boot por um pendrive com outro sistema, ou troca o bootloader, e o sistema adulterado recebe a chave normalmente.</li>
+<li><strong>Secure Boot contornado.</strong> O Secure Boot <em>bloqueia</em> o que não confia, mas não <em>registra</em> o que rodou. Se ele falha, a máquina continua parecendo saudável para todos.</li>
+</ol>
+
+<h2 c="amber" i="search">Por que quebra</h2>
+<p>Falta uma peça que tenha três propriedades ao mesmo tempo: (a) guardar uma chave que <strong>não pode ser copiada</strong>; (b) saber <strong>o que rodou no boot</strong>, num registro que o próprio software do boot não consiga apagar; (c) só liberar a chave se esse registro bater com o esperado. Nenhum arquivo no disco e nenhum software do sistema pode oferecer isso, porque o atacante controla o disco e, talvez, o software.</p>
+
+<h2 c="purple" i="tag">O nome</h2>
+<p>Essa peça é o <strong>TPM (Trusted Platform Module)</strong>, “um cripto-processador seguro” com mecanismos físicos que o tornam resistente a adulteração. Historicamente é um chip separado soldado na placa-mãe; em implementações mais novas, fica integrado ao chipset, mas logicamente separado.</p>
+<p>O processo de registrar cada etapa do boot no TPM se chama <strong>boot medido</strong> (Measured Boot). Prender uma chave a um estado medido se chama <strong>selar</strong>. Provar esse estado a outro computador se chama <strong>atestação remota</strong>.</p>
+
+<h2 c="green" i="wrench">Como se resolve</h2>
+<figure><svg viewBox="0 0 700 210" role="img" aria-label="Boot normal: medições batem e a chave é liberada. Boot adulterado: medição diferente e o TPM recusa a chave">
+<text x="10" y="22" class="t-b">Boot normal</text>
+<rect class="bx" x="10" y="32" width="130" height="40" rx="4"/><text x="75" y="57" text-anchor="middle" class="t-s">mede bootloader</text>
+<rect class="bx" x="170" y="32" width="130" height="40" rx="4"/><text x="235" y="57" text-anchor="middle" class="t-s">mede kernel</text>
+<rect class="hl" x="330" y="32" width="150" height="40" rx="4"/><text x="405" y="57" text-anchor="middle" class="t-s">TPM: igual ao esperado</text>
+<rect class="okbx" x="510" y="32" width="180" height="40" rx="4"/><text x="600" y="57" text-anchor="middle" class="t-ok">chave liberada</text>
+<line class="a-out" x1="140" y1="52" x2="168" y2="52"/><line class="a-out" x1="300" y1="52" x2="328" y2="52"/><line class="a-back" x1="480" y1="52" x2="508" y2="52"/>
+<text x="10" y="122" class="t-b">Boot por pendrive ou bootloader trocado</text>
+<rect class="badbx" x="10" y="132" width="130" height="40" rx="4"/><text x="75" y="157" text-anchor="middle" class="t-s t-red">mede outro código</text>
+<rect class="bx" x="170" y="132" width="130" height="40" rx="4"/><text x="235" y="157" text-anchor="middle" class="t-s">mede kernel</text>
+<rect class="hl" x="330" y="132" width="150" height="40" rx="4"/><text x="405" y="157" text-anchor="middle" class="t-s">TPM: diferente</text>
+<rect class="badbx" x="510" y="132" width="180" height="40" rx="4"/><text x="600" y="150" text-anchor="middle" class="t-red">chave negada</text><text x="600" y="165" text-anchor="middle" class="t-s">pede chave de recuperação</text>
+<line class="a-bad" x1="140" y1="152" x2="168" y2="152"/><line class="a-out" x1="300" y1="152" x2="328" y2="152"/><line class="a-bad" x1="480" y1="152" x2="508" y2="152"/>
+</svg></figure>
+<div class="fix"><b>1. Chaves que não saem do chip.</b> Se uma chave no TPM foi criada como não exportável, ela “realmente não consegue sair do TPM”. O TPM usa a chave por você, sem entregá-la.<span class="rm">Remove: copiar a chave junto com o SSD.</span></div>
+<div class="fix"><b>2. Boot medido: cada etapa registra a próxima.</b> O primeiro código do firmware (CRTM) calcula o hash do próximo componente e envia essa medição ao TPM. Cada componente seguinte mede o que vai carregar antes de executá-lo. Um componente “não consegue apagar sua medição do TPM”; as medições só zeram quando a máquina reinicia. O Windows mede o kernel, os drivers ELAM e os drivers de boot.<span class="rm">Remove: um boot adulterado passar despercebido, mesmo que o Secure Boot tenha sido contornado.</span></div>
+<div class="fix"><b>3. Selar a chave do BitLocker.</b> O BitLocker cria no TPM uma chave “que só pode ser usada quando as medições do boot batem com um valor esperado”. Se outro sistema der boot ou a configuração mudar, o TPM não deixa o Windows Boot Manager usar a chave, e a Júlia precisa digitar a <strong>chave de recuperação</strong>.<span class="rm">Remove: o boot por pendrive e o bootloader trocado recebendo a chave.</span></div>
+<div class="fix"><b>4. PIN curto, mas protegido contra força bruta.</b> Depois de tentativas erradas demais, o TPM devolve um erro dizendo que não aceita mais palpites por um tempo (anti-hammering). Por isso um PIN pode ser curto e fácil de lembrar. Exigir PIN ou pendrive no boot também impede o BitLocker de carregar a chave na memória automaticamente.<span class="rm">Remove: adivinhar um PIN curto por tentativa e erro.</span></div>
+<div class="fix"><b>5. Atestação remota.</b> O TPM assina um relatório (<em>quote</em>) das medições atuais e o envia a outro sistema, que avalia se o boot foi saudável. A Microsoft oferece um serviço de Health Attestation, e soluções de gerenciamento (MDM) podem colocar em quarentena os aparelhos não saudáveis.<span class="rm">Remove: a empresa não saber que o notebook foi comprometido.</span></div>
+<div class="key"><b>Ideia-chave</b><p>O Secure Boot <em>impede</em>; o boot medido <em>registra e prova</em>. O TPM não decide o que roda: ele guarda um histórico que ninguém consegue reescrever e só usa as chaves se esse histórico estiver certo. Desde o Windows 11, aparelhos novos e atualizados precisam ter TPM 2.0. Mas atenção: no modo só-TPM, a chave vai para a RAM automaticamente a cada boot. A lição 6 mostra como isso pode ser explorado.</p></div>
+
+<h2 c="purple" i="book">Termos</h2>
+<dl class="terms">
+<div><dt>TPM</dt><dd>cripto-processador seguro, separado ou integrado ao chipset, que guarda chaves e medições do boot.<span class="avoid">Evite: “chip de criptografia do disco” (o TPM não criptografa o disco; o BitLocker faz isso).</span></dd></div>
+<div><dt>Medição</dt><dd>hash de um componente de software, registrado no TPM antes de esse componente rodar.</dd></div>
+<div><dt>Boot medido</dt><dd>processo em que cada etapa do boot mede a seguinte e envia a medição ao TPM.<span class="avoid">Evite: confundir com Secure Boot (que bloqueia em vez de registrar).</span></dd></div>
+<div><dt>CRTM</dt><dd>primeiro código do firmware, que mede incondicionalmente o próximo componente; é a raiz da cadeia de medições.</dd></div>
+<div><dt>Registradores de medição</dt><dd>registradores do TPM (os “platform configuration registers”) onde as medições ficam guardadas até o próximo reinício, sem poder ser apagadas.</dd></div>
+<div><dt>Selar</dt><dd>prender o uso de uma chave a um conjunto de medições esperado.<span class="avoid">Evite: “salvar no TPM” (não diz a condição de liberação).</span></dd></div>
+<div><dt>Anti-hammering</dt><dd>bloqueio temporário do TPM após muitas tentativas erradas de PIN.<span class="avoid">Evite: “bloqueio de conta” (é do chip, não do usuário do sistema).</span></dd></div>
+<div><dt>Atestação remota</dt><dd>envio de um relatório assinado pelo TPM com as medições para outro sistema avaliar.</dd></div>
+<div><dt>Chave de recuperação</dt><dd>chave longa do BitLocker usada quando o TPM se recusa a liberar a chave.</dd></div>
+</dl>
+
+<h2 c="teal" i="check">Verifique</h2>
+<div class="q"><p>1. Um ladrão tira o SSD do notebook da Júlia (BitLocker só com TPM) e o liga em outro computador. Consegue ler os arquivos?</p>
+<button>Sim, a chave está gravada no SSD</button><button data-ok="1">Não: a chave depende do TPM do notebook original</button><button>Sim, se o outro computador também tiver TPM</button>
+<div class="why">A chave está selada no TPM daquela placa e não pode ser exportada. O TPM de outro computador não a tem.</div></div>
+<div class="q"><p>2. Depois de uma atualização de firmware legítima, o notebook pede a chave de recuperação do BitLocker. Por quê?</p>
+<button>O TPM foi apagado</button><button data-ok="1">As medições do boot mudaram e não batem mais com o valor esperado</button><button>O Secure Boot bloqueou o Windows</button>
+<div class="why">O TPM não sabe se a mudança foi boa ou ruim; ele só compara medições. Mudou, a chave não é liberada.</div></div>
+<div class="q"><p>3. Um bootkit contornou o Secure Boot e já rodou. Ele consegue apagar do TPM a medição que o denuncia?</p>
+<button>Sim, se tiver privilégio de kernel</button><button data-ok="1">Não: medições não podem ser apagadas, só zeram no reinício</button>
+<div class="why">Por isso o boot medido complementa o Secure Boot: mesmo depois de uma falha, o histórico continua lá para a atestação remota detectar.</div></div>
+<div class="q"><p>4. Por que um PIN de 6 dígitos no boot é aceitável, se senhas de 6 dígitos costumam ser fracas?</p>
+<button>Porque o PIN é criptografado</button><button data-ok="1">Porque o TPM bloqueia novas tentativas depois de muitos erros</button><button>Porque o PIN muda a cada boot</button>
+<div class="why">O anti-hammering impede a força bruta: depois de erros demais, o TPM se recusa a aceitar palpites por um período.</div></div>
+
+<h2 c="sand" i="link">Fontes</h2>
+<ol class="src">
+<li><a href="https://learn.microsoft.com/en-us/windows/security/hardware-security/tpm/how-windows-uses-the-tpm">Microsoft Learn: How Windows uses the TPM</a> <span class="next">leia em seguida</span></li>
+<li><a href="https://learn.microsoft.com/en-us/windows/security/hardware-security/tpm/trusted-platform-module-overview">Microsoft Learn: Trusted Platform Module technology overview</a></li>
+</ol>

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Firmware UEFI e Secure Boot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#FFFFFF;--sub:#F5F7F9;--ink:#1B2632;--body:#263444;--muted:#4A5D72;--subtle:#677A8E;
+--line:#E3E8ED;--line2:#CBD3DB;--sandbg:#FCFAF7;--sandbd:#E6D5C1;--sandtx:#5B4630;--term:#5A4BD1;--termbg:#ECEAFB;
+--ok:#2F8A5B;--okbg:#E3F3EA;--bad:#B83A31;--badbg:#FBE6E3;--focus:#3767A8;--out:#3767A8;--back:#C9A96E;--err:#B83A31}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--body);font:16px/1.65 Onest,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:760px;margin:0 auto;padding:40px 16px 80px}
+h1{font-weight:700;font-size:clamp(24px,3.4vw,30px);letter-spacing:-0.03em;line-height:1.2;color:var(--ink);margin:8px 0 6px;text-wrap:balance}
+.promise{color:var(--muted);margin:0 0 22px;font-size:17px}
+.series{font:600 12px Oxanium,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--subtle)}
+.series a{color:inherit}
+h2{display:flex;align-items:center;gap:10px;font:600 12px Oxanium,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;margin:44px 0 12px;color:var(--c)}
+h2 .ic{width:26px;height:26px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--c) 12%,transparent);flex:none}
+h2 .ic svg{width:16px;height:16px;fill:none;stroke:var(--c);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+h3{font-size:20px;font-weight:600;letter-spacing:-0.03em;color:var(--ink);margin:0 0 8px;text-wrap:balance}
+p{margin:0 0 14px}
+strong{font-weight:600;color:var(--ink)}
+code,.mono{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:.9em;font-variant-numeric:tabular-nums}
+p code,li code,td code{background:var(--sub);border:1px solid var(--line);border-radius:4px;padding:0 4px}
+pre{background:#0F161E;color:#D9DFE5;border-radius:4px;padding:14px 16px;overflow:auto;margin:0 0 16px;font-size:14px;line-height:1.55}
+pre code{font-size:inherit}
+pre .c{color:#8FA3B8}
+figure{margin:6px 0 18px;border:1px solid var(--line);border-radius:4px;background:var(--bg);padding:12px}
+figure svg{display:block;width:100%;height:auto}
+figure.map{background:var(--sub)}
+svg text{font-family:Onest,system-ui,sans-serif;font-size:13px;fill:var(--body)}
+svg .t-s{font-size:11.5px;fill:var(--muted)}
+svg .t-b{font-weight:600;fill:var(--ink)}
+svg .t-m{font-family:"JetBrains Mono",Consolas,monospace;font-size:12px}
+svg .t-red{fill:var(--err)} svg .t-blue{fill:var(--out)} svg .t-sand{fill:var(--sandtx)} svg .t-ok{fill:var(--ok)}
+svg .bx{fill:var(--bg);stroke:var(--line2);stroke-width:1}
+svg .bx2{fill:var(--sub);stroke:var(--line2);stroke-width:1}
+svg .hl{fill:var(--sandbg);stroke:#C9A96E;stroke-width:1.5}
+svg .badbx{fill:var(--badbg);stroke:var(--err);stroke-width:1.2}
+svg .okbx{fill:var(--okbg);stroke:var(--ok);stroke-width:1.2}
+svg .zone{fill:none;stroke:var(--line2);stroke-dasharray:4 4}
+svg .a-out{stroke:var(--out);stroke-width:1.6;fill:none;marker-end:url(#m-out)}
+svg .a-back{stroke:var(--back);stroke-width:1.6;fill:none;marker-end:url(#m-back)}
+svg .a-bad{stroke:var(--err);stroke-width:1.6;fill:none;marker-end:url(#m-bad)}
+svg .a-ink{stroke:var(--muted);stroke-width:1.3;fill:none;marker-end:url(#m-ink)}
+svg .dash{stroke-dasharray:5 4}
+.key{background:var(--sandbg);border:1px solid var(--sandbd);border-radius:4px;padding:14px 16px;margin:4px 0 18px}
+.key b{display:block;color:var(--sandtx);font-weight:600;margin-bottom:4px}
+.key p:last-child{margin:0}
+table{width:100%;border-collapse:collapse;margin:0 0 18px;font-size:15px}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--sub);color:var(--ink);font-weight:500}
+td.n{font-family:"JetBrains Mono",Consolas,monospace;font-variant-numeric:tabular-nums}
+ol,ul{padding-left:22px;margin:0 0 16px} li{margin:0 0 6px}
+.fix{border:1px solid var(--line);border-radius:4px;padding:12px 14px;margin:0 0 10px}
+.fix b{color:var(--ink);font-weight:600}
+.fix .rm{display:block;color:var(--ok);font-size:14px;margin-top:4px}
+dl.terms{margin:0}
+dl.terms div{border-top:1px solid var(--line);padding:9px 0}
+dl.terms dt{color:var(--term);font-weight:600;display:inline}
+dl.terms dt::after{content:" — ";color:var(--subtle);font-weight:400}
+dl.terms dd{display:inline;margin:0}
+dl.terms .avoid{display:block;color:var(--subtle);font-size:14px}
+.q{border:1px solid var(--line);border-radius:4px;padding:14px;margin:0 0 14px}
+.q p{color:var(--ink);font-weight:500}
+.q button{display:block;width:100%;text-align:left;background:var(--bg);color:var(--body);border:1px solid var(--line2);border-radius:4px;padding:9px 12px;margin:0 0 8px;font:inherit;cursor:pointer}
+.q button:hover{background:var(--sub)}
+.q button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.q button.right{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.q button.wrong{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+.q .why{display:none;border-top:1px solid var(--line);padding-top:10px;margin-top:4px}
+.q.done .why{display:block}
+.src li .next{display:inline-block;background:var(--sandbg);border:1px solid var(--sandbd);color:var(--sandtx);border-radius:4px;font-size:12px;padding:0 6px;margin-left:6px}
+a{color:var(--focus)}
+nav.pn{display:flex;justify-content:space-between;gap:12px;margin-top:48px;border-top:1px solid var(--line);padding-top:16px;font-size:15px}
+@media print{.q .why{display:block}.q button{break-inside:avoid}nav.pn{display:none}figure{break-inside:avoid}}
+</style></head><body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<marker id="m-out" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#3767A8"/></marker>
+<marker id="m-back" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#C9A96E"/></marker>
+<marker id="m-bad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#B83A31"/></marker>
+<marker id="m-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#4A5D72"/></marker>
+</defs></svg><main>
+<div class="series"><a href="../index.html">Hardware para cibersegurança</a> · Lição 2 de 8</div><h1>Firmware UEFI e Secure Boot</h1><p class="promise">O que roda antes do Windows, por que um malware quer estar ali, e como a cadeia de assinaturas tenta impedir isso (e onde ela falhou).</p>
+<figure class="map"><svg viewBox="0 0 700 150" role="img" aria-label="Mapa: firmware UEFI, bootloader, kernel, drivers e ELAM, antivírus; Secure Boot destacado entre firmware e bootloader">
+<rect class="bx2" x="10" y="50" width="118" height="50" rx="4"/><text x="69" y="80" text-anchor="middle">Firmware UEFI</text>
+<rect class="hl" x="150" y="10" width="120" height="130" rx="4"/><text x="210" y="70" text-anchor="middle" class="t-b">Secure Boot</text><text x="210" y="88" text-anchor="middle" class="t-s">confere assinatura</text>
+<rect class="bx" x="292" y="50" width="104" height="50" rx="4"/><text x="344" y="80" text-anchor="middle">Bootloader</text>
+<rect class="bx" x="418" y="50" width="104" height="50" rx="4"/><text x="470" y="80" text-anchor="middle">Kernel</text>
+<rect class="bx" x="544" y="50" width="146" height="50" rx="4"/><text x="617" y="72" text-anchor="middle">Drivers, ELAM</text><text x="617" y="89" text-anchor="middle" class="t-s">depois o antivírus</text>
+<line class="a-ink" x1="128" y1="75" x2="148" y2="75"/><line class="a-ink" x1="270" y1="75" x2="290" y2="75"/><line class="a-ink" x1="396" y1="75" x2="416" y2="75"/><line class="a-ink" x1="522" y1="75" x2="542" y2="75"/>
+</svg></figure>
+
+<h2 style="--c:#3767A8"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="7,5 19,12 7,19"/></svg></span>O cenário</h2>
+<p>Você liga um notebook com Windows 11. Antes de aparecer qualquer logotipo, roda o <strong>firmware UEFI</strong>, gravado num chip da placa-mãe. Ele procura no disco um <strong>bootloader</strong>, o programa que carrega o Windows. O bootloader carrega o kernel, o kernel carrega os drivers e, só no fim, começa o antivírus (por exemplo, o Microsoft Defender).</p>
+<p>Na lição 1, vimos que o kernel controla as regras de isolamento. A pergunta agora é: <strong>quem garante que o kernel que subiu é o verdadeiro?</strong></p>
+
+<h2 style="--c:#B83A31"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 22 20H2Z"/><line x1="12" y1="10" x2="12" y2="14"/><circle cx="12" cy="17" r=".6"/></svg></span>O que quebra</h2>
+<p>Um malware com privilégio de administrador troca o bootloader do disco por uma versão dele. No próximo boot:</p>
+<figure><svg viewBox="0 0 700 140" role="img" aria-label="Boot com bootloader malicioso: o malware sobe antes do kernel e do antivírus">
+<rect class="bx2" x="10" y="40" width="130" height="50" rx="4"/><text x="75" y="70" text-anchor="middle">Firmware UEFI</text>
+<rect class="badbx" x="180" y="40" width="160" height="50" rx="4"/><text x="260" y="62" text-anchor="middle" class="t-red">Bootloader falso</text><text x="260" y="79" text-anchor="middle" class="t-s">roda primeiro</text>
+<rect class="bx" x="380" y="40" width="140" height="50" rx="4"/><text x="450" y="62" text-anchor="middle">Kernel</text><text x="450" y="79" text-anchor="middle" class="t-s t-red">já adulterado</text>
+<rect class="bx" x="560" y="40" width="130" height="50" rx="4"/><text x="625" y="62" text-anchor="middle">Antivírus</text><text x="625" y="79" text-anchor="middle" class="t-s">não vê nada</text>
+<line class="a-bad" x1="140" y1="65" x2="178" y2="65"/><line class="a-bad" x1="340" y1="65" x2="378" y2="65"/><line class="a-bad" x1="520" y1="65" x2="558" y2="65"/>
+<text x="75" y="118" text-anchor="middle" class="t-s">executa o que achar no disco</text>
+</svg></figure>
+<ol>
+<li>O firmware executa o bootloader do disco, sem perguntar de onde ele veio.</li>
+<li>O bootloader falso carrega o kernel verdadeiro, mas antes altera partes dele.</li>
+<li>Quando o antivírus inicia, o malware já está dentro do kernel e pode esconder seus arquivos e processos.</li>
+<li>Formatar o Windows nem sempre resolve, porque a peça que roda primeiro é justamente a que foi trocada.</li>
+</ol>
+
+<h2 style="--c:#B87A12"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><line x1="15.5" y1="15.5" x2="21" y2="21"/></svg></span>Por que quebra</h2>
+<p>Quem roda primeiro controla tudo que vem depois. A Microsoft explica que esse tipo de malware “inicia antes do sistema operacional” e por isso pode se esconder completamente. As defesas do Windows só começam a funcionar <em>depois</em> que o Windows carrega. Se cada etapa do boot executa a próxima sem checar nada, basta corromper uma etapa cedo para vencer todas as seguintes.</p>
+
+<h2 style="--c:#5A4BD1"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8l10 10-8 8L3 11Z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg></span>O nome</h2>
+<p>Esse malware se chama <strong>bootkit</strong> (substitui o bootloader). A Microsoft lista quatro tipos de rootkit que atacam o boot: de firmware, bootkit, de kernel e de driver.</p>
+<p>A defesa é uma <strong>cadeia de confiança</strong>: cada etapa confere a assinatura digital da próxima antes de executá-la. O primeiro elo, entre o firmware e o bootloader, se chama <strong>Secure Boot</strong>. Os elos seguintes, no Windows, são o <strong>Trusted Boot</strong> e o <strong>ELAM</strong> (Early Launch Anti-Malware).</p>
+
+<h2 style="--c:#2F8A5B"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 7a4 4 0 0 0 5 5l-8 8a2 2 0 0 1-3-3l8-8a4 4 0 0 0-2-2Z"/></svg></span>Como se resolve</h2>
+<div class="fix"><b>1. Secure Boot: o firmware só executa bootloader assinado.</b> O firmware UEFI só inicia um bootloader “assinado com um certificado confiável” (em PCs certificados para Windows, o da Microsoft) ou cuja assinatura o usuário aprovou manualmente. Segundo a Microsoft, “software não consegue mudar as configurações do Secure Boot”.<span class="rm">Remove: o bootloader falso, que não tem assinatura válida.</span></div>
+<div class="fix"><b>2. Trusted Boot: cada etapa confere a seguinte.</b> O bootloader verifica a assinatura do kernel; o kernel verifica drivers de boot e arquivos de inicialização. “Se um arquivo foi modificado, o bootloader detecta o problema e se recusa a carregar o componente corrompido.”<span class="rm">Remove: o kernel adulterado e os drivers trocados.</span></div>
+<div class="fix"><b>3. ELAM: o antimalware sobe antes dos drivers de terceiros.</b> Ele examina cada driver de boot contra uma lista de drivers confiáveis.<span class="rm">Remove: o rootkit disfarçado de driver.</span></div>
+
+<h3>Onde a corrente quebrou: BlackLotus</h3>
+<p>Em 2023, a ESET analisou o <strong>BlackLotus</strong>, um bootkit UEFI vendido em fóruns por <strong>US$ 5.000</strong> que roda “no Windows 11 totalmente atualizado com Secure Boot ativado”. Como?</p>
+<figure><svg viewBox="0 0 700 170" role="img" aria-label="BlackLotus: bootloader antigo vulnerável, mas assinado, passa no Secure Boot porque não está na lista de revogação dbx">
+<rect class="badbx" x="10" y="20" width="210" height="56" rx="4"/><text x="115" y="44" text-anchor="middle" class="t-red">Bootloader antigo</text><text x="115" y="62" text-anchor="middle" class="t-s">vulnerável, mas assinado</text>
+<rect class="hl" x="260" y="20" width="180" height="56" rx="4"/><text x="350" y="44" text-anchor="middle" class="t-b">Secure Boot</text><text x="350" y="62" text-anchor="middle" class="t-s">assinatura válida? sim</text>
+<rect class="bx2" x="480" y="20" width="210" height="56" rx="4"/><text x="585" y="44" text-anchor="middle">Lista de revogação (dbx)</text><text x="585" y="62" text-anchor="middle" class="t-s">esse binário não está lá</text>
+<line class="a-bad" x1="220" y1="48" x2="258" y2="48"/><line class="a-ink dash" x1="440" y1="48" x2="478" y2="48"/>
+<rect class="badbx" x="160" y="110" width="380" height="46" rx="4"/><text x="350" y="138" text-anchor="middle" class="t-red">CVE-2022-21894 explorada → chave própria gravada na MokList</text>
+<line class="a-bad" x1="350" y1="76" x2="350" y2="108"/>
+</svg></figure>
+<ol>
+<li>Ele explora a falha <strong>CVE-2022-21894</strong> (“baton drop”), corrigida pela Microsoft em janeiro de 2022.</li>
+<li>Só que os binários vulneráveis continuam <strong>assinados validamente</strong> e não foram adicionados à lista de revogação do UEFI (<strong>dbx</strong>). O BlackLotus traz as próprias cópias desses binários antigos, e o Secure Boot os aceita.</li>
+<li>Depois, grava a própria chave na variável <strong>MokList</strong> e passa a iniciar seu bootkit autoassinado a cada boot.</li>
+<li>O instalador desativa o BitLocker, o HVCI e o Windows Defender.</li>
+</ol>
+<p>A ESET explica por que a revogação não saiu: a falha afeta centenas de bootloaders ainda em uso, então revogá-los era, na época, “atualmente impossível”.</p>
+<div class="key"><b>Ideia-chave</b><p>O Secure Boot responde “esse código foi assinado por alguém confiável?”, e não “esse código é seguro?”. Uma assinatura só deixa de valer quando entra na lista de revogação. Além disso, o Secure Boot <em>bloqueia</em>, mas não <em>registra</em> o que rodou: quando ele é contornado, ninguém fica sabendo. Esse buraco é o tema da próxima lição, o TPM e o boot medido.</p></div>
+
+<h2 style="--c:#5A4BD1"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4Z"/><path d="M20 4h-5a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h5Z"/></svg></span>Termos</h2>
+<dl class="terms">
+<div><dt>Firmware UEFI</dt><dd>software gravado na placa-mãe que inicializa o hardware e escolhe o bootloader.<span class="avoid">Evite: chamar tudo de “BIOS” (o BIOS é o padrão antigo que o UEFI substituiu).</span></dd></div>
+<div><dt>Bootloader</dt><dd>programa no disco que o firmware executa para carregar o kernel do sistema.</dd></div>
+<div><dt>Rootkit</dt><dd>malware que roda com privilégio de kernel ou abaixo dele e se esconde do sistema.</dd></div>
+<div><dt>Bootkit</dt><dd>rootkit que substitui ou altera o bootloader para rodar antes do sistema operacional.<span class="avoid">Evite: “vírus de boot” (termo antigo e impreciso).</span></dd></div>
+<div><dt>Cadeia de confiança</dt><dd>sequência em que cada etapa do boot verifica a próxima antes de lhe passar o controle.</dd></div>
+<div><dt>Secure Boot</dt><dd>recurso do UEFI que só executa bootloaders com assinatura de um certificado confiável.<span class="avoid">Evite: “boot seguro” como sinônimo de “sem malware”.</span></dd></div>
+<div><dt>Trusted Boot</dt><dd>etapa do Windows em que o bootloader e o kernel verificam a assinatura de cada componente seguinte.</dd></div>
+<div><dt>ELAM</dt><dd>driver antimalware que o Windows carrega antes dos drivers de terceiros para avaliá-los.</dd></div>
+<div><dt>dbx</dt><dd>lista de revogação do UEFI: binários e certificados que o Secure Boot deve recusar mesmo que estejam assinados.<span class="avoid">Evite: “lista negra” (pouco preciso).</span></dd></div>
+</dl>
+
+<h2 style="--c:#0E7C86"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><polyline points="7,12 11,16 17,8"/></svg></span>Verifique</h2>
+<div class="q"><p>1. Um atacante grava no disco um bootloader que ele mesmo escreveu e assinou com um certificado gerado em casa. O Secure Boot está ativo, com as chaves de fábrica. O que acontece?</p>
+<button>O firmware executa, porque o bootloader está assinado</button><button data-ok="1">O firmware recusa: o certificado não é confiável</button><button>O Windows detecta e apaga o arquivo</button>
+<div class="why">Não basta estar assinado: a assinatura precisa vir de um certificado que o firmware confia. Um certificado caseiro não está na lista.</div></div>
+<div class="q"><p>2. Uma versão antiga e vulnerável do bootloader da Microsoft ainda tem assinatura válida. O que impede um atacante de usá-la?</p>
+<button>O patch do Windows Update</button><button data-ok="1">Adicionar esse binário à lista de revogação (dbx)</button><button>Ativar o antivírus</button>
+<div class="why">É o caso do BlackLotus: a correção de janeiro de 2022 não adiantou, porque o binário antigo continuava assinado e fora da dbx.</div></div>
+<div class="q"><p>3. Por que o antivírus que inicia junto com o Windows não consegue, sozinho, detectar um bootkit?</p>
+<button>Porque bootkits são criptografados</button><button data-ok="1">Porque o bootkit rodou antes e pode ter alterado o kernel que o antivírus usa</button><button>Porque o antivírus não tem permissão de administrador</button>
+<div class="why">Quem roda primeiro controla o que vem depois. O antivírus enxerga o sistema através de um kernel que talvez já esteja comprometido.</div></div>
+<div class="q"><p>4. Um driver de terceiros malicioso, sem assinatura, tenta carregar durante o boot. Qual mecanismo o barra primeiro?</p>
+<button>Secure Boot</button><button data-ok="1">Trusted Boot / ELAM</button><button>A MMU</button>
+<div class="why">O Secure Boot cuida da passagem firmware → bootloader. Os drivers são verificados depois, pelo kernel (Trusted Boot), e o ELAM avalia os drivers de boot.</div></div>
+
+<h2 style="--c:#8A6A3F"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1"/><path d="M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg></span>Fontes</h2>
+<ol class="src">
+<li><a href="https://learn.microsoft.com/en-us/windows/security/operating-system-security/system-security/secure-the-windows-10-boot-process">Microsoft Learn: Secure the Windows boot process</a></li>
+<li><a href="https://www.welivesecurity.com/2023/03/01/blacklotus-uefi-bootkit-myth-confirmed/">ESET (Martin Smolár): BlackLotus UEFI bootkit: Myth confirmed</a> <span class="next">leia em seguida</span></li>
+</ol>
+<nav class="pn"><a href="../01-modo-usuario-e-kernel/lesson.html">← 1. Modo usuário, modo kernel e isolamento de memória</a><a href="../03-tpm-e-boot-medido/lesson.html">3. TPM e boot medido →</a></nav></main><script>
+document.querySelectorAll('.q').forEach(function(q){
+  q.querySelectorAll('button').forEach(function(b){
+    b.addEventListener('click',function(){
+      q.querySelectorAll('button').forEach(function(x){x.classList.remove('right','wrong')});
+      b.classList.add(b.dataset.ok?'right':'wrong');
+      if(!b.dataset.ok){var r=q.querySelector('button[data-ok]');r&&r.classList.add('right')}
+      q.classList.add('done');
+    });
+  });
+});
+</script></body></html>

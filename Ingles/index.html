@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Inglês do zero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#FFFFFF;--sub:#F5F7F9;--ink:#1B2632;--body:#263444;--muted:#4A5D72;--subtle:#677A8E;
+--line:#E3E8ED;--line2:#CBD3DB;--sandbg:#FCFAF7;--sandbd:#E6D5C1;--sandtx:#5B4630;--term:#5A4BD1;--termbg:#ECEAFB;
+--ok:#2F8A5B;--okbg:#E3F3EA;--bad:#B83A31;--badbg:#FBE6E3;--focus:#3767A8;--out:#3767A8;--back:#C9A96E;--err:#B83A31}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--body);font:16px/1.65 Onest,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:760px;margin:0 auto;padding:40px 16px 80px}
+h1{font-weight:700;font-size:clamp(24px,3.4vw,30px);letter-spacing:-0.03em;line-height:1.2;color:var(--ink);margin:8px 0 6px;text-wrap:balance}
+.promise{color:var(--muted);margin:0 0 22px;font-size:17px}
+.series{font:600 12px Oxanium,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--subtle)}
+.series a{color:inherit}
+h2{display:flex;align-items:center;gap:10px;font:600 12px Oxanium,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;margin:44px 0 12px;color:var(--c)}
+h2 .ic{width:26px;height:26px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--c) 12%,transparent);flex:none}
+h2 .ic svg{width:16px;height:16px;fill:none;stroke:var(--c);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+h3{font-size:20px;font-weight:600;letter-spacing:-0.03em;color:var(--ink);margin:0 0 8px;text-wrap:balance}
+p{margin:0 0 14px}
+strong{font-weight:600;color:var(--ink)}
+code,.mono{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:.9em;font-variant-numeric:tabular-nums}
+p code,li code,td code{background:var(--sub);border:1px solid var(--line);border-radius:4px;padding:0 4px}
+pre{background:#0F161E;color:#D9DFE5;border-radius:4px;padding:14px 16px;overflow:auto;margin:0 0 16px;font-size:14px;line-height:1.55}
+pre code{font-size:inherit}
+pre .c{color:#8FA3B8}
+figure{margin:6px 0 18px;border:1px solid var(--line);border-radius:4px;background:var(--bg);padding:12px}
+figure svg{display:block;width:100%;height:auto}
+figure.map{background:var(--sub)}
+svg text{font-family:Onest,system-ui,sans-serif;font-size:13px;fill:var(--body)}
+svg .t-s{font-size:11.5px;fill:var(--muted)}
+svg .t-b{font-weight:600;fill:var(--ink)}
+svg .t-m{font-family:"JetBrains Mono",Consolas,monospace;font-size:12px}
+svg .t-red{fill:var(--err)} svg .t-blue{fill:var(--out)} svg .t-sand{fill:var(--sandtx)} svg .t-ok{fill:var(--ok)}
+svg .bx{fill:var(--bg);stroke:var(--line2);stroke-width:1}
+svg .bx2{fill:var(--sub);stroke:var(--line2);stroke-width:1}
+svg .hl{fill:var(--sandbg);stroke:#C9A96E;stroke-width:1.5}
+svg .badbx{fill:var(--badbg);stroke:var(--err);stroke-width:1.2}
+svg .okbx{fill:var(--okbg);stroke:var(--ok);stroke-width:1.2}
+svg .zone{fill:none;stroke:var(--line2);stroke-dasharray:4 4}
+svg .a-out{stroke:var(--out);stroke-width:1.6;fill:none;marker-end:url(#m-out)}
+svg .a-back{stroke:var(--back);stroke-width:1.6;fill:none;marker-end:url(#m-back)}
+svg .a-bad{stroke:var(--err);stroke-width:1.6;fill:none;marker-end:url(#m-bad)}
+svg .a-ink{stroke:var(--muted);stroke-width:1.3;fill:none;marker-end:url(#m-ink)}
+svg .dash{stroke-dasharray:5 4}
+.key{background:var(--sandbg);border:1px solid var(--sandbd);border-radius:4px;padding:14px 16px;margin:4px 0 18px}
+.key b{display:block;color:var(--sandtx);font-weight:600;margin-bottom:4px}
+.key p:last-child{margin:0}
+table{width:100%;border-collapse:collapse;margin:0 0 18px;font-size:15px}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--sub);color:var(--ink);font-weight:500}
+td.n{font-family:"JetBrains Mono",Consolas,monospace;font-variant-numeric:tabular-nums}
+ol,ul{padding-left:22px;margin:0 0 16px} li{margin:0 0 6px}
+.fix{border:1px solid var(--line);border-radius:4px;padding:12px 14px;margin:0 0 10px}
+.fix b{color:var(--ink);font-weight:600}
+.fix .rm{display:block;color:var(--ok);font-size:14px;margin-top:4px}
+dl.terms{margin:0}
+dl.terms div{border-top:1px solid var(--line);padding:9px 0}
+dl.terms dt{color:var(--term);font-weight:600;display:inline}
+dl.terms dt::after{content:" — ";color:var(--subtle);font-weight:400}
+dl.terms dd{display:inline;margin:0}
+dl.terms .avoid{display:block;color:var(--subtle);font-size:14px}
+.q{border:1px solid var(--line);border-radius:4px;padding:14px;margin:0 0 14px}
+.q p{color:var(--ink);font-weight:500}
+.q button{display:block;width:100%;text-align:left;background:var(--bg);color:var(--body);border:1px solid var(--line2);border-radius:4px;padding:9px 12px;margin:0 0 8px;font:inherit;cursor:pointer}
+.q button:hover{background:var(--sub)}
+.q button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.q button.right{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.q button.wrong{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+.q .why{display:none;border-top:1px solid var(--line);padding-top:10px;margin-top:4px}
+.q.done .why{display:block}
+.src li .next{display:inline-block;background:var(--sandbg);border:1px solid var(--sandbd);color:var(--sandtx);border-radius:4px;font-size:12px;padding:0 6px;margin-left:6px}
+a{color:var(--focus)}
+nav.pn{display:flex;justify-content:space-between;gap:12px;margin-top:48px;border-top:1px solid var(--line);padding-top:16px;font-size:15px}
+.say{border-bottom:1px dashed var(--line2)}
+.spk{border:1px solid var(--line2);background:var(--bg);border-radius:4px;font-size:12px;line-height:1;padding:3px 5px;margin-left:5px;cursor:pointer;vertical-align:1px}
+.spk:hover{background:var(--sub)}
+.spk:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+@media print{.spk{display:none}.q .why{display:block}.q button{break-inside:avoid}nav.pn{display:none}figure{break-inside:avoid}}
+</style></head><body><main>
+<div class="series">Série de lições</div><h1>Inglês do zero: as estruturas que o português engana</h1><p class="promise">Nove lições para o nível básico, em ordem. Cada uma ataca um erro típico de quem fala português. Clique em 🔊 para ouvir as frases em inglês.</p><ol><li><a href="01-sujeito-obrigatorio/lesson.html">O sujeito obrigatório: “it is”</a></li><li><a href="02-there-is-there-are/lesson.html">There is / there are: o “tem” de existir</a></li><li><a href="03-present-simple-s/lesson.html">Presente simples: o -s de he, she, it</a></li><li><a href="04-do-does/lesson.html">Do e does: perguntar e negar</a></li><li><a href="05-present-continuous/lesson.html">Present continuous: o que está acontecendo agora</a></li><li><a href="06-past-simple/lesson.html">Past simple: -ed e did</a></li><li><a href="07-adjetivos/lesson.html">Adjetivos: antes do nome e sem plural</a></li><li><a href="08-in-on-at/lesson.html">In, on, at: tempo e lugar</a></li><li><a href="09-contaveis-incontaveis/lesson.html">Contáveis e incontáveis: information, advice, money</a></li></ol></main></body></html>

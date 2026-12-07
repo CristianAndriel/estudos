@@ -1,0 +1,94 @@
+<!--title: Firmware UEFI e Secure Boot | O que roda antes do Windows, por que um malware quer estar ali, e como a cadeia de assinaturas tenta impedir isso (e onde ela falhou).-->
+<figure class="map"><svg viewBox="0 0 700 150" role="img" aria-label="Mapa: firmware UEFI, bootloader, kernel, drivers e ELAM, antivírus; Secure Boot destacado entre firmware e bootloader">
+<rect class="bx2" x="10" y="50" width="118" height="50" rx="4"/><text x="69" y="80" text-anchor="middle">Firmware UEFI</text>
+<rect class="hl" x="150" y="10" width="120" height="130" rx="4"/><text x="210" y="70" text-anchor="middle" class="t-b">Secure Boot</text><text x="210" y="88" text-anchor="middle" class="t-s">confere assinatura</text>
+<rect class="bx" x="292" y="50" width="104" height="50" rx="4"/><text x="344" y="80" text-anchor="middle">Bootloader</text>
+<rect class="bx" x="418" y="50" width="104" height="50" rx="4"/><text x="470" y="80" text-anchor="middle">Kernel</text>
+<rect class="bx" x="544" y="50" width="146" height="50" rx="4"/><text x="617" y="72" text-anchor="middle">Drivers, ELAM</text><text x="617" y="89" text-anchor="middle" class="t-s">depois o antivírus</text>
+<line class="a-ink" x1="128" y1="75" x2="148" y2="75"/><line class="a-ink" x1="270" y1="75" x2="290" y2="75"/><line class="a-ink" x1="396" y1="75" x2="416" y2="75"/><line class="a-ink" x1="522" y1="75" x2="542" y2="75"/>
+</svg></figure>
+
+<h2 c="blue" i="play">O cenário</h2>
+<p>Você liga um notebook com Windows 11. Antes de aparecer qualquer logotipo, roda o <strong>firmware UEFI</strong>, gravado num chip da placa-mãe. Ele procura no disco um <strong>bootloader</strong>, o programa que carrega o Windows. O bootloader carrega o kernel, o kernel carrega os drivers e, só no fim, começa o antivírus (por exemplo, o Microsoft Defender).</p>
+<p>Na lição 1, vimos que o kernel controla as regras de isolamento. A pergunta agora é: <strong>quem garante que o kernel que subiu é o verdadeiro?</strong></p>
+
+<h2 c="red" i="alert">O que quebra</h2>
+<p>Um malware com privilégio de administrador troca o bootloader do disco por uma versão dele. No próximo boot:</p>
+<figure><svg viewBox="0 0 700 140" role="img" aria-label="Boot com bootloader malicioso: o malware sobe antes do kernel e do antivírus">
+<rect class="bx2" x="10" y="40" width="130" height="50" rx="4"/><text x="75" y="70" text-anchor="middle">Firmware UEFI</text>
+<rect class="badbx" x="180" y="40" width="160" height="50" rx="4"/><text x="260" y="62" text-anchor="middle" class="t-red">Bootloader falso</text><text x="260" y="79" text-anchor="middle" class="t-s">roda primeiro</text>
+<rect class="bx" x="380" y="40" width="140" height="50" rx="4"/><text x="450" y="62" text-anchor="middle">Kernel</text><text x="450" y="79" text-anchor="middle" class="t-s t-red">já adulterado</text>
+<rect class="bx" x="560" y="40" width="130" height="50" rx="4"/><text x="625" y="62" text-anchor="middle">Antivírus</text><text x="625" y="79" text-anchor="middle" class="t-s">não vê nada</text>
+<line class="a-bad" x1="140" y1="65" x2="178" y2="65"/><line class="a-bad" x1="340" y1="65" x2="378" y2="65"/><line class="a-bad" x1="520" y1="65" x2="558" y2="65"/>
+<text x="75" y="118" text-anchor="middle" class="t-s">executa o que achar no disco</text>
+</svg></figure>
+<ol>
+<li>O firmware executa o bootloader do disco, sem perguntar de onde ele veio.</li>
+<li>O bootloader falso carrega o kernel verdadeiro, mas antes altera partes dele.</li>
+<li>Quando o antivírus inicia, o malware já está dentro do kernel e pode esconder seus arquivos e processos.</li>
+<li>Formatar o Windows nem sempre resolve, porque a peça que roda primeiro é justamente a que foi trocada.</li>
+</ol>
+
+<h2 c="amber" i="search">Por que quebra</h2>
+<p>Quem roda primeiro controla tudo que vem depois. A Microsoft explica que esse tipo de malware “inicia antes do sistema operacional” e por isso pode se esconder completamente. As defesas do Windows só começam a funcionar <em>depois</em> que o Windows carrega. Se cada etapa do boot executa a próxima sem checar nada, basta corromper uma etapa cedo para vencer todas as seguintes.</p>
+
+<h2 c="purple" i="tag">O nome</h2>
+<p>Esse malware se chama <strong>bootkit</strong> (substitui o bootloader). A Microsoft lista quatro tipos de rootkit que atacam o boot: de firmware, bootkit, de kernel e de driver.</p>
+<p>A defesa é uma <strong>cadeia de confiança</strong>: cada etapa confere a assinatura digital da próxima antes de executá-la. O primeiro elo, entre o firmware e o bootloader, se chama <strong>Secure Boot</strong>. Os elos seguintes, no Windows, são o <strong>Trusted Boot</strong> e o <strong>ELAM</strong> (Early Launch Anti-Malware).</p>
+
+<h2 c="green" i="wrench">Como se resolve</h2>
+<div class="fix"><b>1. Secure Boot: o firmware só executa bootloader assinado.</b> O firmware UEFI só inicia um bootloader “assinado com um certificado confiável” (em PCs certificados para Windows, o da Microsoft) ou cuja assinatura o usuário aprovou manualmente. Segundo a Microsoft, “software não consegue mudar as configurações do Secure Boot”.<span class="rm">Remove: o bootloader falso, que não tem assinatura válida.</span></div>
+<div class="fix"><b>2. Trusted Boot: cada etapa confere a seguinte.</b> O bootloader verifica a assinatura do kernel; o kernel verifica drivers de boot e arquivos de inicialização. “Se um arquivo foi modificado, o bootloader detecta o problema e se recusa a carregar o componente corrompido.”<span class="rm">Remove: o kernel adulterado e os drivers trocados.</span></div>
+<div class="fix"><b>3. ELAM: o antimalware sobe antes dos drivers de terceiros.</b> Ele examina cada driver de boot contra uma lista de drivers confiáveis.<span class="rm">Remove: o rootkit disfarçado de driver.</span></div>
+
+<h3>Onde a corrente quebrou: BlackLotus</h3>
+<p>Em 2023, a ESET analisou o <strong>BlackLotus</strong>, um bootkit UEFI vendido em fóruns por <strong>US$ 5.000</strong> que roda “no Windows 11 totalmente atualizado com Secure Boot ativado”. Como?</p>
+<figure><svg viewBox="0 0 700 170" role="img" aria-label="BlackLotus: bootloader antigo vulnerável, mas assinado, passa no Secure Boot porque não está na lista de revogação dbx">
+<rect class="badbx" x="10" y="20" width="210" height="56" rx="4"/><text x="115" y="44" text-anchor="middle" class="t-red">Bootloader antigo</text><text x="115" y="62" text-anchor="middle" class="t-s">vulnerável, mas assinado</text>
+<rect class="hl" x="260" y="20" width="180" height="56" rx="4"/><text x="350" y="44" text-anchor="middle" class="t-b">Secure Boot</text><text x="350" y="62" text-anchor="middle" class="t-s">assinatura válida? sim</text>
+<rect class="bx2" x="480" y="20" width="210" height="56" rx="4"/><text x="585" y="44" text-anchor="middle">Lista de revogação (dbx)</text><text x="585" y="62" text-anchor="middle" class="t-s">esse binário não está lá</text>
+<line class="a-bad" x1="220" y1="48" x2="258" y2="48"/><line class="a-ink dash" x1="440" y1="48" x2="478" y2="48"/>
+<rect class="badbx" x="160" y="110" width="380" height="46" rx="4"/><text x="350" y="138" text-anchor="middle" class="t-red">CVE-2022-21894 explorada → chave própria gravada na MokList</text>
+<line class="a-bad" x1="350" y1="76" x2="350" y2="108"/>
+</svg></figure>
+<ol>
+<li>Ele explora a falha <strong>CVE-2022-21894</strong> (“baton drop”), corrigida pela Microsoft em janeiro de 2022.</li>
+<li>Só que os binários vulneráveis continuam <strong>assinados validamente</strong> e não foram adicionados à lista de revogação do UEFI (<strong>dbx</strong>). O BlackLotus traz as próprias cópias desses binários antigos, e o Secure Boot os aceita.</li>
+<li>Depois, grava a própria chave na variável <strong>MokList</strong> e passa a iniciar seu bootkit autoassinado a cada boot.</li>
+<li>O instalador desativa o BitLocker, o HVCI e o Windows Defender.</li>
+</ol>
+<p>A ESET explica por que a revogação não saiu: a falha afeta centenas de bootloaders ainda em uso, então revogá-los era, na época, “atualmente impossível”.</p>
+<div class="key"><b>Ideia-chave</b><p>O Secure Boot responde “esse código foi assinado por alguém confiável?”, e não “esse código é seguro?”. Uma assinatura só deixa de valer quando entra na lista de revogação. Além disso, o Secure Boot <em>bloqueia</em>, mas não <em>registra</em> o que rodou: quando ele é contornado, ninguém fica sabendo. Esse buraco é o tema da próxima lição, o TPM e o boot medido.</p></div>
+
+<h2 c="purple" i="book">Termos</h2>
+<dl class="terms">
+<div><dt>Firmware UEFI</dt><dd>software gravado na placa-mãe que inicializa o hardware e escolhe o bootloader.<span class="avoid">Evite: chamar tudo de “BIOS” (o BIOS é o padrão antigo que o UEFI substituiu).</span></dd></div>
+<div><dt>Bootloader</dt><dd>programa no disco que o firmware executa para carregar o kernel do sistema.</dd></div>
+<div><dt>Rootkit</dt><dd>malware que roda com privilégio de kernel ou abaixo dele e se esconde do sistema.</dd></div>
+<div><dt>Bootkit</dt><dd>rootkit que substitui ou altera o bootloader para rodar antes do sistema operacional.<span class="avoid">Evite: “vírus de boot” (termo antigo e impreciso).</span></dd></div>
+<div><dt>Cadeia de confiança</dt><dd>sequência em que cada etapa do boot verifica a próxima antes de lhe passar o controle.</dd></div>
+<div><dt>Secure Boot</dt><dd>recurso do UEFI que só executa bootloaders com assinatura de um certificado confiável.<span class="avoid">Evite: “boot seguro” como sinônimo de “sem malware”.</span></dd></div>
+<div><dt>Trusted Boot</dt><dd>etapa do Windows em que o bootloader e o kernel verificam a assinatura de cada componente seguinte.</dd></div>
+<div><dt>ELAM</dt><dd>driver antimalware que o Windows carrega antes dos drivers de terceiros para avaliá-los.</dd></div>
+<div><dt>dbx</dt><dd>lista de revogação do UEFI: binários e certificados que o Secure Boot deve recusar mesmo que estejam assinados.<span class="avoid">Evite: “lista negra” (pouco preciso).</span></dd></div>
+</dl>
+
+<h2 c="teal" i="check">Verifique</h2>
+<div class="q"><p>1. Um atacante grava no disco um bootloader que ele mesmo escreveu e assinou com um certificado gerado em casa. O Secure Boot está ativo, com as chaves de fábrica. O que acontece?</p>
+<button>O firmware executa, porque o bootloader está assinado</button><button data-ok="1">O firmware recusa: o certificado não é confiável</button><button>O Windows detecta e apaga o arquivo</button>
+<div class="why">Não basta estar assinado: a assinatura precisa vir de um certificado que o firmware confia. Um certificado caseiro não está na lista.</div></div>
+<div class="q"><p>2. Uma versão antiga e vulnerável do bootloader da Microsoft ainda tem assinatura válida. O que impede um atacante de usá-la?</p>
+<button>O patch do Windows Update</button><button data-ok="1">Adicionar esse binário à lista de revogação (dbx)</button><button>Ativar o antivírus</button>
+<div class="why">É o caso do BlackLotus: a correção de janeiro de 2022 não adiantou, porque o binário antigo continuava assinado e fora da dbx.</div></div>
+<div class="q"><p>3. Por que o antivírus que inicia junto com o Windows não consegue, sozinho, detectar um bootkit?</p>
+<button>Porque bootkits são criptografados</button><button data-ok="1">Porque o bootkit rodou antes e pode ter alterado o kernel que o antivírus usa</button><button>Porque o antivírus não tem permissão de administrador</button>
+<div class="why">Quem roda primeiro controla o que vem depois. O antivírus enxerga o sistema através de um kernel que talvez já esteja comprometido.</div></div>
+<div class="q"><p>4. Um driver de terceiros malicioso, sem assinatura, tenta carregar durante o boot. Qual mecanismo o barra primeiro?</p>
+<button>Secure Boot</button><button data-ok="1">Trusted Boot / ELAM</button><button>A MMU</button>
+<div class="why">O Secure Boot cuida da passagem firmware → bootloader. Os drivers são verificados depois, pelo kernel (Trusted Boot), e o ELAM avalia os drivers de boot.</div></div>
+
+<h2 c="sand" i="link">Fontes</h2>
+<ol class="src">
+<li><a href="https://learn.microsoft.com/en-us/windows/security/operating-system-security/system-security/secure-the-windows-10-boot-process">Microsoft Learn: Secure the Windows boot process</a></li>
+<li><a href="https://www.welivesecurity.com/2023/03/01/blacklotus-uefi-bootkit-myth-confirmed/">ESET (Martin Smolár): BlackLotus UEFI bootkit: Myth confirmed</a> <span class="next">leia em seguida</span></li>
+</ol>
