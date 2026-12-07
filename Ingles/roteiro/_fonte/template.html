@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Roteiro de inglês: do básico ao B2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#FFFFFF;--sub:#F5F7F9;--ink:#1B2632;--body:#263444;--muted:#4A5D72;--subtle:#677A8E;
+--line:#E3E8ED;--line2:#CBD3DB;--sandbg:#FCFAF7;--sandbd:#E6D5C1;--sandtx:#5B4630;--term:#5A4BD1;--termbg:#ECEAFB;
+--ok:#2F8A5B;--okbg:#E3F3EA;--bad:#B83A31;--badbg:#FBE6E3;--focus:#3767A8;--blue:#3767A8;--amber:#B87A12;--purple:#5A4BD1;--green:#2F8A5B;--teal:#0E7C86;--sand:#8A6A3F}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--body);font:16px/1.6 Onest,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:0 16px 80px}
+h1{font-weight:700;font-size:clamp(24px,3.4vw,30px);letter-spacing:-0.03em;line-height:1.2;color:var(--ink);margin:28px 0 6px;text-wrap:balance}
+.promise{color:var(--muted);margin:0 0 18px;font-size:17px}
+.series{font:600 12px Oxanium,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--subtle);margin-top:24px}
+.series a{color:inherit}
+h2{display:flex;align-items:center;gap:10px;font:600 12px Oxanium,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;margin:44px 0 12px;color:var(--c,var(--blue))}
+h2 .ic{width:26px;height:26px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--c,var(--blue)) 12%,transparent);font-size:14px}
+h3{font-size:19px;font-weight:600;letter-spacing:-0.02em;color:var(--ink);margin:0 0 8px;text-wrap:balance}
+p{margin:0 0 12px} strong{font-weight:600;color:var(--ink)} a{color:var(--focus)}
+ul,ol{padding-left:22px;margin:0 0 14px} li{margin:0 0 5px}
+code,.mono{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:.9em;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;margin:0 0 16px;font-size:15px}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--sub);color:var(--ink);font-weight:500}
+.key{background:var(--sandbg);border:1px solid var(--sandbd);border-radius:4px;padding:14px 16px;margin:4px 0 16px}
+.key b{display:block;color:var(--sandtx);font-weight:600;margin-bottom:4px}
+.card{border:1px solid var(--line);border-radius:4px;padding:14px 16px;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:14px}
+.grid .card{margin:0}
+.tag{display:inline-block;border:1px solid var(--line2);border-radius:4px;font-size:12px;padding:0 6px;color:var(--muted);margin-right:4px}
+pre{background:#0F161E;color:#D9DFE5;border-radius:4px;padding:12px 14px;overflow:auto;font-size:13.5px;line-height:1.5;white-space:pre-wrap;margin:0 0 12px}
+/* progress bar */
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0}
+.top .in{max-width:860px;margin:0 auto;padding:0 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.pct{font:700 22px "JetBrains Mono",Consolas,monospace;color:var(--ink);min-width:76px}
+.bar{flex:1;min-width:160px;height:10px;border:1px solid var(--line2);border-radius:4px;background:var(--sub);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--ok);transition:width .3s}
+.top small{color:var(--muted);font-size:13px}
+.next{font-size:13px}
+/* weeks */
+.phase{margin:30px 0 8px;border:1px solid var(--line);border-radius:4px;background:var(--sub);padding:12px 14px}
+.phase h3{margin:0 0 4px}
+.phase p{margin:0;color:var(--muted);font-size:15px}
+details.week{border:1px solid var(--line);border-radius:4px;margin:0 0 8px;background:var(--bg)}
+details.week>summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;align-items:center;gap:12px}
+details.week>summary::-webkit-details-marker{display:none}
+details.week>summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.wn{font:500 13px "JetBrains Mono",Consolas,monospace;color:var(--subtle);min-width:56px}
+.wt{flex:1;font-weight:500;color:var(--ink)}
+.wp{font:500 12px "JetBrains Mono",Consolas,monospace;color:var(--muted);border:1px solid var(--line2);border-radius:4px;padding:1px 6px}
+.wp.full{color:var(--ok);border-color:var(--ok);background:var(--okbg)}
+.chk{border:1px solid var(--sandbd);background:var(--sandbg);color:var(--sandtx);border-radius:4px;font-size:12px;padding:0 6px}
+.wb{padding:4px 16px 16px;border-top:1px solid var(--line)}
+.wb h4{font:600 12px Oxanium,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:16px 0 6px}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:6px 0 10px}
+.days button{font:inherit;font-size:14px;border:1px solid var(--line2);background:var(--bg);color:var(--body);border-radius:4px;padding:8px 4px;cursor:pointer;text-align:center}
+.days button:hover{background:var(--sub)}
+.days button:focus-visible,.btn:focus-visible,.spk:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.days button[aria-pressed="true"]{border-color:var(--focus);color:var(--focus);font-weight:500}
+.days button.done{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.days button.done::after{content:" ✓"}
+.day{border:1px solid var(--line);border-radius:4px;padding:12px 14px;background:var(--bg)}
+.day h5{font-size:17px;font-weight:600;color:var(--ink);margin:0 0 8px}
+.blk{display:grid;grid-template-columns:64px 1fr;gap:10px;border-top:1px solid var(--line);padding:9px 0}
+.blk .m{font:500 14px "JetBrains Mono",Consolas,monospace;color:var(--focus)}
+.blk b{color:var(--ink);font-weight:600}
+.blk .r{display:block;font-size:14px;color:var(--muted);margin-top:2px}
+.extra{border:1px solid var(--sandbd);background:var(--sandbg);border-radius:4px;padding:9px 12px;font-size:14px;margin-top:8px;color:var(--sandtx)}
+.donebox{display:flex;align-items:center;gap:8px;margin-top:12px;font-weight:500;color:var(--ink)}
+.donebox input{width:20px;height:20px;accent-color:var(--ok)}
+.btn{font:inherit;font-size:14px;border:1px solid var(--line2);background:var(--bg);color:var(--body);border-radius:4px;padding:5px 10px;cursor:pointer;margin:0 6px 6px 0}
+.btn:hover{background:var(--sub)}
+.vocab{columns:2 260px;column-gap:20px;font-size:14.5px;margin:6px 0}
+.vocab div{break-inside:avoid;padding:3px 0;border-bottom:1px solid var(--line)}
+.vocab .en{color:var(--ink);font-weight:500}
+.vocab .pt{color:var(--muted)}
+.vocab.hide .pt{color:transparent;background:var(--sub);border-radius:4px;cursor:pointer}
+.spk{border:1px solid var(--line2);background:var(--bg);border-radius:4px;font-size:11px;line-height:1;padding:2px 4px;margin-left:4px;cursor:pointer;vertical-align:1px}
+.res a{font-weight:500}
+@media (max-width:560px){.days{grid-template-columns:repeat(4,1fr)}}
+@media print{.top{position:static}.days,.btn,.spk{display:none}details.week{break-inside:avoid}}
+</style></head><body>
+<div class="top" role="region" aria-label="Progresso geral"><div class="in">
+<span class="pct" id="pct">0%</span>
+<div class="bar" role="progressbar" aria-label="Progresso geral" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="bar"><i id="barfill"></i></div>
+<small id="count">0 de 364 dias</small>
+<a class="next" href="#" id="next">Ir para o próximo dia</a>
+</div></div>
+<main>
+<div class="series"><a href="../index.html">Inglês do zero</a> · Roteiro de estudos</div>
+<h1>Roteiro de inglês: do básico ao B2 em 52 semanas</h1>
+<p class="promise">Um plano semana a semana, baseado em Comprehensible Input e no Natural Method, feito para quem quer viajar ou morar fora e tem como maior dificuldade entender o inglês falado. Clique numa semana, depois num dia, e marque o que concluiu. O progresso fica salvo neste navegador.</p>
+
+<h2 style="--c:var(--blue)"><span class="ic">👤</span>Seu perfil</h2>
+<table>
+<tr><th>Nível atual</th><td>Básico (A1/A2)</td><th>Meta</th><td>B2</td></tr>
+<tr><th>Estudo ativo</th><td>60 min por dia</td><th>Maior dificuldade</th><td>Entender o inglês falado</td></tr>
+<tr><th>Objetivo</th><td colspan="3">Viajar e morar fora; habilidade principal: <strong>listening</strong></td></tr>
+<tr><th>Interesses</th><td colspan="3">Games · Tecnologia e cibersegurança · Séries e filmes · Viagem e vlogs</td></tr>
+</table>
+
+<h2 style="--c:var(--amber)"><span class="ic">🔎</span>Análise</h2>
+<p><strong>Por que o seu problema é o listening.</strong> No nível básico, quase todo o contato com inglês costuma vir de textos e de aulas faladas devagar. O inglês real junta palavras, engole sílabas e é rápido. A falha não está na sua inteligência: faltam horas de áudio que você <em>entende</em>. Por isso este plano põe o áudio no centro de todos os dias.</p>
+<p><strong>A base: Comprehensible Input.</strong> A hipótese do input, de Stephen Krashen (<em>Principles and Practice in Second Language Acquisition</em>, 1982), diz que adquirimos língua quando entendemos mensagens um pouco acima do nosso nível, o “i+1”. O input precisa ser <em>compreensível</em>: ouvir algo que você não entende não ensina. Krashen e Tracy Terrell, no <em>Natural Approach</em>, defendem que não é preciso acertar o i+1 exato: basta muito input compreensível para que a próxima estrutura apareça. Daí as escolhas do plano: material graduado no começo (Easy English, ELLLO, VOA), conteúdo nativo com legenda no meio e sem legenda no fim.</p>
+<p><strong>Onde o plano vai além de Krashen.</strong> A ideia de que só o input basta, e de que falar não ajuda, é a parte mais contestada da teoria. Por isso há também <em>output</em> com correção (escrita com IA, roleplay, shadowing): ele não substitui o input, mas mostra as lacunas que você vai procurar no input seguinte.</p>
+<div class="key"><b>A regra de ouro</b><p>Se você entende menos de ~70% do que está ouvindo, o conteúdo está difícil demais: desça um degrau (mais lento, com legenda, ou um vídeo já visto). Se entende tudo sem esforço, suba.</p></div>
+
+<h2 style="--c:var(--green)"><span class="ic">⏱</span>Estimativa realista</h2>
+<p>O Cambridge University Press publicou estimativas de horas de estudo guiado (aula + estudo dirigido) para um adulto num contexto favorável: motivado, com bons recursos e com língua materna no mesmo alfabeto do inglês, como é o seu caso.</p>
+<table>
+<tr><th>Etapa</th><th>Horas de estudo guiado</th><th>No seu ritmo (7 h/semana ativas)</th></tr>
+<tr><td>Fechar o A2 (do zero: 190–250 h)</td><td class="mono">~50–100 h restantes</td><td class="mono">~7–14 semanas</td></tr>
+<tr><td>A2 → B1</td><td class="mono">160–240 h</td><td class="mono">~23–34 semanas</td></tr>
+<tr><td>B1 → B2</td><td class="mono">180–260 h</td><td class="mono">~26–37 semanas</td></tr>
+<tr><td><strong>Total até o B2</strong></td><td class="mono"><strong>~390–600 h</strong></td><td class="mono"><strong>~56–86 semanas</strong></td></tr>
+</table>
+<p>Só com os 60 minutos ativos, a conta dá de 13 a 20 meses. Mas o mesmo documento do Cambridge diz que quem faz bastante estudo extra por conta própria “should progress faster”. É exatamente o papel da <strong>imersão em tempos mortos</strong> e do <strong>barril</strong>: com mais 1 a 2 horas diárias de áudio passivo (trajeto, academia, louça), a estimativa realista fica em <strong>12 a 15 meses</strong>. Este roteiro tem 52 semanas. Se no checkpoint da semana 52 você ainda estiver no B1+, repita a fase 4 com conteúdo novo: isso é normal, e o próprio Cambridge avisa que os números são guias, não promessas, e que o intermediário costuma ter um “platô”, onde o progresso parece mais lento.</p>
+
+<h2 style="--c:var(--purple)"><span class="ic">🧭</span>As quatro frentes</h2>
+<div class="grid">
+<div class="card"><h3>1. Imersão em tempos mortos</h3>
+<p>Fora dos 60 min. Todo tempo em que as mãos trabalham e a cabeça está livre vira áudio em inglês.</p>
+<ul><li>Celular, computador, console e apps em inglês (idioma do sistema).</li>
+<li>Treine o algoritmo: busque e assista vídeos em inglês dos seus interesses; marque “Não tenho interesse” no conteúdo em português do feed de inglês; siga criadores de inglês no TikTok, Instagram e YouTube.</li>
+<li>Uma playlist “Tempos mortos” com podcasts do seu nível, baixada para ouvir offline.</li>
+<li>Releia o áudio da semana: reouvir o que você já estudou é input compreensível garantido.</li></ul></div>
+<div class="card"><h3>2. Barril de conteúdos</h3>
+<p>Decidir o que assistir gasta energia. O barril decide antes.</p>
+<ul><li>No YouTube, 4 playlists: <code>🎮 Games</code>, <code>💻 Tech/Ciber</code>, <code>🎬 Séries</code>, <code>✈️ Viagem</code>, cada uma dividida em <code>Fácil</code> e <code>Desafio</code>.</li>
+<li>No podcast app, uma fila só de inglês; no navegador, uma pasta de favoritos “Leitura EN”.</li>
+<li>Regra de reposição: todo domingo, adicione 5 itens novos e apague o que ficou fácil demais.</li>
+<li>Regra de escolha: abriu o barril, aperte play no primeiro item. Sem procurar.</li></ul></div>
+<div class="card"><h3>3. Micro-hábitos</h3>
+<ul><li><strong>Narre:</strong> descreva em voz baixa o que está fazendo (“I'm opening the fridge…”).</li>
+<li><strong>Etiquete:</strong> olhe um objeto e diga o nome; não sabe? pesquise na hora e diga uma frase com ele.</li>
+<li><strong>Pense em inglês</strong> nas filas e no banho; ao travar, anote no celular “como se diz…?”.</li>
+<li><strong>Fale sozinho:</strong> ensaie o que diria numa situação real (o roleplay da semana).</li></ul></div>
+<div class="card"><h3>4. Imersão ativa</h3>
+<ul><li><strong>Shadowing:</strong> repita junto com o áudio, meio segundo atrás.</li>
+<li><strong>Chorusing:</strong> pegue um trecho de 3–15 s e repita até soar como o nativo.</li>
+<li><strong>Sentence mining:</strong> guarde frases com só 1 palavra nova (no máximo 2).</li>
+<li><strong>Flashcards (Anki):</strong> 10 min por dia, todo dia.</li>
+<li><strong>Escrita e roleplay com IA</strong>, com correção.</li>
+<li><strong>Interação:</strong> pause vídeos já vistos para responder aos personagens, opinar e fazer perguntas; o que travar vira pesquisa.</li></ul></div>
+</div>
+
+<h2 style="--c:var(--teal)"><span class="ic">📅</span>A semana-tipo (60 min por dia)</h2>
+<table>
+<tr><th>Dia</th><th>Foco</th><th>Blocos</th></tr>
+<tr><td>Seg</td><td>Entrada no tema</td><td>Anki 10 · vídeo do tema 30 · sentence mining 20</td></tr>
+<tr><td>Ter</td><td>Listening intensivo</td><td>Anki 10 · áudio do nível 20 · ditado 15 · shadowing 15</td></tr>
+<tr><td>Qua</td><td>Gramática em contexto</td><td>Anki 10 · explicação 15 · caçar a estrutura 20 · escrever 15</td></tr>
+<tr><td>Qui</td><td>Interação com conteúdo</td><td>Anki 10 · série com pausas 35 · chorusing 15</td></tr>
+<tr><td>Sex</td><td>Leitura e escrita ativa</td><td>Anki 10 · leitura 25 · escrita com IA 25</td></tr>
+<tr><td>Sáb</td><td>Roleplay</td><td>Anki 10 · roleplay de voz com IA 30 · lacunas + YouGlish 20</td></tr>
+<tr><td>Dom</td><td>Barril e revisão</td><td>Anki 10 · barril 35 · diário de voz e auto-teste 15</td></tr>
+</table>
+
+<h2 style="--c:var(--sand)"><span class="ic">🧰</span>Recursos</h2>
+<div class="grid res">
+<div class="card"><h3>Ouvir (graduado)</h3><ul>
+<li><a href="https://elllo.org/">ELLLO</a>: mais de 3.000 aulas de listening grátis, do A1 ao C1, com transcrição e quiz.</li>
+<li><a href="https://learningenglish.voanews.com/">VOA Learning English</a>: notícias com vocabulário limitado e leitura mais lenta.</li>
+<li><a href="https://www.bbc.co.uk/learningenglish/english/features/6-minute-english">BBC 6 Minute English</a>: intermediário, com transcrição e quiz (a partir da fase 2).</li>
+<li><a href="https://easy-languages.org/easy-english">Easy English</a>: entrevistas reais nas ruas da Inglaterra, com legenda em inglês.</li></ul></div>
+<div class="card"><h3>Ferramentas</h3><ul>
+<li><a href="https://apps.ankiweb.net/">Anki</a>: flashcards com repetição espaçada. Use o botão “Copiar para Anki” de cada semana.</li>
+<li><a href="https://chromewebstore.google.com/detail/language-reactor/hoombieeljmmljlkjmnheibnpciblicm">Language Reactor</a>: legenda dupla, dicionário e controle de reprodução no YouTube e na Netflix (Chrome no computador).</li>
+<li><a href="https://youglish.com/">YouGlish</a>: ouça como nativos pronunciam qualquer palavra, em vídeos reais.</li>
+<li>Uma IA com modo de voz (ChatGPT, Claude ou Gemini) para roleplay e correção.</li></ul></div>
+<div class="card"><h3>Interesses (barril)</h3><ul>
+<li>💻 <a href="https://www.youtube.com/@NetworkChuck">NetworkChuck</a> (TI e ciber, fase 3+) · <a href="https://darknetdiaries.com/">Darknet Diaries</a> (histórias reais de hacking, fase 4).</li>
+<li>🎬 Sitcoms com legenda em inglês: Friends, Brooklyn Nine-Nine, Modern Family.</li>
+<li>🎮 Gameplays comentados e vídeos de “lore explained” dos seus jogos.</li>
+<li>✈️ Vlogs de viagem e de “moving abroad” para os países que você quer conhecer.</li></ul></div>
+<div class="card"><h3>Gramática</h3><ul>
+<li><a href="https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference">British Council LearnEnglish</a>: explicação e exercícios de cada tópico (link em cada semana).</li>
+<li><a href="../index.html">Suas lições “Inglês do zero”</a>: as 9 lições aparecem nas semanas correspondentes.</li></ul></div>
+</div>
+<h3>Prompts para a IA</h3>
+<p>Correção de escrita (sexta):</p>
+<pre id="pw">I'm a Brazilian learner of English (level: LEVEL). Correct my text below.
+1) Rewrite it in natural English at my level.
+2) List each mistake with a short explanation in Portuguese.
+3) Give me 3 new sentences using what I got wrong, for practice.
+Text: ...</pre>
+<p>Roleplay de voz (sábado), cole e troque a situação:</p>
+<pre id="pr">Let's do a voice roleplay. My level is LEVEL, so speak slowly and use short sentences.
+Situation: SITUATION. You start. Stay in character.
+If I get stuck for more than 5 seconds, give me a hint in English.
+When I say "stop", list my 5 most important mistakes and how to say it better.</pre>
+
+<h2 style="--c:var(--blue)"><span class="ic">🗺</span>O roteiro, semana a semana</h2>
+<p>Abra uma semana, clique num dia para ver o que fazer, e marque “Concluído” no fim. A porcentagem no topo soma todos os dias do plano.</p>
+<div id="weeks"></div>
+<p><button class="btn" id="reset" type="button">Zerar o progresso</button></p>
+
+<h2 style="--c:var(--sand)"><span class="ic">📚</span>Fontes</h2>
+<ol>
+<li><a href="https://www.cambridge.org/elt/blog/wp-content/uploads/2018/10/How-long-does-it-take-to-learn-a-foreign-language.pdf">Cambridge University Press, “How long does it take to learn a foreign language?”</a> (2018): horas por nível, platô do intermediário e estudo extra.</li>
+<li><a href="https://en.wikipedia.org/wiki/Input_hypothesis">Wikipedia, “Input hypothesis”</a>: Krashen (1982), i+1, Natural Approach e as críticas.</li>
+<li><a href="https://refold.la/roadmap/library/sentence-mining">Refold, “Sentence Mining”</a> e <a href="https://refold.la/roadmap/library/chorusing">“Chorusing”</a>.</li>
+<li><a href="https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference">British Council, LearnEnglish: English grammar reference</a>.</li>
+</ol>
+</main>
+<script>
+const WEEKS = /*__WEEKS__*/[];
+const DAYS = ["Seg","Ter","Qua","Qui","Sex","Sáb","Dom"];
+const KEY = "roteiro-ingles-v1";
+const done = new Set(JSON.parse(localStorage.getItem(KEY) || "[]"));
+const save = () => localStorage.setItem(KEY, JSON.stringify([...done]));
+const yt = q => "https://www.youtube.com/results?search_query=" + encodeURIComponent(q);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+const PHASES = [
+ {n:1, from:1, to:13, nome:"Fase 1 · Sobrevivência em viagem", nivel:"A2", desc:"Consolidar o A2 com material graduado e lento. Legenda em inglês sempre ligada.",
+  video:w=>({nome:"Easy English / vídeos para iniciantes: "+w.kw, url:yt("Easy English "+w.kw)}),
+  audio:w=>({nome:"ELLLO, nível A2 (escolha uma aula sobre: "+w.kw+")", url:"https://elllo.org/"}),
+  serie:{nome:"Friends, temporada 1, com Language Reactor (legenda EN + PT)", url:"https://chromewebstore.google.com/detail/language-reactor/hoombieeljmmljlkjmnheibnpciblicm"},
+  leitura:w=>({nome:"Simple English Wikipedia: "+w.kw, url:"https://simple.wikipedia.org/w/index.php?search="+encodeURIComponent(w.kw)}),
+  barril:"vídeos “Fácil” das playlists; gameplays com legenda; vlogs de viagem curtos"},
+ {n:2, from:14, to:26, nome:"Fase 2 · Vida cotidiana no exterior", nivel:"B1", desc:"Passar para conteúdo feito para aprendizes de nível intermediário e sitcoms com legenda em inglês.",
+  video:w=>({nome:"YouTube: "+w.kw+" (Easy English ou vlog)", url:yt(w.kw+" English vlog")}),
+  audio:w=>({nome:"BBC 6 Minute English (episódio sobre: "+w.kw+")", url:"https://www.bbc.co.uk/learningenglish/english/features/6-minute-english"}),
+  serie:{nome:"Friends ou Brooklyn Nine-Nine, legenda só em inglês", url:"https://chromewebstore.google.com/detail/language-reactor/hoombieeljmmljlkjmnheibnpciblicm"},
+  leitura:w=>({nome:"VOA Learning English: "+w.kw, url:"https://learningenglish.voanews.com/s?k="+encodeURIComponent(w.kw)}),
+  barril:"playlists “Fácil” e algumas “Desafio”; um vlog de viagem inteiro; um vídeo de lore de game"},
+ {n:3, from:27, to:39, nome:"Fase 3 · Morar fora de verdade", nivel:"B1+", desc:"Conteúdo nativo com legenda em inglês. O áudio graduado vira aquecimento.",
+  video:w=>({nome:"YouTube nativo: "+w.kw, url:yt(w.kw)}),
+  audio:w=>({nome:"BBC 6 Minute English ou Easy English sobre: "+w.kw, url:"https://www.bbc.co.uk/learningenglish/english/features/6-minute-english"}),
+  serie:{nome:"Modern Family ou Brooklyn Nine-Nine, legenda EN (ou só áudio em episódio já visto)", url:"https://chromewebstore.google.com/detail/language-reactor/hoombieeljmmljlkjmnheibnpciblicm"},
+  leitura:w=>({nome:"Wikipedia em inglês: "+w.kw, url:"https://en.wikipedia.org/w/index.php?search="+encodeURIComponent(w.kw)}),
+  barril:"NetworkChuck, vlogs de “moving abroad”, gameplays sem legenda"},
+ {n:4, from:40, to:52, nome:"Fase 4 · Rumo ao B2", nivel:"B2", desc:"Conteúdo nativo, cada vez mais sem legenda. Podcasts nativos nos tempos mortos.",
+  video:w=>({nome:"YouTube nativo, sem legenda na 2ª vez: "+w.kw, url:yt(w.kw)}),
+  audio:w=>({nome:"Podcast nativo (ex.: Darknet Diaries) ou entrevista sobre: "+w.kw, url:"https://darknetdiaries.com/"}),
+  serie:{nome:"Série que você gosta; episódios já vistos sem legenda", url:"https://chromewebstore.google.com/detail/language-reactor/hoombieeljmmljlkjmnheibnpciblicm"},
+  leitura:w=>({nome:"Artigo nativo (Wikipedia ou notícia) sobre: "+w.kw, url:"https://en.wikipedia.org/w/index.php?search="+encodeURIComponent(w.kw)}),
+  barril:"playlists “Desafio”, Darknet Diaries, documentários de tech e viagem"}
+];
+const phaseOf = w => PHASES.find(p => w.n >= p.from && w.n <= p.to);
+const MICRO = ["Narre em inglês o café da manhã.","Etiquete 10 objetos da sua casa em voz alta.","Pense em inglês na fila ou no trânsito: descreva o que vê.","Fale sozinho 2 min ensaiando o roleplay da semana.","Pesquise como dizer 3 ações que você fez hoje.","Descreva em inglês a roupa que está usando e o tempo lá fora.","Antes de dormir, conte em inglês 3 coisas do seu dia."];
+const DEAD = "Imersão em tempos mortos (fora dos 60 min): reouça o áudio desta semana no trajeto, na academia ou lavando louça. Celular e apps em inglês.";
+const LESSON = n => n ? {nome:"Sua lição "+n+" (Inglês do zero)", url:"../"+["01-sujeito-obrigatorio","02-there-is-there-are","03-present-simple-s","04-do-does","05-present-continuous","06-past-simple","07-adjetivos","08-in-on-at","09-contaveis-incontaveis"][n-1]+"/lesson.html"} : null;
+
+function dayPlan(w, d){
+ const p = phaseOf(w), lv = p.nivel;
+ const anki = {m:10, t:"Anki", d:"Revisões do dia + ~11 palavras novas da semana (use “Copiar para Anki” na lista acima). Ouça o 🔊 de cada palavra nova."};
+ const plans = [
+  {t:"Entrada no tema", b:[anki,
+   {m:30, t:"Vídeo do tema", r:p.video(w), d:"Assista uma vez com legenda em inglês, sem pausar. Na segunda vez, pause nas frases úteis e anote 5 delas. Se entender menos de ~70%, troque por um vídeo mais fácil."},
+   {m:20, t:"Sentence mining", d:"Das frases anotadas, escolha as que têm só 1 palavra nova (no máximo 2) e crie um card com a frase inteira e o áudio ou trecho do vídeo."}]},
+  {t:"Listening intensivo", b:[anki,
+   {m:20, t:"Áudio do nível", r:p.audio(w), d:"Ouça 2× sem texto e tente resumir em voz alta. Depois ouça lendo a transcrição e marque o que você não tinha pegado."},
+   {m:15, t:"Ditado", d:"Escolha 1 minuto do áudio e escreva tudo o que ouvir, pausando a cada frase. Compare com a transcrição: os erros mostram os sons que você ainda não reconhece."},
+   {m:15, t:"Shadowing", d:"Repita junto com o mesmo trecho, meio segundo atrás do falante, imitando ritmo e entonação. 5 a 8 vezes."}]},
+  {t:"Gramática em contexto", b:[anki,
+   {m:15, t:"Explicação: "+w.gram, r:LESSON(w.licao) || {nome:"British Council: "+w.gram, url:w.gurl}, d:"Leia a explicação e faça os exercícios da página. Não decore regras: entenda a ideia e veja os exemplos."+(w.licao?" Depois, confira também a página do British Council (link nos recursos da semana).":"")},
+   {m:20, t:"Caçar a estrutura", r:p.video(w), d:"Reveja o vídeo de segunda (ou o áudio de terça) procurando a estrutura “"+w.gram+"”. Anote 5 exemplos reais e repita cada um em voz alta."},
+   {m:15, t:"Escrever com a estrutura", d:"Escreva 6 frases sobre a sua vida usando a estrutura da semana. Cole no prompt de correção (nível "+lv+") e reescreva as frases corrigidas à mão."}]},
+  {t:"Interação com conteúdo", b:[anki,
+   {m:35, t:"Série com pausas", r:p.serie, d:"Assista um episódio (ou 20 min) com o Language Reactor. Pause depois das falas e responda ao personagem, opine (“I think he's wrong because…”) e faça perguntas. Quando travar, anote: “como se diz…?”."},
+   {m:15, t:"Chorusing", d:"Escolha 3 falas curtas do episódio (3–15 s). Repita cada uma junto com o áudio até soar parecido: ritmo, ligações entre palavras, entonação."}]},
+  {t:"Leitura e escrita ativa", b:[anki,
+   {m:25, t:"Leitura ativa", r:p.leitura(w), d:"Leia um texto curto sobre o tema. Leia em voz baixa, sublinhe 5 expressões úteis e escreva um resumo de 3 frases sem olhar."},
+   {m:25, t:"Escrita com correção da IA", d:"Tema: "+w.escrita+" Escreva 80–150 palavras (cresça até 250 na fase 4) e use o prompt de correção, nível "+lv+". Leia a versão corrigida em voz alta duas vezes."}]},
+  {t:"Roleplay", b:[anki,
+   {m:30, t:"Roleplay de voz com IA", d:"Situação: "+w.roleplay+" Use o prompt de roleplay (nível "+lv+") no modo de voz. Faça a cena 2 a 3 vezes, cada vez com menos pausas."},
+   {m:20, t:"Fechar as lacunas", r:{nome:"YouGlish", url:"https://youglish.com/"}, d:"Pegue os erros e os “como se diz…?” da semana. Pesquise a forma certa, ouça 3 exemplos de cada no YouGlish e transforme os melhores em cards."}]},
+  {t:"Barril e revisão", b:[anki,
+   {m:35, t:"Barril livre", d:"Abra o barril e dê play no primeiro item, sem procurar. Sugestão desta fase: "+p.barril+". Pare se entender menos de ~70%."},
+   {m:15, t:"Diário de voz e auto-teste", d:"Grave 2 minutos contando a sua semana em inglês (guarde: comparar com a semana 1 mostra o progresso). Depois, esconda as traduções da lista de vocabulário e teste-se."}]}
+ ];
+ if (w.check && d === 6) {
+  return {t:"Checkpoint de fase", b:[anki,
+   {m:40, t:"Teste de nível", r:{nome:"Teste de nível gratuito online (por exemplo, o EF SET)", url:"https://www.google.com/search?q=EF+SET+free+English+test"}, d:"Faça um teste de nível com listening e reading. Meta desta fase: "+lv+". Anote o resultado de cada habilidade."},
+   {m:10, t:"Balanço", d:"Ouça o seu diário de voz da semana 1 (ou do último checkpoint) e grave um novo. Se a meta não foi atingida, repita as 4 últimas semanas da fase com conteúdo novo antes de seguir."}]};
+ }
+ return plans[d];
+}
+
+function blockHTML(b){
+ const r = b.r ? `<span class="r">Recurso: <a href="${esc(b.r.url)}" target="_blank" rel="noopener">${esc(b.r.nome)}</a></span>` : "";
+ return `<div class="blk"><span class="m">${b.m} min</span><div><b>${esc(b.t)}</b> — ${esc(b.d)}${r}</div></div>`;
+}
+function dayHTML(w, d){
+ const plan = dayPlan(w, d), id = w.n+"-"+d, total = plan.b.reduce((s,b)=>s+b.m,0);
+ return `<div class="day"><h5>Semana ${w.n} · ${DAYS[d]}: ${esc(plan.t)} <span class="tag">${total} min</span></h5>
+ ${plan.b.map(blockHTML).join("")}
+ <div class="extra">💡 Micro-hábito de hoje: ${esc(MICRO[d])}<br>🎧 ${esc(DEAD)}</div>
+ <label class="donebox"><input type="checkbox" data-id="${id}" ${done.has(id)?"checked":""}> Concluído</label></div>`;
+}
+function weekHTML(w){
+ const p = phaseOf(w), lesson = LESSON(w.licao);
+ const vocab = w.vocab.map(([en,pt]) => `<div><span class="en">${esc(en)}</span><button class="spk" type="button" data-say="${esc(en)}" aria-label="Ouvir ${esc(en)}">🔊</button> <span class="pt">${esc(pt)}</span></div>`).join("");
+ return `<details class="week" id="w${w.n}" data-n="${w.n}"><summary><span class="wn">Sem ${String(w.n).padStart(2,"0")}</span><span class="wt">${esc(w.tema)}</span>${w.check?'<span class="chk">checkpoint</span>':""}<span class="wp" data-wp="${w.n}"></span></summary>
+ <div class="wb">
+ <h4>Objetivo da semana</h4><p>${esc(w.can)}</p>
+ <h4>Gramática</h4><p><a href="${esc(w.gurl)}" target="_blank" rel="noopener">${esc(w.gram)}</a>${lesson?` · <a href="${esc(lesson.url)}">${esc(lesson.nome)}</a>`:""}</p>
+ <h4>Recursos e conteúdos da semana</h4><ul class="res">
+  <li>🎬 Vídeo: <a href="${esc(p.video(w).url)}" target="_blank" rel="noopener">${esc(p.video(w).nome)}</a></li>
+  <li>🎧 Áudio: <a href="${esc(p.audio(w).url)}" target="_blank" rel="noopener">${esc(p.audio(w).nome)}</a></li>
+  <li>📺 Série: ${esc(p.serie.nome)}</li>
+  <li>📖 Leitura: <a href="${esc(p.leitura(w).url)}" target="_blank" rel="noopener">${esc(p.leitura(w).nome)}</a></li>
+  <li>🎭 Roleplay: ${esc(w.roleplay)}</li></ul>
+ <h4>Vocabulário (${w.vocab.length})</h4>
+ <button class="btn" type="button" data-anki="${w.n}">Copiar para Anki</button><button class="btn" type="button" data-hide="${w.n}">Esconder traduções</button>
+ <div class="vocab" id="v${w.n}">${vocab}</div>
+ <h4>Dias</h4>
+ <div class="days" role="group" aria-label="Dias da semana ${w.n}">${DAYS.map((d,i)=>`<button type="button" data-day="${w.n}-${i}" aria-pressed="false">${d}</button>`).join("")}</div>
+ <div class="daybox" id="d${w.n}"><p style="color:var(--muted);font-size:14px">Clique num dia para ver o que estudar.</p></div>
+ </div></details>`;
+}
+
+function render(){
+ const box = document.getElementById("weeks");
+ box.innerHTML = PHASES.map(p => `<div class="phase"><h3>${esc(p.nome)} <span class="tag">semanas ${p.from}–${p.to}</span><span class="tag">meta ${p.nivel}</span></h3><p>${esc(p.desc)}</p></div>` + WEEKS.filter(w=>w.n>=p.from&&w.n<=p.to).map(weekHTML).join("")).join("");
+}
+function refresh(){
+ const total = WEEKS.length*7, n = done.size, pct = total ? Math.round(n*1000/total)/10 : 0;
+ document.getElementById("pct").textContent = pct+"%";
+ document.getElementById("barfill").style.width = pct+"%";
+ document.getElementById("bar").setAttribute("aria-valuenow", pct);
+ document.getElementById("count").textContent = n+" de "+total+" dias concluídos";
+ document.querySelectorAll("[data-day]").forEach(b => b.classList.toggle("done", done.has(b.dataset.day)));
+ WEEKS.forEach(w => {
+  const k = [0,1,2,3,4,5,6].filter(d => done.has(w.n+"-"+d)).length, el = document.querySelector(`[data-wp="${w.n}"]`);
+  el.textContent = k+"/7"; el.classList.toggle("full", k===7);
+ });
+}
+function nextDay(){
+ for (const w of WEEKS) for (let d=0; d<7; d++) if (!done.has(w.n+"-"+d)) return [w.n,d];
+ return null;
+}
+function openDay(n, d){
+ const w = WEEKS[n-1], det = document.getElementById("w"+n);
+ det.open = true;
+ det.querySelectorAll("[data-day]").forEach(b => b.setAttribute("aria-pressed", b.dataset.day===n+"-"+d ? "true":"false"));
+ document.getElementById("d"+n).innerHTML = dayHTML(w, d);
+ return det;
+}
+function speak(text){
+ if (!("speechSynthesis" in window)) return;
+ speechSynthesis.cancel();
+ const u = new SpeechSynthesisUtterance(text); u.lang = "en-US"; u.rate = 0.85;
+ const v = speechSynthesis.getVoices().find(x => /^en-US/.test(x.lang)); if (v) u.voice = v;
+ speechSynthesis.speak(u);
+}
+
+document.addEventListener("click", e => {
+ const t = e.target.closest("button,a#next"); if (!t) return;
+ if (t.dataset.day) { const [n,d] = t.dataset.day.split("-").map(Number); openDay(n,d); }
+ else if (t.dataset.say) speak(t.dataset.say);
+ else if (t.dataset.hide) { const v = document.getElementById("v"+t.dataset.hide); v.classList.toggle("hide"); t.textContent = v.classList.contains("hide") ? "Mostrar traduções" : "Esconder traduções"; }
+ else if (t.dataset.anki) {
+  const w = WEEKS[+t.dataset.anki-1], tsv = w.vocab.map(([en,pt]) => en+"\t"+pt).join("\n");
+  navigator.clipboard.writeText(tsv).then(() => { t.textContent = "Copiado! Cole num .txt e importe no Anki"; }, () => { t.textContent = "Não consegui copiar"; });
+ }
+ else if (t.id === "next") { e.preventDefault(); const nx = nextDay(); if (nx) openDay(nx[0], nx[1]).scrollIntoView({behavior:"smooth"}); }
+ else if (t.id === "reset") { if (confirm("Apagar todo o progresso marcado?")) { done.clear(); save(); render(); refresh(); } }
+});
+document.addEventListener("click", e => { if (e.target.matches(".vocab.hide .pt")) e.target.style.color = "var(--muted)"; });
+document.addEventListener("change", e => {
+ const id = e.target.dataset && e.target.dataset.id; if (!id) return;
+ e.target.checked ? done.add(id) : done.delete(id); save(); refresh();
+});
+render(); refresh();
+</script>
+</body></html>
