@@ -1,0 +1,96 @@
+<!--title: Event sourcing | Guardar a sequência de fatos que levou ao estado, em vez de só o estado atual, para poder reconstruir e explicar o passado.-->
+<figure class="map"><svg viewBox="0 0 700 180" role="img" aria-label="Mapa: comando chega ao agregado, que grava eventos no event store append-only; projeções e snapshots são derivados dos eventos">
+<rect class="bx2" x="10" y="20" width="130" height="44" rx="4"/><text x="75" y="47" text-anchor="middle">Comando</text>
+<rect class="bx" x="180" y="20" width="150" height="44" rx="4"/><text x="255" y="47" text-anchor="middle">Agregado</text>
+<rect class="hl" x="370" y="14" width="180" height="56" rx="4"/><text x="460" y="38" text-anchor="middle" class="t-b">Event store</text><text x="460" y="57" text-anchor="middle" class="t-s">só acrescenta eventos</text>
+<line class="a-out" x1="140" y1="42" x2="178" y2="42"/><line class="a-out" x1="330" y1="42" x2="368" y2="42"/>
+<rect class="bx" x="300" y="120" width="160" height="44" rx="4"/><text x="380" y="147" text-anchor="middle">Projeção de leitura</text>
+<rect class="bx" x="510" y="120" width="160" height="44" rx="4"/><text x="590" y="147" text-anchor="middle">Snapshot</text>
+<line class="a-back" x1="430" y1="70" x2="390" y2="118"/><line class="a-back" x1="500" y1="70" x2="570" y2="118"/>
+</svg></figure>
+
+<h2 c="blue" i="play">O cenário</h2>
+<p>O serviço de Contas guarda a conta <code>conta-001</code>, da Ana. Ela abre a conta, deposita R$ 1.000, saca R$ 250 e deposita R$ 500. Como quase todo serviço, ele usa CRUD: uma tabela com o saldo atual, alterada por <code>UPDATE</code> a cada operação.</p>
+<pre><code>UPDATE conta SET saldo = 1250 WHERE id = 'conta-001';</code></pre>
+
+<h2 c="red" i="alert">O que quebra</h2>
+<figure><svg viewBox="0 0 700 120" role="img" aria-label="Em CRUD, cada UPDATE sobrescreve o saldo anterior; só o último valor fica guardado">
+<rect class="bx" x="10" y="20" width="140" height="44" rx="4"/><text x="80" y="40" text-anchor="middle" class="t-s">após depósito</text><text x="80" y="56" text-anchor="middle" class="t-m">saldo 1.000</text>
+<rect class="bx" x="190" y="20" width="140" height="44" rx="4"/><text x="260" y="40" text-anchor="middle" class="t-s">após saque</text><text x="260" y="56" text-anchor="middle" class="t-m">saldo 750</text>
+<rect class="okbx" x="370" y="20" width="140" height="44" rx="4"/><text x="440" y="40" text-anchor="middle" class="t-s">após depósito</text><text x="440" y="56" text-anchor="middle" class="t-m">saldo 1.250</text>
+<line class="a-bad" x1="150" y1="42" x2="188" y2="42"/><line class="a-bad" x1="330" y1="42" x2="368" y2="42"/>
+<text x="80" y="88" text-anchor="middle" class="t-s t-red">sobrescrito</text><text x="260" y="88" text-anchor="middle" class="t-s t-red">sobrescrito</text>
+<rect class="badbx" x="530" y="20" width="160" height="44" rx="4"/><text x="610" y="40" text-anchor="middle" class="t-s t-red">“qual era o saldo</text><text x="610" y="56" text-anchor="middle" class="t-s t-red">no dia 10?” sem resposta</text>
+</svg></figure>
+<p>O valor anterior desaparece a cada <code>UPDATE</code>. Perguntas do próprio negócio ficam sem resposta: qual era o saldo quando o saque foi autorizado? Que operações alteraram a conta entre 10 e 15 de janeiro? Que decisões levaram um pedido de “aprovado” a “cancelado”?</p>
+<p>A saída comum é uma tabela lateral <code>audit_log</code> com valor antigo e valor novo. Ajuda, mas a fonte oficial continua sendo a tabela de estado atual; o log só observa. E ele registra <em>campos</em> (<code>status: APROVADO → CANCELADO</code>), não <em>fatos</em> (<code>PedidoCanceladoPorFalhaNoPagamento</code>).</p>
+
+<h2 c="amber" i="search">Por que quebra</h2>
+<p>CRUD trata o estado atual como a verdade e a história como descartável. Para um catálogo ou uma tela de configurações, isso basta. Quando o domínio precisa explicar o passado (finanças, autorizações, prontuários, processos regulados), a história <em>é</em> o dado, e guardar só a última fotografia joga fora justamente o que importa.</p>
+
+<h2 c="purple" i="tag">O nome</h2>
+<p><strong>Event sourcing</strong>: registrar toda mudança de estado como uma sequência de <strong>eventos</strong>, fatos de negócio que já aconteceram e não mudam. O estado atual deixa de ser a fonte primária: ele é <strong>calculado</strong> a partir dos eventos. O lugar onde eles ficam é o <strong>event store</strong>, que só aceita acréscimos.</p>
+
+<h2 c="green" i="wrench">Como se resolve</h2>
+<figure><svg viewBox="0 0 700 190" role="img" aria-label="Stream da conta-001 com quatro eventos; aplicar os eventos em ordem leva o saldo de 0 a 1.000, 750 e 1.250">
+<text x="10" y="18" class="t-b">Stream conta-001 (só INSERT)</text>
+<rect class="bx" x="10" y="30" width="160" height="40" rx="4"/><text x="90" y="55" text-anchor="middle" class="t-m">1 ContaCriada</text>
+<rect class="bx" x="180" y="30" width="160" height="40" rx="4"/><text x="260" y="55" text-anchor="middle" class="t-m">2 Deposito +1000</text>
+<rect class="bx" x="350" y="30" width="160" height="40" rx="4"/><text x="430" y="55" text-anchor="middle" class="t-m">3 Saque −250</text>
+<rect class="bx" x="520" y="30" width="170" height="40" rx="4"/><text x="605" y="55" text-anchor="middle" class="t-m">4 Deposito +500</text>
+<rect class="bx2" x="10" y="124" width="160" height="40" rx="4"/><text x="90" y="149" text-anchor="middle" class="t-m">saldo 0</text>
+<rect class="bx2" x="180" y="124" width="160" height="40" rx="4"/><text x="260" y="149" text-anchor="middle" class="t-m">saldo 1.000</text>
+<rect class="bx2" x="350" y="124" width="160" height="40" rx="4"/><text x="430" y="149" text-anchor="middle" class="t-m">saldo 750</text>
+<rect class="okbx" x="520" y="124" width="170" height="40" rx="4"/><text x="605" y="149" text-anchor="middle" class="t-m">saldo 1.250</text>
+<line class="a-back" x1="90" y1="70" x2="90" y2="122"/><line class="a-back" x1="260" y1="70" x2="260" y2="122"/><line class="a-back" x1="430" y1="70" x2="430" y2="122"/><line class="a-back" x1="605" y1="70" x2="605" y2="122"/>
+</svg></figure>
+<div class="fix"><b>1. Eventos como fonte da verdade, estado como cálculo.</b> Para obter o saldo, o serviço aplica cada evento sobre o estado anterior, em ordem (um <em>fold</em>, ou <code>reduce</code>): <code>0 → 1.000 → 750 → 1.250</code>.<span class="rm">Remove: a perda do valor anterior a cada UPDATE.</span></div>
+<pre><code>public ContaBancaria aplicar(EventoDominio evento) {
+    return switch (evento) {
+        case ContaCriada e -&gt;
+            new ContaBancaria(contaId, e.titular(), saldo);
+        case DepositoRealizado e -&gt;
+            new ContaBancaria(contaId, titular, saldo.add(e.valor()));
+        case SaqueRealizado e -&gt;
+            new ContaBancaria(contaId, titular, saldo.subtract(e.valor()));
+    };
+}</code></pre>
+<div class="fix"><b>2. Consulta temporal e auditoria de graça.</b> Para saber o saldo após o evento 3, aplica-se só até ele: R$ 750. Também dá para filtrar por data. A auditoria deixa de ser uma tabela lateral e passa a ser o próprio modelo.<span class="rm">Remove: as perguntas sobre o passado sem resposta.</span></div>
+<div class="fix"><b>3. Concorrência otimista pela sequência.</b> A restrição <code>UNIQUE (aggregate_id, sequencia)</code> faz com que, se duas instâncias leem a conta na sequência 10 e tentam gravar a 11, só a primeira passe; a segunda recebe conflito e tenta de novo.<span class="rm">Remove: dois saques simultâneos aprovados sobre o mesmo saldo.</span></div>
+<div class="fix"><b>4. Snapshots para histórias longas.</b> Reconstruir custa proporcional ao número de eventos: com 100.000 eventos, vira gargalo. Um snapshot guarda o estado numa sequência (por exemplo, saldo na sequência 8.500), e o serviço aplica só os eventos posteriores. O snapshot é otimização: se for perdido, é recriado a partir dos eventos.<span class="rm">Remove: o custo de reler toda a história a cada comando.</span></div>
+<div class="fix"><b>5. Replay sem repetir efeitos externos.</b> Reaplicar eventos para reconstruir uma projeção não pode reenviar e-mails nem cobrar de novo. Fowler sugere envolver sistemas externos em <em>gateways</em> que ficam desligados durante o replay.<span class="rm">Remove: pagamentos e notificações duplicados ao reconstruir.</span></div>
+<div class="key"><b>Ideia-chave</b><p>Event sourcing muda a fonte da verdade: dos valores atuais para os fatos que os produziram. O custo é real: versionar eventos, operar snapshots e projeções, controlar replay e lidar com privacidade, já que fatos publicados não se apagam. Use quando a história das decisões é parte essencial do domínio; para um CRUD simples, é complexidade acidental. E não confunda com publicar eventos de integração: um serviço pode emitir eventos sem guardar seu estado como eventos.</p></div>
+
+<h2 c="purple" i="book">Termos</h2>
+<dl class="terms">
+<div><dt>Evento de domínio</dt><dd>registro imutável de um fato de negócio que já aconteceu, como <code>SaqueRealizado</code>.<span class="avoid">Evite: “log de alteração” (registra campos, não o significado).</span></dd></div>
+<div><dt>Event sourcing</dt><dd>modelo de persistência em que o estado é derivado da sequência de eventos guardada.</dd></div>
+<div><dt>Event store</dt><dd>armazenamento dos eventos, que só aceita acréscimos (nunca UPDATE ou DELETE).</dd></div>
+<div><dt>Stream</dt><dd>sequência ordenada dos eventos de um mesmo agregado, como <code>conta-001</code>.</dd></div>
+<div><dt>Agregado</dt><dd>conjunto de objetos tratado como uma unidade de consistência, que valida o comando antes de gerar eventos.</dd></div>
+<div><dt>Fold</dt><dd>operação que aplica cada evento sobre o estado acumulado para obter o estado final.<span class="avoid">Evite: “recalcular do banco” (o cálculo parte dos eventos, não de tabelas).</span></dd></div>
+<div><dt>Replay</dt><dd>reaplicação dos eventos para reconstruir um estado ou uma projeção.</dd></div>
+<div><dt>Snapshot</dt><dd>cópia do estado reconstruído numa sequência, usada para acelerar a reconstrução.</dd></div>
+<div><dt>Projeção</dt><dd>modelo de leitura derivado dos eventos, que pode ser apagado e reconstruído.</dd></div>
+<div><dt>Concorrência otimista</dt><dd>executar supondo que ninguém alterou o agregado e verificar isso na hora de gravar.</dd></div>
+</dl>
+
+<h2 c="teal" i="check">Verifique</h2>
+<div class="q"><p>1. O snapshot da <code>conta-001</code> foi corrompido. O que se perde?</p>
+<button>O saldo da Ana, sem recuperação</button><button data-ok="1">Nada: o snapshot é recriado a partir dos eventos</button><button>Os eventos posteriores ao snapshot</button>
+<div class="why">A fonte da verdade é o event store. O snapshot é só uma otimização derivada dele.</div></div>
+<div class="q"><p>2. Um depósito foi lançado com valor errado. Como corrigir em event sourcing?</p>
+<button>UPDATE no evento com o valor certo</button><button data-ok="1">Acrescentar um novo evento que corrige o efeito do anterior</button><button>Apagar o evento e reprocessar</button>
+<div class="why">Eventos são fatos que já aconteceram e o event store só aceita acréscimos. A correção é um novo fato, e o erro original continua visível para a auditoria.</div></div>
+<div class="q"><p>3. A equipe reconstrói a projeção de saldos com replay. Um projetor envia e-mail a cada <code>DepositoRealizado</code>. O que precisa ser feito?</p>
+<button>Nada, os clientes recebem uma confirmação extra</button><button data-ok="1">Desligar o efeito externo durante o replay</button><button>Apagar os eventos antigos antes</button>
+<div class="why">Reaplicar evento ao estado é diferente de executar de novo um efeito externo. Gateways desligáveis evitam reenviar e-mails ou cobrar duas vezes.</div></div>
+<div class="q"><p>4. O serviço de Configurações guarda pares chave/valor e ninguém pergunta pelo histórico. Vale usar event sourcing?</p>
+<button>Sim, todo microsserviço deveria</button><button data-ok="1">Não: CRUD atende, e o custo de eventos seria complexidade acidental</button>
+<div class="why">A pergunta não é “usamos microsserviços?”, e sim “a história das decisões é parte essencial deste domínio?”.</div></div>
+
+<h2 c="sand" i="link">Fontes</h2>
+<ol class="src">
+<li><a href="https://martinfowler.com/eaaDev/EventSourcing.html">Martin Fowler: Event Sourcing</a> <span class="next">leia em seguida</span></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/architecture/patterns/cqrs">Microsoft Azure Architecture Center: CQRS pattern (seção sobre Event Sourcing)</a></li>
+</ol>

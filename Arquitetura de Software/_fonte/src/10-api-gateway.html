@@ -1,0 +1,102 @@
+<!--title: API gateway | Uma única porta de entrada aplica as regras técnicas comuns a todas as APIs, e as regras de negócio ficam fora dela.-->
+<figure class="map"><svg viewBox="0 0 700 200" role="img" aria-label="Mapa: app do paciente, portal web e sistema administrativo chamam o API gateway, destacado, que encaminha para os serviços Elegibilidade, Agenda e Exames">
+<rect class="bx2" x="10" y="20" width="150" height="40" rx="4"/><text x="85" y="45" text-anchor="middle">App do paciente</text>
+<rect class="bx2" x="10" y="80" width="150" height="40" rx="4"/><text x="85" y="105" text-anchor="middle">Portal web</text>
+<rect class="bx2" x="10" y="140" width="150" height="40" rx="4"/><text x="85" y="165" text-anchor="middle">Sistema admin.</text>
+<rect class="hl" x="250" y="60" width="180" height="80" rx="4"/><text x="340" y="96" text-anchor="middle" class="t-b">API gateway</text><text x="340" y="115" text-anchor="middle" class="t-s">a porta de entrada</text>
+<rect class="bx" x="530" y="20" width="160" height="40" rx="4"/><text x="610" y="45" text-anchor="middle">Elegibilidade</text>
+<rect class="bx" x="530" y="80" width="160" height="40" rx="4"/><text x="610" y="105" text-anchor="middle">Agenda</text>
+<rect class="bx" x="530" y="140" width="160" height="40" rx="4"/><text x="610" y="165" text-anchor="middle">Exames</text>
+<line class="a-out" x1="160" y1="40" x2="248" y2="80"/><line class="a-out" x1="160" y1="100" x2="248" y2="100"/><line class="a-out" x1="160" y1="160" x2="248" y2="120"/>
+<line class="a-out" x1="430" y1="80" x2="528" y2="40"/><line class="a-out" x1="430" y1="100" x2="528" y2="100"/><line class="a-out" x1="430" y1="120" x2="528" y2="160"/>
+</svg></figure>
+
+<h2 c="blue" i="play">O cenário</h2>
+<p>A plataforma hospitalar começou com uma API só. Cresceu: agora há os serviços <strong>Elegibilidade</strong>, <strong>Agenda</strong> e <strong>Exames</strong>, cada um com seu endereço. Três consumidores usam esses serviços: o app do paciente, o portal web e o sistema administrativo. A tela “Minhas consultas” do app mostra horários, exames pendentes e se o plano cobre cada um.</p>
+
+<h2 c="red" i="alert">O que quebra</h2>
+<figure><svg viewBox="0 0 700 210" role="img" aria-label="Sem gateway: cada um dos três consumidores chama diretamente cada um dos três serviços, formando nove ligações; cada ligação trata endereço, token e limite por conta própria">
+<rect class="bx2" x="10" y="20" width="150" height="40" rx="4"/><text x="85" y="45" text-anchor="middle">App do paciente</text>
+<rect class="bx2" x="10" y="80" width="150" height="40" rx="4"/><text x="85" y="105" text-anchor="middle">Portal web</text>
+<rect class="bx2" x="10" y="140" width="150" height="40" rx="4"/><text x="85" y="165" text-anchor="middle">Sistema admin.</text>
+<rect class="bx" x="540" y="20" width="150" height="40" rx="4"/><text x="615" y="45" text-anchor="middle">Elegibilidade</text>
+<rect class="bx" x="540" y="80" width="150" height="40" rx="4"/><text x="615" y="105" text-anchor="middle">Agenda</text>
+<rect class="bx" x="540" y="140" width="150" height="40" rx="4"/><text x="615" y="165" text-anchor="middle">Exames</text>
+<line class="a-out" x1="160" y1="34" x2="538" y2="34"/><line class="a-out" x1="160" y1="40" x2="538" y2="96"/><line class="a-out" x1="160" y1="46" x2="538" y2="150"/>
+<line class="a-out" x1="160" y1="94" x2="538" y2="46"/><line class="a-out" x1="160" y1="100" x2="538" y2="104"/><line class="a-out" x1="160" y1="106" x2="538" y2="156"/>
+<line class="a-out" x1="160" y1="154" x2="538" y2="52"/><line class="a-out" x1="160" y1="160" x2="538" y2="110"/><line class="a-out" x1="160" y1="166" x2="538" y2="166"/>
+<text x="350" y="202" text-anchor="middle" class="t-red">cada ligação trata endereço, token e limite por conta própria</text>
+</svg></figure>
+<ol>
+<li><strong>Endereços espalhados.</strong> O app conhece o endereço dos três serviços. Quando Exames muda de máquina ou é dividido em dois, é preciso publicar uma nova versão do app nas lojas.</li>
+<li><strong>Autenticação três vezes.</strong> Cada serviço valida o token do usuário com seu próprio código. Agenda aceita um token expirado que Exames recusa.</li>
+<li><strong>Sem limite.</strong> Um parceiro com um bug de integração chama <code>GET /agendamentos</code> em laço. Nada o freia, e a Agenda fica lenta para todos.</li>
+<li><strong>Três viagens por tela.</strong> “Minhas consultas” faz três chamadas pela rede do celular, que é mais lenta que a rede interna dos serviços.</li>
+</ol>
+
+<h2 c="amber" i="search">Por que quebra</h2>
+<p>Duas coisas diferentes estão misturadas. A <strong>topologia interna</strong> (quantos serviços existem e onde estão) muda com o tempo, mas cada cliente depende dela. E as <strong>políticas técnicas</strong> (quem pode entrar, quantas vezes, com que registro) são iguais para todos os serviços, mas cada serviço as reimplementa. Falta um ponto único entre os consumidores e os serviços onde essas políticas morem.</p>
+
+<h2 c="purple" i="tag">O nome</h2>
+<p>Esse ponto é o <strong>API gateway</strong>: um servidor que é a porta de entrada única para um conjunto de serviços. Ele encaminha cada requisição ao serviço certo ou distribui uma requisição entre vários. Quando há um gateway separado para cada tipo de cliente (um para o app, um para o portal, um para parceiros), a variante se chama <strong>Backend for Frontend (BFF)</strong>. Kong, Ocelot, AWS API Gateway e Apigee são produtos que cumprem esse papel.</p>
+
+<h2 c="green" i="wrench">Como se resolve</h2>
+<figure><svg viewBox="0 0 700 235" role="img" aria-label="Dentro do gateway, a requisição passa por autenticação, limite de 10 por minuto e roteamento até Exames; sem token vira 401, acima do limite vira 429; tradução TISS e regra de elegibilidade ficam fora do gateway, no adaptador e no serviço">
+<rect class="zone" x="115" y="8" width="430" height="80" rx="4"/><text x="125" y="26" class="t-b">API gateway</text>
+<rect class="bx2" x="10" y="34" width="90" height="40" rx="4"/><text x="55" y="59" text-anchor="middle">App</text>
+<rect class="hl" x="130" y="34" width="115" height="40" rx="4"/><text x="187" y="59" text-anchor="middle">autentica</text>
+<rect class="hl" x="265" y="34" width="125" height="40" rx="4"/><text x="327" y="59" text-anchor="middle">limita: 10/min</text>
+<rect class="hl" x="410" y="34" width="120" height="40" rx="4"/><text x="470" y="59" text-anchor="middle">roteia /exames</text>
+<rect class="bx" x="570" y="34" width="120" height="40" rx="4"/><text x="630" y="59" text-anchor="middle">Exames</text>
+<line class="a-out" x1="100" y1="54" x2="128" y2="54"/><line class="a-out" x1="245" y1="54" x2="263" y2="54"/><line class="a-out" x1="390" y1="54" x2="408" y2="54"/><line class="a-out" x1="530" y1="54" x2="568" y2="54"/>
+<line class="a-bad" x1="187" y1="74" x2="187" y2="116"/><rect class="badbx" x="130" y="118" width="115" height="32" rx="4"/><text x="187" y="138" text-anchor="middle" class="t-s t-red">401 sem token</text>
+<line class="a-bad" x1="327" y1="74" x2="327" y2="116"/><rect class="badbx" x="262" y="118" width="135" height="32" rx="4"/><text x="329" y="138" text-anchor="middle" class="t-s t-red">429 acima do limite</text>
+<rect class="badbx" x="10" y="182" width="300" height="36" rx="4"/><text x="160" y="205" text-anchor="middle" class="t-red">tradução TISS, regra de elegibilidade</text>
+<line class="a-ink" x1="310" y1="200" x2="418" y2="200"/><text x="364" y="193" text-anchor="middle" class="t-s">vai para</text>
+<rect class="okbx" x="420" y="182" width="270" height="36" rx="4"/><text x="555" y="205" text-anchor="middle" class="t-ok">adaptador e serviço de domínio</text>
+</svg></figure>
+<div class="fix"><b>1. Roteamento.</b> O cliente só conhece o endereço do gateway. Uma tabela de rotas liga o caminho público ao serviço interno. Um gateway mínimo é só isso: um proxy reverso de poucas linhas que encaminha <code>/exames</code> para um endereço e <code>/agenda</code> para outro.<span class="rm">Remove: publicar o app de novo porque um serviço mudou de lugar.</span></div>
+<div class="fix"><b>2. Autenticação técnica e limite de taxa na borda.</b> O gateway valida o token uma vez e conta as requisições de cada cliente. No Ocelot, isso cabe na própria rota:
+<pre><code>{
+  "UpstreamPathTemplate": "/api/exames/{everything}",
+  "DownstreamPathTemplate": "/exames/{everything}",
+  "DownstreamHostAndPorts": [{ "Host": "exames", "Port": 8080 }],
+  "AuthenticationOptions": { "AuthenticationProviderKey": "Bearer" },
+  "RateLimitOptions": { "EnableRateLimiting": true, "Period": "1m", "Limit": 10 }
+}</code></pre>
+Acima de 10 requisições por minuto, o cliente recebe <code>429 Too Many Requests</code>, o padrão do Ocelot. O Kong faz o mesmo com os plugins <code>basic-auth</code> e <code>rate-limiting</code> num arquivo declarativo.<span class="rm">Remove: três implementações de autenticação divergentes e o parceiro em laço derrubando a Agenda.</span></div>
+<div class="fix"><b>3. Agregação e BFF.</b> O gateway do app recebe uma chamada de “Minhas consultas”, chama Agenda, Exames e Elegibilidade pela rede interna e devolve uma resposta só. Com BFF, o app e o portal têm cada um o seu gateway, com a API no formato que cada tela precisa.<span class="rm">Remove: três viagens pela rede do celular para montar uma tela.</span></div>
+<div class="fix"><b>4. Fora do gateway: regra de negócio.</b> A operadora fala SOAP/TISS e chama a matrícula de <code>beneficiaryKey</code>; a plataforma chama de <code>matricula_plano</code>. Essa tradução e a regra de elegibilidade ficam num <strong>adaptador</strong> e no serviço dono do assunto, onde são testadas isoladamente. Converter no gateway parece economizar um componente, mas espalha decisões de domínio num lugar feito para políticas técnicas.<span class="rm">Remove: o gateway virar um segundo sistema, que toda mudança de negócio precisa tocar.</span></div>
+<div class="key"><b>Ideia-chave</b><p>O gateway responde “quem entra, quanto, e para onde vai”. Ele não responde “o paciente tem cobertura?”. O preço é mais uma peça para desenvolver, implantar e operar, e mais um salto de rede em cada chamada. Por isso ele entra quando há vários consumidores ou vários serviços, não antes.</p></div>
+
+<h2 c="purple" i="book">Termos</h2>
+<dl class="terms">
+<div><dt>API gateway</dt><dd>servidor que é a porta de entrada única para um conjunto de serviços e aplica políticas técnicas comuns.<span class="avoid">Evite: “barramento” (sugere lógica de integração e negócio no meio).</span></dd></div>
+<div><dt>Roteamento</dt><dd>regra que liga um caminho público a um serviço interno.</dd></div>
+<div><dt>Limite de taxa</dt><dd>número máximo de requisições que um cliente pode fazer num período; acima dele, a resposta é <code>429</code>.<span class="avoid">Evite: confundir com balanceamento de carga (que distribui as requisições, sem recusar nenhuma).</span></dd></div>
+<div><dt>Agregação</dt><dd>o gateway chama vários serviços e junta as respostas numa só para o cliente.</dd></div>
+<div><dt>Backend for Frontend (BFF)</dt><dd>um gateway separado para cada tipo de cliente, com a API feita para ele.</dd></div>
+<div><dt>Adaptador</dt><dd>componente que traduz o vocabulário e o protocolo de um sistema externo para o da plataforma.<span class="avoid">Evite: colocar essa tradução no gateway.</span></dd></div>
+<div><dt>Proxy reverso</dt><dd>servidor que recebe requisições em nome de outros servidores e as encaminha a eles.</dd></div>
+</dl>
+
+<h2 c="teal" i="check">Verifique</h2>
+<div class="q"><p>1. A equipe quer que o gateway recuse pedidos de exame de pacientes cujo plano não cobre o procedimento. Boa ideia?</p>
+<button>Sim, assim o serviço de Exames fica mais simples</button><button data-ok="1">Não: cobertura é regra de negócio e pertence ao serviço dono da elegibilidade</button><button>Sim, desde que o gateway tenha cache</button>
+<div class="why">O gateway aplica políticas técnicas. Regra de cobertura muda pelo negócio; no gateway, ela ficaria longe de quem a entende e de seus testes.</div></div>
+<div class="q"><p>2. O app recebe <code>429</code> ao abrir a tela de exames. O que aconteceu?</p>
+<button>O token expirou</button><button data-ok="1">O cliente passou do limite de requisições no período</button><button>O serviço de Exames caiu</button>
+<div class="why"><code>429 Too Many Requests</code> é a resposta do limite de taxa. Token inválido seria <code>401</code>; serviço fora do ar, um <code>5xx</code>.</div></div>
+<div class="q"><p>3. O app e o portal precisam de dados bem diferentes da mesma Agenda. O que o BFF propõe?</p>
+<button>Um único gateway com todos os campos para todos</button><button data-ok="1">Um gateway para cada tipo de cliente, com a API que ele precisa</button><button>Que cada cliente chame os serviços diretamente</button>
+<div class="why">O BFF separa os gateways por tipo de cliente. Cada um evolui no ritmo da sua tela, sem forçar os outros.</div></div>
+<div class="q"><p>4. A plataforma tem uma única API e um único consumidor interno. Vale colocar um gateway agora?</p>
+<button>Sim, todo sistema precisa de gateway</button><button data-ok="1">Provavelmente não: ele acrescenta uma peça e um salto de rede sem ter o que centralizar</button>
+<div class="why">O gateway se paga quando há várias APIs ou vários consumidores com políticas comuns. Sem isso, é só custo.</div></div>
+
+<h2 c="sand" i="link">Fontes</h2>
+<ol class="src">
+<li><a href="https://microservices.io/patterns/apigateway.html">Chris Richardson, microservices.io: API Gateway / Backends for Frontends</a> <span class="next">leia em seguida</span></li>
+<li><a href="https://ocelot.readthedocs.io/en/latest/features/ratelimiting.html">Documentação do Ocelot: Rate Limiting</a></li>
+<li><a href="https://ocelot.readthedocs.io/">Documentação do Ocelot</a> (rotas e autenticação)</li>
+</ol>

@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Monólito modular</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#FFFFFF;--sub:#F5F7F9;--ink:#1B2632;--body:#263444;--muted:#4A5D72;--subtle:#677A8E;
+--line:#E3E8ED;--line2:#CBD3DB;--sandbg:#FCFAF7;--sandbd:#E6D5C1;--sandtx:#5B4630;--term:#5A4BD1;--termbg:#ECEAFB;
+--ok:#2F8A5B;--okbg:#E3F3EA;--bad:#B83A31;--badbg:#FBE6E3;--focus:#3767A8;--out:#3767A8;--back:#C9A96E;--err:#B83A31}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--body);font:16px/1.65 Onest,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:760px;margin:0 auto;padding:40px 16px 80px}
+h1{font-weight:700;font-size:clamp(24px,3.4vw,30px);letter-spacing:-0.03em;line-height:1.2;color:var(--ink);margin:8px 0 6px;text-wrap:balance}
+.promise{color:var(--muted);margin:0 0 22px;font-size:17px}
+.series{font:600 12px Oxanium,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--subtle)}
+.series a{color:inherit}
+h2{display:flex;align-items:center;gap:10px;font:600 12px Oxanium,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;margin:44px 0 12px;color:var(--c)}
+h2 .ic{width:26px;height:26px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--c) 12%,transparent);flex:none}
+h2 .ic svg{width:16px;height:16px;fill:none;stroke:var(--c);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+h3{font-size:20px;font-weight:600;letter-spacing:-0.03em;color:var(--ink);margin:0 0 8px;text-wrap:balance}
+p{margin:0 0 14px}
+strong{font-weight:600;color:var(--ink)}
+code,.mono{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:.9em;font-variant-numeric:tabular-nums}
+p code,li code,td code{background:var(--sub);border:1px solid var(--line);border-radius:4px;padding:0 4px}
+pre{background:#0F161E;color:#D9DFE5;border-radius:4px;padding:14px 16px;overflow:auto;margin:0 0 16px;font-size:14px;line-height:1.55}
+pre code{font-size:inherit}
+pre .c{color:#8FA3B8}
+figure{margin:6px 0 18px;border:1px solid var(--line);border-radius:4px;background:var(--bg);padding:12px}
+figure svg{display:block;width:100%;height:auto}
+figure.map{background:var(--sub)}
+svg text{font-family:Onest,system-ui,sans-serif;font-size:13px;fill:var(--body)}
+svg .t-s{font-size:11.5px;fill:var(--muted)}
+svg .t-b{font-weight:600;fill:var(--ink)}
+svg .t-m{font-family:"JetBrains Mono",Consolas,monospace;font-size:12px}
+svg .t-red{fill:var(--err)} svg .t-blue{fill:var(--out)} svg .t-sand{fill:var(--sandtx)} svg .t-ok{fill:var(--ok)}
+svg .bx{fill:var(--bg);stroke:var(--line2);stroke-width:1}
+svg .bx2{fill:var(--sub);stroke:var(--line2);stroke-width:1}
+svg .hl{fill:var(--sandbg);stroke:#C9A96E;stroke-width:1.5}
+svg .badbx{fill:var(--badbg);stroke:var(--err);stroke-width:1.2}
+svg .okbx{fill:var(--okbg);stroke:var(--ok);stroke-width:1.2}
+svg .zone{fill:none;stroke:var(--line2);stroke-dasharray:4 4}
+svg .a-out{stroke:var(--out);stroke-width:1.6;fill:none;marker-end:url(#m-out)}
+svg .a-back{stroke:var(--back);stroke-width:1.6;fill:none;marker-end:url(#m-back)}
+svg .a-bad{stroke:var(--err);stroke-width:1.6;fill:none;marker-end:url(#m-bad)}
+svg .a-ink{stroke:var(--muted);stroke-width:1.3;fill:none;marker-end:url(#m-ink)}
+svg .dash{stroke-dasharray:5 4}
+.key{background:var(--sandbg);border:1px solid var(--sandbd);border-radius:4px;padding:14px 16px;margin:4px 0 18px}
+.key b{display:block;color:var(--sandtx);font-weight:600;margin-bottom:4px}
+.key p:last-child{margin:0}
+table{width:100%;border-collapse:collapse;margin:0 0 18px;font-size:15px}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--sub);color:var(--ink);font-weight:500}
+td.n{font-family:"JetBrains Mono",Consolas,monospace;font-variant-numeric:tabular-nums}
+ol,ul{padding-left:22px;margin:0 0 16px} li{margin:0 0 6px}
+.fix{border:1px solid var(--line);border-radius:4px;padding:12px 14px;margin:0 0 10px}
+.fix b{color:var(--ink);font-weight:600}
+.fix .rm{display:block;color:var(--ok);font-size:14px;margin-top:4px}
+dl.terms{margin:0}
+dl.terms div{border-top:1px solid var(--line);padding:9px 0}
+dl.terms dt{color:var(--term);font-weight:600;display:inline}
+dl.terms dt::after{content:" — ";color:var(--subtle);font-weight:400}
+dl.terms dd{display:inline;margin:0}
+dl.terms .avoid{display:block;color:var(--subtle);font-size:14px}
+.q{border:1px solid var(--line);border-radius:4px;padding:14px;margin:0 0 14px}
+.q p{color:var(--ink);font-weight:500}
+.q button{display:block;width:100%;text-align:left;background:var(--bg);color:var(--body);border:1px solid var(--line2);border-radius:4px;padding:9px 12px;margin:0 0 8px;font:inherit;cursor:pointer}
+.q button:hover{background:var(--sub)}
+.q button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.q button.right{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.q button.wrong{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+.q .why{display:none;border-top:1px solid var(--line);padding-top:10px;margin-top:4px}
+.q.done .why{display:block}
+.src li .next{display:inline-block;background:var(--sandbg);border:1px solid var(--sandbd);color:var(--sandtx);border-radius:4px;font-size:12px;padding:0 6px;margin-left:6px}
+a{color:var(--focus)}
+nav.pn{display:flex;justify-content:space-between;gap:12px;margin-top:48px;border-top:1px solid var(--line);padding-top:16px;font-size:15px}
+.say{border-bottom:1px dashed var(--line2)}
+.spk{border:1px solid var(--line2);background:var(--bg);border-radius:4px;font-size:12px;line-height:1;padding:3px 5px;margin-left:5px;cursor:pointer;vertical-align:1px}
+.spk:hover{background:var(--sub)}
+.spk:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+@media print{.spk{display:none}.q .why{display:block}.q button{break-inside:avoid}nav.pn{display:none}figure{break-inside:avoid}}
+</style></head><body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<marker id="m-out" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#3767A8"/></marker>
+<marker id="m-back" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#C9A96E"/></marker>
+<marker id="m-bad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#B83A31"/></marker>
+<marker id="m-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#4A5D72"/></marker>
+</defs></svg><main>
+<div class="series"><a href="../index.html">Arquitetura de Software</a> · Lição 5 de 24</div><h1>Monólito modular</h1><p class="promise">Uma única implantação, mas com módulos que só conversam por contrato, e uma ferramenta que reprova quem fura a parede.</p>
+<figure class="map"><svg viewBox="0 0 700 200" role="img" aria-label="Mapa: bola de lama, monólito modular e microsserviços lado a lado; o monólito modular, destacado, tem uma implantação com contratos entre módulos, e a integração contínua reprova imports proibidos">
+<rect class="bx2" x="10" y="30" width="210" height="70" rx="4"/><text x="115" y="60" text-anchor="middle" class="t-b">Bola de lama</text><text x="115" y="80" text-anchor="middle" class="t-s">1 implantação, sem fronteiras</text>
+<rect class="hl" x="245" y="30" width="210" height="70" rx="4"/><text x="350" y="60" text-anchor="middle" class="t-b">Monólito modular</text><text x="350" y="80" text-anchor="middle" class="t-s">1 implantação + contratos</text>
+<rect class="bx" x="480" y="30" width="210" height="70" rx="4"/><text x="585" y="60" text-anchor="middle" class="t-b">Microsserviços</text><text x="585" y="80" text-anchor="middle" class="t-s">N implantações, rede entre elas</text>
+<line class="a-ink" x1="220" y1="65" x2="243" y2="65"/><line class="a-ink" x1="455" y1="65" x2="478" y2="65"/>
+<rect class="bx" x="245" y="140" width="210" height="40" rx="4"/><text x="350" y="165" text-anchor="middle">CI reprova import proibido</text>
+<line class="a-out" x1="350" y1="100" x2="350" y2="138"/>
+</svg></figure>
+
+<h2 style="--c:#3767A8"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="7,5 19,12 7,19"/></svg></span>O cenário</h2>
+<p>A plataforma do hospital é <strong>um único sistema implantado de uma vez</strong>. Dentro dele há pastas para Agenda, Triagem, Faturamento e Auditoria. O time do Faturamento precisa de um relatório com as reservas do dia e o valor de cada procedimento. A Agenda já tem esses dados numa classe interna, <code>ReservaModel</code>. A pasta está ali do lado, a um <code>import</code> de distância.</p>
+
+<h2 style="--c:#B83A31"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 22 20H2Z"/><line x1="12" y1="10" x2="12" y2="14"/><circle cx="12" cy="17" r=".6"/></svg></span>O que quebra</h2>
+<figure><svg viewBox="0 0 700 200" role="img" aria-label="Dentro de uma única implantação, o Faturamento importa direto o modelo interno ReservaModel da Agenda, pulando a API pública agenda.api">
+<rect class="zone" x="10" y="14" width="680" height="176" rx="4"/><text x="24" y="34" class="t-s">uma implantação</text>
+<rect class="bx" x="30" y="70" width="160" height="44" rx="4"/><text x="110" y="97" text-anchor="middle">Faturamento</text>
+<rect class="bx2" x="300" y="40" width="375" height="135" rx="4"/><text x="318" y="60" class="t-b">Agenda</text>
+<rect class="bx" x="320" y="72" width="150" height="38" rx="4"/><text x="395" y="96" text-anchor="middle" class="t-m">agenda.api</text>
+<rect class="badbx" x="490" y="118" width="170" height="40" rx="4"/><text x="575" y="143" text-anchor="middle" class="t-m">ReservaModel</text>
+<line class="a-bad" x1="190" y1="108" x2="488" y2="136"/><text x="200" y="150" class="t-s t-red">import direto</text>
+</svg></figure>
+<pre><code><span class="c"># faturamento.py: lê o modelo interno da Agenda</span>
+from agenda.infraestrutura.modelos import ReservaModel
+
+class RelatorioFaturamento:
+    def gerar(self) -&gt; list[dict]:
+        return [r.como_dict() for r in ReservaModel.buscar_do_dia()]</code></pre>
+<ol>
+<li><strong>Dado demais.</strong> O relatório recebe todos os campos internos, inclusive o nome do paciente: <code>'paciente': 'Ana Lima'</code>. O Faturamento só precisava de reserva, procedimento e valor.</li>
+<li><strong>Acoplamento invisível.</strong> O Faturamento passa a depender de qualquer mudança em <code>ReservaModel</code>. Se a Agenda renomear <code>valor_centavos</code>, o relatório quebra, e o time da Agenda nem sabia que alguém usava esse campo.</li>
+<li><strong>Erosão.</strong> Cada atalho parece pequeno. Somados, as “pastas por módulo” viram só decoração: qualquer parte lê e escreve em qualquer outra.</li>
+<li><strong>A falsa saída.</strong> Alguém propõe quebrar tudo em microsserviços. Mas o time que não consegue manter fronteiras num processo vai ter o mesmo problema com rede no meio, agora pagando latência, implantações e falhas parciais.</li>
+</ol>
+
+<h2 style="--c:#B87A12"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><line x1="15.5" y1="15.5" x2="21" y2="21"/></svg></span>Por que quebra</h2>
+<p>Uma <strong>pasta separada não é uma fronteira</strong>. Num processo só, a linguagem deixa qualquer arquivo importar qualquer outro, e nada avisa quando isso acontece. Fronteira só existe se houver (a) um contrato público pequeno, (b) um dono para cada dado e (c) algo que <em>reprove</em> o atalho antes de ele chegar à produção. Trocar o processo por vários serviços não cria nenhum dos três: muda onde a parede está, não se ela é respeitada.</p>
+
+<h2 style="--c:#5A4BD1"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8l10 10-8 8L3 11Z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg></span>O nome</h2>
+<p>O sistema sem fronteiras tem nome desde 1997: <strong>big ball of mud</strong> (bola de lama), que Foote e Yoder descrevem como código “sem estrutura, esparramado, desleixado, amarrado com fita adesiva”. A alternativa é o <strong>monólito modular</strong>. A Shopify o define como um sistema em que todo o código forma uma única aplicação, mas com <em>fronteiras estritamente impostas</em> entre domínios.</p>
+<p>A palavra “monólito” fala só de <strong>implantação</strong> (uma unidade). “Modular” fala de <strong>organização interna</strong>. São decisões separadas.</p>
+
+<h2 style="--c:#2F8A5B"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 7a4 4 0 0 0 5 5l-8 8a2 2 0 0 1-3-3l8-8a4 4 0 0 0-2-2Z"/></svg></span>Como se resolve</h2>
+<figure><svg viewBox="0 0 700 230" role="img" aria-label="Em cima, num processo só, o Faturamento chama agenda.api, que lê ReservaModel; a integração contínua reprova o import direto. Embaixo, depois de evidência medida, o Faturamento vira serviço e chama a mesma agenda.api por HTTP">
+<text x="10" y="22" class="t-b">Hoje: módulos num processo só</text>
+<rect class="bx" x="10" y="34" width="170" height="40" rx="4"/><text x="95" y="59" text-anchor="middle">Faturamento</text>
+<rect class="hl" x="330" y="34" width="150" height="40" rx="4"/><text x="405" y="59" text-anchor="middle" class="t-m">agenda.api</text>
+<rect class="bx2" x="530" y="34" width="160" height="40" rx="4"/><text x="610" y="59" text-anchor="middle" class="t-m">ReservaModel</text>
+<line class="a-out" x1="180" y1="54" x2="328" y2="54"/><text x="255" y="47" text-anchor="middle" class="t-s">chamada local</text>
+<line class="a-ink" x1="480" y1="54" x2="528" y2="54"/>
+<rect class="badbx" x="10" y="98" width="320" height="34" rx="4"/><text x="170" y="120" text-anchor="middle" class="t-s t-red">CI reprova import de agenda.infraestrutura</text>
+<line class="a-bad" x1="95" y1="74" x2="95" y2="96"/>
+<text x="10" y="162" class="t-b">Depois de evidência medida</text>
+<rect class="bx" x="10" y="174" width="170" height="40" rx="4"/><text x="95" y="199" text-anchor="middle">Faturamento (serviço)</text>
+<rect class="hl" x="330" y="174" width="150" height="40" rx="4"/><text x="405" y="199" text-anchor="middle" class="t-m">agenda.api</text>
+<rect class="bx2" x="530" y="174" width="160" height="40" rx="4"/><text x="610" y="199" text-anchor="middle" class="t-m">ReservaModel</text>
+<line class="a-out" x1="180" y1="194" x2="328" y2="194"/><text x="255" y="187" text-anchor="middle" class="t-s">HTTP, mesmo contrato</text>
+<line class="a-ink" x1="480" y1="194" x2="528" y2="194"/>
+</svg></figure>
+<div class="fix"><b>1. Cada módulo é uma fatia vertical com contrato.</b> A Agenda reúne API, casos de uso, regras e persistência, e expõe só <code>agenda.api</code>. O contrato devolve três campos: <code>{'reserva': 101, 'procedimento': 'consulta', 'valor': 250.0}</code>. Todo tipo exposto vira parte da API pública e precisa ficar estável.<span class="rm">Remove: o Faturamento recebendo o nome da paciente e dependendo do modelo interno.</span></div>
+<div class="fix"><b>2. Um único escritor por dado.</b> Os módulos podem até usar o mesmo banco físico, mas não compartilham tabelas nem modelos de escrita. Transações ficam locais a cada módulo; fluxos que atravessam módulos usam a API ou eventos de domínio.<span class="rm">Remove: duas partes do código alterando a mesma tabela sem saber uma da outra.</span></div>
+<div class="fix"><b>3. Fronteira verificada por ferramenta, na integração contínua.</b> Python tem import-linter; Java tem ArchUnit e Spring Modulith; .NET tem NetArchTest; Ruby tem Packwerk. A Shopify usa o Packwerk: cada pacote declara sua API pública e suas dependências, e uma violação bloqueia a integração.<span class="rm">Remove: o atalho silencioso. O import proibido falha no pipeline, não em produção.</span></div>
+<div class="fix"><b>4. Extrair um serviço só com evidência medida.</b> Quatro gatilhos: mudanças que exigem coordenação entre módulos com frequência, incidentes cujo raio atravessa fronteiras, um módulo “quente” que domina os recursos do processo, e cadências de mudança muito diferentes. Aí o contrato do módulo vira a fronteira do serviço.<span class="rm">Remove: pagar o custo da rede antes de existir motivo para ele.</span></div>
+<p>O caso do <strong>Prime Video</strong> (2023) mostra o custo de errar na outra direção. Um serviço de monitoração de vídeo foi montado com componentes distribuídos: AWS Step Functions orquestrando, quadros de imagem passando por um bucket S3. Ele travou em cerca de <strong>5% da carga esperada</strong>; o dinheiro ia para transições de estado e chamadas ao S3, não para detectar defeitos. A equipe juntou tudo num processo só e cortou mais de <strong>90%</strong> do custo. Os componentes lógicos continuaram os mesmos; mudou só onde ficavam as fronteiras de processo.</p>
+<div class="key"><b>Ideia-chave</b><p>Implantação e organização interna são decisões diferentes. O monólito modular escolhe <em>uma</em> implantação e fronteiras <em>de verdade</em> entre módulos, garantidas por ferramenta. Ele guarda o custo baixo e as chamadas em memória do monólito; continua escalando e falhando como um processo só. Bem feito, deixa a extração de um serviço barata para o dia em que houver evidência.</p></div>
+
+<h2 style="--c:#5A4BD1"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4Z"/><path d="M20 4h-5a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h5Z"/></svg></span>Termos</h2>
+<dl class="terms">
+<div><dt>Monólito</dt><dd>sistema com exatamente uma unidade de implantação.<span class="avoid">Evite: usar como sinônimo de “código bagunçado” (isso é a bola de lama).</span></dd></div>
+<div><dt>Monólito modular</dt><dd>uma unidade de implantação organizada em módulos de domínio com contratos e fronteiras verificadas.</dd></div>
+<div><dt>Big ball of mud</dt><dd>sistema sem estrutura reconhecível, em que qualquer parte usa qualquer outra.</dd></div>
+<div><dt>Fatia vertical</dt><dd>módulo que reúne API, casos de uso, regras e persistência de uma capacidade de negócio.<span class="avoid">Evite: “camada” (camada corta o sistema na horizontal).</span></dd></div>
+<div><dt>API pública do módulo</dt><dd>o único ponto pelo qual outros módulos podem usar aquele módulo.</dd></div>
+<div><dt>Único escritor</dt><dd>regra de que cada conjunto de dados é alterado por um só módulo.</dd></div>
+<div><dt>Verificação de fronteira</dt><dd>teste automático que reprova dependências proibidas entre módulos.<span class="avoid">Evite: “convenção do time” (convenção não falha o build).</span></dd></div>
+<div><dt>Monólito distribuído</dt><dd>serviços separados que ainda precisam mudar e subir juntos: custo da rede sem a autonomia.</dd></div>
+</dl>
+
+<h2 style="--c:#0E7C86"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><polyline points="7,12 11,16 17,8"/></svg></span>Verifique</h2>
+<div class="q"><p>1. O código está em pastas <code>agenda/</code>, <code>triagem/</code> e <code>faturamento/</code>, mas qualquer arquivo pode importar qualquer outro. Isso já é um monólito modular?</p>
+<button>Sim, os módulos estão separados em pastas</button><button data-ok="1">Não: falta contrato público e algo que reprove o import proibido</button><button>Não: monólito modular exige bancos separados</button>
+<div class="why">Pasta não é fronteira. Sem verificação automática, a separação existe só na estrutura de diretórios. E o banco físico pode ser o mesmo, desde que tabelas não sejam compartilhadas.</div></div>
+<div class="q"><p>2. O módulo de Laudos consome 80% da CPU do processo e trava a Agenda nos horários de pico. Já medido em três incidentes. O que faz sentido?</p>
+<button>Nada: monólito modular nunca se divide</button><button data-ok="1">Considerar extrair Laudos como serviço, usando seu contrato como fronteira</button><button>Extrair todos os módulos de uma vez</button>
+<div class="why">É o gatilho do “módulo quente”, com evidência. Só esse módulo sai; os outros continuam juntos.</div></div>
+<div class="q"><p>3. Por que o Prime Video economizou ao juntar componentes num processo só?</p>
+<button>Porque reescreveu os detectores com algoritmos mais rápidos</button><button data-ok="1">Porque deixou de pagar coordenação e transporte de dados entre fronteiras de rede</button><button>Porque microsserviços nunca escalam</button>
+<div class="why">Os componentes lógicos eram os mesmos. O custo estava nas transições de estado e nas chamadas ao S3. O próprio artigo diz que a escolha deve ser feita caso a caso.</div></div>
+<div class="q"><p>4. A Auditoria precisa saber quando uma reserva é cancelada. Qual caminho respeita as fronteiras?</p>
+<button>Ler a tabela de reservas a cada minuto</button><button data-ok="1">Assinar um evento de domínio publicado pela Agenda, ou chamar a API dela</button><button>Gravar um campo <code>auditado</code> na tabela da Agenda</button>
+<div class="why">Um módulo consome outro só pela API pública ou por eventos. Gravar na tabela alheia quebra a regra do único escritor.</div></div>
+
+<h2 style="--c:#8A6A3F"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1"/><path d="M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg></span>Fontes</h2>
+<ol class="src">
+<li><a href="https://shopify.engineering/deconstructing-monolith-designing-software-maximizes-developer-productivity">Kirsten Westeinde (Shopify Engineering, 2019): Deconstructing the Monolith</a> <span class="next">leia em seguida</span></li>
+<li><a href="http://www.laputan.org/mud/">Brian Foote e Joseph Yoder (1997): Big Ball of Mud</a></li>
+<li><a href="https://web.archive.org/web/20240805183535/https://www.primevideotech.com/video-streaming/scaling-up-the-prime-video-audio-video-monitoring-service-and-reducing-costs-by-90">Marcin Kolny (Prime Video Tech, 2023): Scaling up the Prime Video audio/video monitoring service and reducing costs by 90% (cópia arquivada)</a></li>
+</ol>
+<nav class="pn"><a href="../04-microkernel/lesson.html">← 4. Microkernel: núcleo estável e plugins</a><a href="../06-adr/lesson.html">6. ADR: registrar a decisão e o porquê →</a></nav></main><script>
+(function(){
+  if(!('speechSynthesis' in window))return;
+  function voice(){var v=speechSynthesis.getVoices();return v.find(function(x){return /^en-US/.test(x.lang)})||v.find(function(x){return /^en/.test(x.lang)});}
+  document.querySelectorAll('.say').forEach(function(el){
+    var b=document.createElement('button');b.className='spk';b.type='button';b.textContent='🔊';
+    b.setAttribute('aria-label','Ouvir: '+el.textContent);
+    b.addEventListener('click',function(){speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(el.dataset.say||el.textContent);u.lang='en-US';u.rate=0.85;var v=voice();if(v)u.voice=v;speechSynthesis.speak(u);});
+    el.after(b);
+  });
+})();
+document.querySelectorAll('.q').forEach(function(q){
+  q.querySelectorAll('button').forEach(function(b){
+    b.addEventListener('click',function(){
+      q.querySelectorAll('button').forEach(function(x){x.classList.remove('right','wrong')});
+      b.classList.add(b.dataset.ok?'right':'wrong');
+      if(!b.dataset.ok){var r=q.querySelector('button[data-ok]');r&&r.classList.add('right')}
+      q.classList.add('done');
+    });
+  });
+});
+</script></body></html>

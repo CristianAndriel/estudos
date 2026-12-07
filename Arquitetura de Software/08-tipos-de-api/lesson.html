@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>REST, gRPC, GraphQL ou WebSocket?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#FFFFFF;--sub:#F5F7F9;--ink:#1B2632;--body:#263444;--muted:#4A5D72;--subtle:#677A8E;
+--line:#E3E8ED;--line2:#CBD3DB;--sandbg:#FCFAF7;--sandbd:#E6D5C1;--sandtx:#5B4630;--term:#5A4BD1;--termbg:#ECEAFB;
+--ok:#2F8A5B;--okbg:#E3F3EA;--bad:#B83A31;--badbg:#FBE6E3;--focus:#3767A8;--out:#3767A8;--back:#C9A96E;--err:#B83A31}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--body);font:16px/1.65 Onest,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:760px;margin:0 auto;padding:40px 16px 80px}
+h1{font-weight:700;font-size:clamp(24px,3.4vw,30px);letter-spacing:-0.03em;line-height:1.2;color:var(--ink);margin:8px 0 6px;text-wrap:balance}
+.promise{color:var(--muted);margin:0 0 22px;font-size:17px}
+.series{font:600 12px Oxanium,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--subtle)}
+.series a{color:inherit}
+h2{display:flex;align-items:center;gap:10px;font:600 12px Oxanium,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;margin:44px 0 12px;color:var(--c)}
+h2 .ic{width:26px;height:26px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--c) 12%,transparent);flex:none}
+h2 .ic svg{width:16px;height:16px;fill:none;stroke:var(--c);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+h3{font-size:20px;font-weight:600;letter-spacing:-0.03em;color:var(--ink);margin:0 0 8px;text-wrap:balance}
+p{margin:0 0 14px}
+strong{font-weight:600;color:var(--ink)}
+code,.mono{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:.9em;font-variant-numeric:tabular-nums}
+p code,li code,td code{background:var(--sub);border:1px solid var(--line);border-radius:4px;padding:0 4px}
+pre{background:#0F161E;color:#D9DFE5;border-radius:4px;padding:14px 16px;overflow:auto;margin:0 0 16px;font-size:14px;line-height:1.55}
+pre code{font-size:inherit}
+pre .c{color:#8FA3B8}
+figure{margin:6px 0 18px;border:1px solid var(--line);border-radius:4px;background:var(--bg);padding:12px}
+figure svg{display:block;width:100%;height:auto}
+figure.map{background:var(--sub)}
+svg text{font-family:Onest,system-ui,sans-serif;font-size:13px;fill:var(--body)}
+svg .t-s{font-size:11.5px;fill:var(--muted)}
+svg .t-b{font-weight:600;fill:var(--ink)}
+svg .t-m{font-family:"JetBrains Mono",Consolas,monospace;font-size:12px}
+svg .t-red{fill:var(--err)} svg .t-blue{fill:var(--out)} svg .t-sand{fill:var(--sandtx)} svg .t-ok{fill:var(--ok)}
+svg .bx{fill:var(--bg);stroke:var(--line2);stroke-width:1}
+svg .bx2{fill:var(--sub);stroke:var(--line2);stroke-width:1}
+svg .hl{fill:var(--sandbg);stroke:#C9A96E;stroke-width:1.5}
+svg .badbx{fill:var(--badbg);stroke:var(--err);stroke-width:1.2}
+svg .okbx{fill:var(--okbg);stroke:var(--ok);stroke-width:1.2}
+svg .zone{fill:none;stroke:var(--line2);stroke-dasharray:4 4}
+svg .a-out{stroke:var(--out);stroke-width:1.6;fill:none;marker-end:url(#m-out)}
+svg .a-back{stroke:var(--back);stroke-width:1.6;fill:none;marker-end:url(#m-back)}
+svg .a-bad{stroke:var(--err);stroke-width:1.6;fill:none;marker-end:url(#m-bad)}
+svg .a-ink{stroke:var(--muted);stroke-width:1.3;fill:none;marker-end:url(#m-ink)}
+svg .dash{stroke-dasharray:5 4}
+.key{background:var(--sandbg);border:1px solid var(--sandbd);border-radius:4px;padding:14px 16px;margin:4px 0 18px}
+.key b{display:block;color:var(--sandtx);font-weight:600;margin-bottom:4px}
+.key p:last-child{margin:0}
+table{width:100%;border-collapse:collapse;margin:0 0 18px;font-size:15px}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--sub);color:var(--ink);font-weight:500}
+td.n{font-family:"JetBrains Mono",Consolas,monospace;font-variant-numeric:tabular-nums}
+ol,ul{padding-left:22px;margin:0 0 16px} li{margin:0 0 6px}
+.fix{border:1px solid var(--line);border-radius:4px;padding:12px 14px;margin:0 0 10px}
+.fix b{color:var(--ink);font-weight:600}
+.fix .rm{display:block;color:var(--ok);font-size:14px;margin-top:4px}
+dl.terms{margin:0}
+dl.terms div{border-top:1px solid var(--line);padding:9px 0}
+dl.terms dt{color:var(--term);font-weight:600;display:inline}
+dl.terms dt::after{content:" — ";color:var(--subtle);font-weight:400}
+dl.terms dd{display:inline;margin:0}
+dl.terms .avoid{display:block;color:var(--subtle);font-size:14px}
+.q{border:1px solid var(--line);border-radius:4px;padding:14px;margin:0 0 14px}
+.q p{color:var(--ink);font-weight:500}
+.q button{display:block;width:100%;text-align:left;background:var(--bg);color:var(--body);border:1px solid var(--line2);border-radius:4px;padding:9px 12px;margin:0 0 8px;font:inherit;cursor:pointer}
+.q button:hover{background:var(--sub)}
+.q button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.q button.right{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.q button.wrong{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+.q .why{display:none;border-top:1px solid var(--line);padding-top:10px;margin-top:4px}
+.q.done .why{display:block}
+.src li .next{display:inline-block;background:var(--sandbg);border:1px solid var(--sandbd);color:var(--sandtx);border-radius:4px;font-size:12px;padding:0 6px;margin-left:6px}
+a{color:var(--focus)}
+nav.pn{display:flex;justify-content:space-between;gap:12px;margin-top:48px;border-top:1px solid var(--line);padding-top:16px;font-size:15px}
+.say{border-bottom:1px dashed var(--line2)}
+.spk{border:1px solid var(--line2);background:var(--bg);border-radius:4px;font-size:12px;line-height:1;padding:3px 5px;margin-left:5px;cursor:pointer;vertical-align:1px}
+.spk:hover{background:var(--sub)}
+.spk:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+@media print{.spk{display:none}.q .why{display:block}.q button{break-inside:avoid}nav.pn{display:none}figure{break-inside:avoid}}
+</style></head><body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<marker id="m-out" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#3767A8"/></marker>
+<marker id="m-back" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#C9A96E"/></marker>
+<marker id="m-bad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#B83A31"/></marker>
+<marker id="m-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#4A5D72"/></marker>
+</defs></svg><main>
+<div class="series"><a href="../index.html">Arquitetura de Software</a> · Lição 8 de 24</div><h1>REST, gRPC, GraphQL ou WebSocket?</h1><p class="promise">A mesma capacidade pode ser exposta de vários jeitos; quem escolhe o estilo é a necessidade de cada consumidor, não a moda.</p>
+<figure class="map"><svg viewBox="0 0 700 210" role="img" aria-label="Mapa: parceiro web, serviço interno, app e painel, e operadora legada passam pela escolha do estilo, destacada, que é feita pela necessidade do consumidor, e chegam à mesma capacidade de elegibilidade">
+<rect class="bx" x="10" y="10" width="170" height="36" rx="4"/><text x="95" y="33" text-anchor="middle">Parceiro web</text>
+<rect class="bx" x="10" y="60" width="170" height="36" rx="4"/><text x="95" y="83" text-anchor="middle">Serviço interno</text>
+<rect class="bx" x="10" y="110" width="170" height="36" rx="4"/><text x="95" y="133" text-anchor="middle">App e painel</text>
+<rect class="bx" x="10" y="160" width="170" height="36" rx="4"/><text x="95" y="183" text-anchor="middle">Operadora legada</text>
+<rect class="hl" x="235" y="65" width="215" height="80" rx="4"/><text x="342" y="99" text-anchor="middle" class="t-b">Escolha do estilo</text><text x="342" y="119" text-anchor="middle" class="t-s">pela necessidade do consumidor</text>
+<rect class="bx2" x="510" y="80" width="180" height="50" rx="4"/><text x="600" y="101" text-anchor="middle" class="t-b">Capacidade</text><text x="600" y="119" text-anchor="middle" class="t-s">elegibilidade</text>
+<line class="a-out" x1="180" y1="28" x2="233" y2="80"/><line class="a-out" x1="180" y1="78" x2="233" y2="98"/><line class="a-out" x1="180" y1="128" x2="233" y2="114"/><line class="a-out" x1="180" y1="178" x2="233" y2="132"/>
+<line class="a-ink" x1="450" y1="105" x2="508" y2="105"/>
+</svg></figure>
+
+<h2 style="--c:#3767A8"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="7,5 19,12 7,19"/></svg></span>O cenário</h2>
+<p>A API de elegibilidade da lição 7 funciona: <code>POST /elegibilidades</code> devolve <code>202</code> e um protocolo. Agora chegam consumidores diferentes. Um <strong>serviço interno</strong> da plataforma chama a elegibilidade o tempo todo. O <strong>app móvel</strong> só quer saber a situação; o <strong>painel administrativo</strong> quer a situação e os dados da operadora. A recepção quer ver na tela quando a situação muda. E uma <strong>operadora antiga</strong> só conversa em XML. O time decide: “REST para tudo, que é o que a gente sabe”.</p>
+
+<h2 style="--c:#B83A31"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 22 20H2Z"/><line x1="12" y1="10" x2="12" y2="14"/><circle cx="12" cy="17" r=".6"/></svg></span>O que quebra</h2>
+<figure><svg viewBox="0 0 700 140" role="img" aria-label="O painel pergunta a situação a cada minuto: as três primeiras respostas são iguais, recebida, e só a quarta traz a mudança para em análise">
+<text x="20" y="22" class="t-b">Painel perguntando a cada minuto: GET /elegibilidades/ELG-001</text>
+<rect class="bx2" x="20" y="40" width="120" height="50" rx="4"/><text x="80" y="60" text-anchor="middle" class="t-s">10:00</text><text x="80" y="79" text-anchor="middle" class="t-m">recebida</text>
+<rect class="bx2" x="155" y="40" width="120" height="50" rx="4"/><text x="215" y="60" text-anchor="middle" class="t-s">10:01</text><text x="215" y="79" text-anchor="middle" class="t-m">recebida</text>
+<rect class="bx2" x="290" y="40" width="120" height="50" rx="4"/><text x="350" y="60" text-anchor="middle" class="t-s">10:02</text><text x="350" y="79" text-anchor="middle" class="t-m">recebida</text>
+<rect class="okbx" x="425" y="40" width="120" height="50" rx="4"/><text x="485" y="60" text-anchor="middle" class="t-s">10:03</text><text x="485" y="79" text-anchor="middle" class="t-m">em_analise</text>
+<rect class="bx2" x="560" y="40" width="120" height="50" rx="4"/><text x="620" y="60" text-anchor="middle" class="t-s">10:04</text><text x="620" y="79" text-anchor="middle" class="t-m">em_analise</text>
+<text x="20" y="120" class="t-s t-red">só 1 das 5 respostas traz mudança, e ela aparece com até 1 minuto de atraso</text>
+</svg></figure>
+<ol>
+<li><strong>Telas com fome diferente.</strong> O app móvel recebe a representação inteira, embora só precise de <code>situacao</code>. O painel precisa da elegibilidade e da operadora, então faz duas chamadas por item.</li>
+<li><strong>Mudança que ninguém avisa.</strong> No HTTP, quem começa a conversa é sempre o cliente. Para saber que a situação mudou, o painel pergunta de novo e de novo (o desenho acima).</li>
+<li><strong>Chamadas internas inchadas.</strong> O mesmo pedido ocupa <strong>83 bytes em JSON</strong>; o serviço interno paga esse texto em cada chamada, e nada gera o cliente tipado a partir do contrato.</li>
+<li><strong>Parceiro que não fala JSON.</strong> A operadora antiga exige contrato XML. Sem um lugar definido para traduzir, o XML vaza para dentro do domínio.</li>
+</ol>
+<p>A virada contrária também falha: “gRPC para tudo, que é rápido”. O navegador não chama gRPC diretamente (precisa de gRPC-Web e de um proxy na borda), e a mensagem binária é ilegível num log sem o arquivo <code>.proto</code>.</p>
+
+<h2 style="--c:#B87A12"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><line x1="15.5" y1="15.5" x2="21" y2="21"/></svg></span>Por que quebra</h2>
+<p>Cada estilo otimiza um tipo de interação diferente: <strong>quem inicia</strong> a troca (só o cliente, ou as duas pontas), <strong>qual é a unidade do contrato</strong> (recurso, operação, campo ou mensagem) e <strong>quem decide o formato da resposta</strong> (o servidor ou o consumidor). Escolher pelo que o time conhece, ou pelo que está na moda, ignora essas três perguntas. O consumidor que não cabe no estilo paga a diferença.</p>
+
+<h2 style="--c:#5A4BD1"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8l10 10-8 8L3 11Z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg></span>O nome</h2>
+<p>São <strong>estilos de API</strong>, e vários convivem na mesma plataforma, sobre a mesma capacidade de negócio:</p>
+<ul>
+<li><strong>REST</strong>: recursos e representações sobre a semântica HTTP (lição 7).</li>
+<li><strong>gRPC</strong>: chamada remota de procedimento; o cliente chama um método no servidor “como se fosse um objeto local”, com mensagens Protocol Buffers sobre HTTP/2.</li>
+<li><strong>GraphQL</strong>: linguagem de consulta sobre um schema tipado; o consumidor pede exatamente os campos que quer.</li>
+<li><strong>WebSocket</strong>: conexão aberta (RFC 6455) em que as duas pontas mandam mensagens a qualquer momento.</li>
+<li><strong>SOAP</strong>: contrato e mensagens em XML, comum em integrações legadas e padrões de governo.</li>
+</ul>
+<p>O <strong>contexto</strong> da API também pesa: web, móvel, nuvem, integração entre organizações, omnicanal e IoT pedem coisas diferentes. Um parceiro externo quer contrato durável; um serviço interno, colaboração tipada; um app móvel, payload leve.</p>
+
+<h2 style="--c:#2F8A5B"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 7a4 4 0 0 0 5 5l-8 8a2 2 0 0 1-3-3l8-8a4 4 0 0 0-2-2Z"/></svg></span>Como se resolve</h2>
+<figure><svg viewBox="0 0 700 270" role="img" aria-label="Cada consumidor recebe o estilo que serve a ele: parceiro web com REST, serviço interno com gRPC, app e painel com GraphQL, painel ao vivo com WebSocket, operadora legada com SOAP num adaptador">
+<rect class="bx" x="10" y="10" width="180" height="40" rx="4"/><text x="100" y="35" text-anchor="middle">Parceiro web</text>
+<rect class="hl" x="250" y="10" width="160" height="40" rx="4"/><text x="330" y="35" text-anchor="middle">REST + OpenAPI</text>
+<rect class="bx2" x="470" y="10" width="220" height="40" rx="4"/><text x="580" y="34" text-anchor="middle" class="t-s">recurso, status HTTP, cache</text>
+<rect class="bx" x="10" y="62" width="180" height="40" rx="4"/><text x="100" y="87" text-anchor="middle">Serviço interno</text>
+<rect class="hl" x="250" y="62" width="160" height="40" rx="4"/><text x="330" y="87" text-anchor="middle">gRPC + .proto</text>
+<rect class="bx2" x="470" y="62" width="220" height="40" rx="4"/><text x="580" y="86" text-anchor="middle" class="t-s">36 bytes; cliente gerado</text>
+<rect class="bx" x="10" y="114" width="180" height="40" rx="4"/><text x="100" y="139" text-anchor="middle">App móvel e painel</text>
+<rect class="hl" x="250" y="114" width="160" height="40" rx="4"/><text x="330" y="139" text-anchor="middle">GraphQL</text>
+<rect class="bx2" x="470" y="114" width="220" height="40" rx="4"/><text x="580" y="138" text-anchor="middle" class="t-s">cada tela escolhe os campos</text>
+<rect class="bx" x="10" y="166" width="180" height="40" rx="4"/><text x="100" y="191" text-anchor="middle">Painel ao vivo</text>
+<rect class="hl" x="250" y="166" width="160" height="40" rx="4"/><text x="330" y="191" text-anchor="middle">WebSocket</text>
+<rect class="bx2" x="470" y="166" width="220" height="40" rx="4"/><text x="580" y="190" text-anchor="middle" class="t-s">servidor avisa a mudança</text>
+<rect class="bx" x="10" y="218" width="180" height="40" rx="4"/><text x="100" y="243" text-anchor="middle">Operadora legada</text>
+<rect class="hl" x="250" y="218" width="160" height="40" rx="4"/><text x="330" y="243" text-anchor="middle">SOAP no adaptador</text>
+<rect class="bx2" x="470" y="218" width="220" height="40" rx="4"/><text x="580" y="242" text-anchor="middle" class="t-s">XML fica na borda</text>
+<line class="a-out" x1="190" y1="30" x2="248" y2="30"/><line class="a-back" x1="410" y1="30" x2="468" y2="30"/>
+<line class="a-out" x1="190" y1="82" x2="248" y2="82"/><line class="a-back" x1="410" y1="82" x2="468" y2="82"/>
+<line class="a-out" x1="190" y1="134" x2="248" y2="134"/><line class="a-back" x1="410" y1="134" x2="468" y2="134"/>
+<line class="a-out" x1="190" y1="186" x2="248" y2="186"/><line class="a-back" x1="410" y1="186" x2="468" y2="186"/>
+<line class="a-out" x1="190" y1="238" x2="248" y2="238"/><line class="a-back" x1="410" y1="238" x2="468" y2="238"/>
+</svg></figure>
+<div class="fix"><b>1. gRPC para o serviço interno.</b> O contrato é um <code>.proto</code>; o compilador <code>protoc</code> gera o código de cliente e servidor. A mensagem binária troca o nome de cada campo por um número: o mesmo pedido cai de 83 para <strong>36 bytes</strong>. Renomear campo não quebra ninguém; trocar ou reaproveitar o número quebra.<span class="rm">Remove: payload de texto em chamadas internas frequentes e o cliente escrito à mão.</span></div>
+<pre><code>service Elegibilidades {
+  rpc SolicitarElegibilidade (PedidoElegibilidade) returns (ElegibilidadeAceita);
+}
+message PedidoElegibilidade {
+  string cpf = 1;  string codigo_operadora = 2;  string matricula_plano = 3;
+}</code></pre>
+<div class="fix"><b>2. GraphQL para telas com necessidades diferentes.</b> Tudo vai para <code>POST /graphql</code>, e cada consulta lista os campos. No exemplo, o app móvel pediu só a situação e recebeu <strong>50 bytes</strong>; o painel pediu mais campos e a operadora na mesma chamada e recebeu <strong>165 bytes</strong>. Um campo fora do schema é recusado antes de rodar qualquer código.<span class="rm">Remove: dado demais para o celular e duas chamadas por item no painel.</span></div>
+<pre><code>{ elegibilidade(protocolo: "ELG-001") { situacao } }</code></pre>
+<div class="fix"><b>3. WebSocket para o painel ao vivo.</b> A conexão começa como HTTP com <code>Upgrade: websocket</code> e o servidor responde <code>101 Switching Protocols</code>. Depois, o servidor envia <code>{"tipo": "mudanca", "situacao": "em_analise"}</code> no momento da mudança, para todas as conexões abertas.<span class="rm">Remove: as perguntas repetidas e o atraso da mudança.</span></div>
+<div class="fix"><b>4. SOAP isolado num adaptador.</b> O contrato XML do parceiro antigo é traduzido na borda. Usar SOAP com um parceiro não obriga a plataforma a adotar XML por dentro.<span class="rm">Remove: o vocabulário do parceiro vazando para o domínio.</span></div>
+<table>
+<tr><th>Estilo</th><th>Cuidado que ele cobra</th></tr>
+<tr><td>REST</td><td>não reduzir REST a nomes de URL</td></tr>
+<tr><td>gRPC</td><td>navegador precisa de gRPC-Web e proxy; binário ilegível sem o <code>.proto</code>; regra como “cpf com 11 dígitos” fica no servidor</td></tr>
+<tr><td>GraphQL</td><td>cache HTTP não distingue consultas num só <code>POST</code>; autorização por campo; problema N+1 nos resolvers; limite de profundidade</td></tr>
+<tr><td>WebSocket</td><td>não guarda mensagem para quem estava desconectado; memória por conexão; várias instâncias precisam de canal compartilhado</td></tr>
+<tr><td>SOAP</td><td>manter a tradução isolada do domínio</td></tr>
+</table>
+<div class="key"><b>Ideia-chave</b><p>Não existe estilo vencedor; existe estilo adequado a um consumidor. Pergunte quem inicia a troca, qual é a unidade do contrato e quem escolhe os campos. A mesma capacidade de elegibilidade pode ter quatro portas, desde que todas preservem o mesmo significado de negócio. Registre num ADR (lição 6) a força que motivou cada escolha e a evidência que vai permitir revisá-la.</p></div>
+
+<h2 style="--c:#5A4BD1"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4Z"/><path d="M20 4h-5a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h5Z"/></svg></span>Termos</h2>
+<dl class="terms">
+<div><dt>RPC</dt><dd>chamada remota de procedimento: o cliente chama uma operação pelo nome, como uma função.</dd></div>
+<div><dt>gRPC</dt><dd>framework de RPC com contrato em Protocol Buffers e transporte HTTP/2.<span class="avoid">Evite: “REST mais rápido” (a unidade é a operação, não o recurso).</span></dd></div>
+<div><dt>Protocol Buffers</dt><dd>linguagem de contrato e formato binário em que cada campo é identificado por um número.</dd></div>
+<div><dt>Stub</dt><dd>cliente gerado do contrato que oferece os mesmos métodos do servidor.</dd></div>
+<div><dt>GraphQL</dt><dd>linguagem de consulta sobre um schema tipado em que o consumidor escolhe os campos.<span class="avoid">Evite: “banco de dados” (é uma camada de API, não armazenamento).</span></dd></div>
+<div><dt>Resolver</dt><dd>função que produz o valor de um campo quando a consulta o pede.</dd></div>
+<div><dt>Problema N+1</dt><dd>uma consulta que devolve N itens dispara N buscas extras a outra fonte.</dd></div>
+<div><dt>WebSocket</dt><dd>protocolo de conexão persistente em que as duas pontas enviam mensagens quando quiserem.<span class="avoid">Evite: “fila” (WebSocket não guarda mensagens para entrega posterior).</span></dd></div>
+<div><dt>SOAP</dt><dd>protocolo de mensagens e contratos em XML, comum em integrações legadas.</dd></div>
+<div><dt>Polling</dt><dd>o cliente pergunta de tempos em tempos se algo mudou.</dd></div>
+</dl>
+
+<h2 style="--c:#0E7C86"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><polyline points="7,12 11,16 17,8"/></svg></span>Verifique</h2>
+<div class="q"><p>1. Um site de parceiro, rodando no navegador, vai consultar elegibilidades. O time sugere gRPC “porque é mais rápido”. Qual é o problema?</p>
+<button>gRPC não suporta consultas</button><button data-ok="1">O navegador não chama gRPC direto: exige gRPC-Web e um proxy na borda</button><button>gRPC só funciona com XML</button>
+<div class="why">Para parceiros web, REST com OpenAPI aproveita a semântica HTTP que o navegador, proxies e caches já entendem.</div></div>
+<div class="q"><p>2. A recepção precisa ver a mudança de situação na hora. Qual estilo atende sem perguntas repetidas?</p>
+<button>GraphQL</button><button data-ok="1">WebSocket</button><button>SOAP</button>
+<div class="why">No WebSocket o servidor pode iniciar o envio. Nos outros, quem pergunta é sempre o cliente.</div></div>
+<div class="q"><p>3. A mudança para <code>elegivel</code> aconteceu enquanto o painel estava desconectado. O que o WebSocket garante?</p>
+<button>Entrega a mensagem quando o painel reconectar</button><button data-ok="1">Nada: a mensagem não é guardada; o servidor precisa reenviar o estado atual ou usar mensageria durável</button>
+<div class="why">No exemplo do curso, o painel só soube da mudança porque o servidor envia o estado atual a quem pede acompanhamento.</div></div>
+<div class="q"><p>4. Uma lista GraphQL de 3 elegibilidades com o campo <code>operadora</code> consultou o cadastro de operadoras 3 vezes. Como se chama e como se mitiga?</p>
+<button>Overfetching; usar REST</button><button data-ok="1">Problema N+1; agrupar as buscas da mesma consulta (técnica do DataLoader)</button><button>Erro de schema; remover o campo</button>
+<div class="why">O resolver roda uma vez por item. Agrupar os acessos numa única busca resolve.</div></div>
+
+<h2 style="--c:#8A6A3F"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1"/><path d="M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg></span>Fontes</h2>
+<ol class="src">
+<li><a href="https://grpc.io/docs/what-is-grpc/introduction/">gRPC: Introduction to gRPC</a> <span class="next">leia em seguida</span></li>
+<li><a href="https://graphql.org/learn/">GraphQL: Learn</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6455">RFC 6455: The WebSocket Protocol</a></li>
+</ol>
+<nav class="pn"><a href="../07-api-como-contrato/lesson.html">← 7. API como contrato e o estilo REST</a><a href="../09-evolucao-de-contrato/lesson.html">9. Erros, idempotência e versionamento de API →</a></nav></main><script>
+(function(){
+  if(!('speechSynthesis' in window))return;
+  function voice(){var v=speechSynthesis.getVoices();return v.find(function(x){return /^en-US/.test(x.lang)})||v.find(function(x){return /^en/.test(x.lang)});}
+  document.querySelectorAll('.say').forEach(function(el){
+    var b=document.createElement('button');b.className='spk';b.type='button';b.textContent='🔊';
+    b.setAttribute('aria-label','Ouvir: '+el.textContent);
+    b.addEventListener('click',function(){speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(el.dataset.say||el.textContent);u.lang='en-US';u.rate=0.85;var v=voice();if(v)u.voice=v;speechSynthesis.speak(u);});
+    el.after(b);
+  });
+})();
+document.querySelectorAll('.q').forEach(function(q){
+  q.querySelectorAll('button').forEach(function(b){
+    b.addEventListener('click',function(){
+      q.querySelectorAll('button').forEach(function(x){x.classList.remove('right','wrong')});
+      b.classList.add(b.dataset.ok?'right':'wrong');
+      if(!b.dataset.ok){var r=q.querySelector('button[data-ok]');r&&r.classList.add('right')}
+      q.classList.add('done');
+    });
+  });
+});
+</script></body></html>

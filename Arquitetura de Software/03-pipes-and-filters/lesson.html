@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Pipes and filters</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#FFFFFF;--sub:#F5F7F9;--ink:#1B2632;--body:#263444;--muted:#4A5D72;--subtle:#677A8E;
+--line:#E3E8ED;--line2:#CBD3DB;--sandbg:#FCFAF7;--sandbd:#E6D5C1;--sandtx:#5B4630;--term:#5A4BD1;--termbg:#ECEAFB;
+--ok:#2F8A5B;--okbg:#E3F3EA;--bad:#B83A31;--badbg:#FBE6E3;--focus:#3767A8;--out:#3767A8;--back:#C9A96E;--err:#B83A31}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--body);font:16px/1.65 Onest,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:760px;margin:0 auto;padding:40px 16px 80px}
+h1{font-weight:700;font-size:clamp(24px,3.4vw,30px);letter-spacing:-0.03em;line-height:1.2;color:var(--ink);margin:8px 0 6px;text-wrap:balance}
+.promise{color:var(--muted);margin:0 0 22px;font-size:17px}
+.series{font:600 12px Oxanium,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--subtle)}
+.series a{color:inherit}
+h2{display:flex;align-items:center;gap:10px;font:600 12px Oxanium,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;margin:44px 0 12px;color:var(--c)}
+h2 .ic{width:26px;height:26px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--c) 12%,transparent);flex:none}
+h2 .ic svg{width:16px;height:16px;fill:none;stroke:var(--c);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+h3{font-size:20px;font-weight:600;letter-spacing:-0.03em;color:var(--ink);margin:0 0 8px;text-wrap:balance}
+p{margin:0 0 14px}
+strong{font-weight:600;color:var(--ink)}
+code,.mono{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:.9em;font-variant-numeric:tabular-nums}
+p code,li code,td code{background:var(--sub);border:1px solid var(--line);border-radius:4px;padding:0 4px}
+pre{background:#0F161E;color:#D9DFE5;border-radius:4px;padding:14px 16px;overflow:auto;margin:0 0 16px;font-size:14px;line-height:1.55}
+pre code{font-size:inherit}
+pre .c{color:#8FA3B8}
+figure{margin:6px 0 18px;border:1px solid var(--line);border-radius:4px;background:var(--bg);padding:12px}
+figure svg{display:block;width:100%;height:auto}
+figure.map{background:var(--sub)}
+svg text{font-family:Onest,system-ui,sans-serif;font-size:13px;fill:var(--body)}
+svg .t-s{font-size:11.5px;fill:var(--muted)}
+svg .t-b{font-weight:600;fill:var(--ink)}
+svg .t-m{font-family:"JetBrains Mono",Consolas,monospace;font-size:12px}
+svg .t-red{fill:var(--err)} svg .t-blue{fill:var(--out)} svg .t-sand{fill:var(--sandtx)} svg .t-ok{fill:var(--ok)}
+svg .bx{fill:var(--bg);stroke:var(--line2);stroke-width:1}
+svg .bx2{fill:var(--sub);stroke:var(--line2);stroke-width:1}
+svg .hl{fill:var(--sandbg);stroke:#C9A96E;stroke-width:1.5}
+svg .badbx{fill:var(--badbg);stroke:var(--err);stroke-width:1.2}
+svg .okbx{fill:var(--okbg);stroke:var(--ok);stroke-width:1.2}
+svg .zone{fill:none;stroke:var(--line2);stroke-dasharray:4 4}
+svg .a-out{stroke:var(--out);stroke-width:1.6;fill:none;marker-end:url(#m-out)}
+svg .a-back{stroke:var(--back);stroke-width:1.6;fill:none;marker-end:url(#m-back)}
+svg .a-bad{stroke:var(--err);stroke-width:1.6;fill:none;marker-end:url(#m-bad)}
+svg .a-ink{stroke:var(--muted);stroke-width:1.3;fill:none;marker-end:url(#m-ink)}
+svg .dash{stroke-dasharray:5 4}
+.key{background:var(--sandbg);border:1px solid var(--sandbd);border-radius:4px;padding:14px 16px;margin:4px 0 18px}
+.key b{display:block;color:var(--sandtx);font-weight:600;margin-bottom:4px}
+.key p:last-child{margin:0}
+table{width:100%;border-collapse:collapse;margin:0 0 18px;font-size:15px}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--sub);color:var(--ink);font-weight:500}
+td.n{font-family:"JetBrains Mono",Consolas,monospace;font-variant-numeric:tabular-nums}
+ol,ul{padding-left:22px;margin:0 0 16px} li{margin:0 0 6px}
+.fix{border:1px solid var(--line);border-radius:4px;padding:12px 14px;margin:0 0 10px}
+.fix b{color:var(--ink);font-weight:600}
+.fix .rm{display:block;color:var(--ok);font-size:14px;margin-top:4px}
+dl.terms{margin:0}
+dl.terms div{border-top:1px solid var(--line);padding:9px 0}
+dl.terms dt{color:var(--term);font-weight:600;display:inline}
+dl.terms dt::after{content:" — ";color:var(--subtle);font-weight:400}
+dl.terms dd{display:inline;margin:0}
+dl.terms .avoid{display:block;color:var(--subtle);font-size:14px}
+.q{border:1px solid var(--line);border-radius:4px;padding:14px;margin:0 0 14px}
+.q p{color:var(--ink);font-weight:500}
+.q button{display:block;width:100%;text-align:left;background:var(--bg);color:var(--body);border:1px solid var(--line2);border-radius:4px;padding:9px 12px;margin:0 0 8px;font:inherit;cursor:pointer}
+.q button:hover{background:var(--sub)}
+.q button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.q button.right{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.q button.wrong{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+.q .why{display:none;border-top:1px solid var(--line);padding-top:10px;margin-top:4px}
+.q.done .why{display:block}
+.src li .next{display:inline-block;background:var(--sandbg);border:1px solid var(--sandbd);color:var(--sandtx);border-radius:4px;font-size:12px;padding:0 6px;margin-left:6px}
+a{color:var(--focus)}
+nav.pn{display:flex;justify-content:space-between;gap:12px;margin-top:48px;border-top:1px solid var(--line);padding-top:16px;font-size:15px}
+.say{border-bottom:1px dashed var(--line2)}
+.spk{border:1px solid var(--line2);background:var(--bg);border-radius:4px;font-size:12px;line-height:1;padding:3px 5px;margin-left:5px;cursor:pointer;vertical-align:1px}
+.spk:hover{background:var(--sub)}
+.spk:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+@media print{.spk{display:none}.q .why{display:block}.q button{break-inside:avoid}nav.pn{display:none}figure{break-inside:avoid}}
+</style></head><body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<marker id="m-out" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#3767A8"/></marker>
+<marker id="m-back" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#C9A96E"/></marker>
+<marker id="m-bad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#B83A31"/></marker>
+<marker id="m-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#4A5D72"/></marker>
+</defs></svg><main>
+<div class="series"><a href="../index.html">Arquitetura de Software</a> · Lição 3 de 24</div><h1>Pipes and filters</h1><p class="promise">Como quebrar um processamento grande em etapas independentes que podem ser testadas, trocadas e medidas uma a uma.</p>
+<figure class="map"><svg viewBox="0 0 700 170" role="img" aria-label="Mapa: pipeline de faturamento com cinco filtros ligados por pipes: ler lote, validar, normalizar, enriquecer e publicar; validar, normalizar e enriquecer mandam rejeições para um registro com lote, etapa e causa">
+<rect class="bx2" x="8" y="20" width="116" height="52" rx="4"/><text x="66" y="42" text-anchor="middle">Ler lote</text><text x="66" y="60" text-anchor="middle" class="t-s">producer</text>
+<rect class="hl" x="144" y="20" width="116" height="52" rx="4"/><text x="202" y="42" text-anchor="middle">Validar</text><text x="202" y="60" text-anchor="middle" class="t-s">tester</text>
+<rect class="hl" x="280" y="20" width="116" height="52" rx="4"/><text x="338" y="42" text-anchor="middle">Normalizar</text><text x="338" y="60" text-anchor="middle" class="t-s">transformer</text>
+<rect class="hl" x="416" y="20" width="116" height="52" rx="4"/><text x="474" y="42" text-anchor="middle">Enriquecer</text><text x="474" y="60" text-anchor="middle" class="t-s">transformer</text>
+<rect class="bx2" x="552" y="20" width="140" height="52" rx="4"/><text x="622" y="42" text-anchor="middle">Publicar</text><text x="622" y="60" text-anchor="middle" class="t-s">consumer</text>
+<line class="a-out" x1="124" y1="46" x2="142" y2="46"/><line class="a-out" x1="260" y1="46" x2="278" y2="46"/><line class="a-out" x1="396" y1="46" x2="414" y2="46"/><line class="a-out" x1="532" y1="46" x2="550" y2="46"/>
+<rect class="badbx" x="200" y="120" width="300" height="36" rx="4"/><text x="350" y="143" text-anchor="middle">Rejeições: lote, etapa, causa</text>
+<line class="a-bad" x1="202" y1="72" x2="262" y2="118"/><line class="a-bad" x1="338" y1="72" x2="345" y2="118"/><line class="a-bad" x1="474" y1="72" x2="430" y2="118"/>
+</svg></figure>
+
+<h2 style="--c:#3767A8"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="7,5 19,12 7,19"/></svg></span>O cenário</h2>
+<p>Todo dia, o <strong>Faturamento</strong> do hospital fecha a conta com as operadoras de plano de saúde. Os registros de atendimento chegam em lotes. Cada registro precisa ser <strong>validado</strong>, ter seus códigos <strong>normalizados</strong>, ser <strong>enriquecido</strong> com dados do convênio e, no fim, ser <strong>publicado</strong> para a operadora. A força dominante aqui é a <strong>vazão</strong>: dar conta de muitos registros de uma vez.</p>
+<p>A primeira versão é uma função só, <code>fechar_lote()</code>, que faz as quatro coisas em um laço cheio de <code>if</code>.</p>
+
+<h2 style="--c:#B83A31"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 22 20H2Z"/><line x1="12" y1="10" x2="12" y2="14"/><circle cx="12" cy="17" r=".6"/></svg></span>O que quebra</h2>
+<figure><svg viewBox="0 0 700 120" role="img" aria-label="O lote entra numa função única que valida, normaliza, enriquece e publica; quando algo falha, sai só uma mensagem genérica sem etapa">
+<rect class="bx2" x="10" y="38" width="120" height="44" rx="4"/><text x="70" y="65" text-anchor="middle">Lote</text>
+<rect class="bx" x="180" y="20" width="270" height="80" rx="4"/><text x="315" y="46" text-anchor="middle" class="t-m">fechar_lote()</text><text x="315" y="66" text-anchor="middle" class="t-s">valida + normaliza + enriquece</text><text x="315" y="84" text-anchor="middle" class="t-s">+ publica + total acumulado</text>
+<rect class="badbx" x="500" y="38" width="190" height="44" rx="4"/><text x="595" y="58" text-anchor="middle" class="t-red">“erro ao processar”</text><text x="595" y="74" text-anchor="middle" class="t-s">qual etapa? qual registro?</text>
+<line class="a-out" x1="130" y1="60" x2="178" y2="60"/><line class="a-bad" x1="450" y1="60" x2="498" y2="60"/>
+</svg></figure>
+<ol>
+<li><strong>A falha não diz onde.</strong> Um registro sem dado do convênio derruba o lote com “erro ao processar”. Ninguém sabe se foi a validação, a normalização ou o enriquecimento.</li>
+<li><strong>Nada se testa sozinho.</strong> Para testar a normalização de códigos, é preciso montar um lote inteiro e um convênio falso, porque tudo roda junto.</li>
+<li><strong>Uma etapa nova mexe em tudo.</strong> A operadora pede uma nova checagem. Ela entra no meio da função, e o risco de quebrar as outras etapas cresce a cada mudança.</li>
+<li><strong>Estado escondido.</strong> A função guarda um total acumulado entre chamadas. Processar o mesmo registro duas vezes dá resultados diferentes, dependendo do que veio antes.</li>
+<li><strong>Não se sabe onde está a lentidão.</strong> O lote demora, mas não há como medir quanto tempo cada etapa consome.</li>
+</ol>
+
+<h2 style="--c:#B87A12"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><line x1="15.5" y1="15.5" x2="21" y2="21"/></svg></span>Por que quebra</h2>
+<p>O trabalho já é uma sequência de transformações, mas o código não mostra essa sequência. As etapas compartilham variáveis, então não têm fronteira: uma enxerga e altera o estado da outra. Sem fronteira não há contrato de entrada e saída, e sem contrato não dá para isolar, testar, medir nem trocar uma etapa.</p>
+
+<h2 style="--c:#5A4BD1"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8l10 10-8 8L3 11Z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg></span>O nome</h2>
+<p><strong>Pipes and Filters</strong> (Richards e Ford chamam de <em>Pipeline Architecture</em>) divide uma tarefa grande em uma sequência de etapas menores e independentes, os <strong>filtros</strong>, ligadas por canais, os <strong>pipes</strong>. Hohpe e Woolf destacam que todos os filtros expõem a mesma interface simples; por isso podem ser acrescentados, omitidos ou reordenados sem mudar os próprios filtros.</p>
+<p>Richards e Ford definem quatro tipos de filtro: <strong>producer</strong> (gera ou lê os dados iniciais), <strong>transformer</strong> (transforma sem descartar), <strong>tester</strong> (avalia contra um critério e descarta o que não passa) e <strong>consumer</strong> (fim do fluxo: grava ou envia).</p>
+
+<h2 style="--c:#2F8A5B"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 7a4 4 0 0 0 5 5l-8 8a2 2 0 0 1-3-3l8-8a4 4 0 0 0-2-2Z"/></svg></span>Como se resolve</h2>
+<div class="fix"><b>1. Uma etapa, um filtro com o mesmo contrato.</b> Cada filtro recebe um valor e devolve um novo valor. O encadeador só conhece a lista de filtros.<span class="rm">Remove: etapas misturadas numa função; testar uma exige montar todas.</span></div>
+<pre><code>class Filtro(ABC):
+    @abstractmethod
+    def processar(self, dados): ...
+
+class Pipeline:
+    def __init__(self):
+        self._filtros = []
+    def adicionar(self, filtro):
+        self._filtros.append(filtro)
+        return self
+    def executar(self, dados):
+        for filtro in self._filtros:
+            <span class="c"># a saída de um é a entrada do próximo</span>
+            dados = filtro.processar(dados)
+        return dados</code></pre>
+<div class="fix"><b>2. Filtros sem estado.</b> Um filtro que acumula um total na classe devolve 10 para a entrada 10 na primeira chamada e 70 na quinta: o resultado depende da ordem. Um filtro sem estado devolve sempre a mesma saída para a mesma entrada. Se o fluxo precisa acumular (uma janela de tempo, por exemplo), o estado vai para um mecanismo externo declarado, como Redis.<span class="rm">Remove: o estado escondido que torna o lote imprevisível.</span></div>
+<div class="fix"><b>3. Rejeição explícita, com etapa e causa.</b> O filtro que não consegue seguir devolve uma rejeição com lote, etapa, causa e a correlação do registro. Os demais registros continuam.<span class="rm">Remove: o “erro ao processar” sem etapa nem registro.</span></div>
+<figure><svg viewBox="0 0 700 150" role="img" aria-label="Um registro passa por validar e normalizar e falha no enriquecer; a rejeição sai com correlação, etapa e causa, enquanto outros registros seguem para publicar">
+<rect class="bx" x="10" y="20" width="120" height="40" rx="4"/><text x="70" y="45" text-anchor="middle">Validar</text>
+<rect class="bx" x="160" y="20" width="120" height="40" rx="4"/><text x="220" y="45" text-anchor="middle">Normalizar</text>
+<rect class="bx" x="310" y="20" width="120" height="40" rx="4"/><text x="370" y="45" text-anchor="middle">Enriquecer</text>
+<rect class="okbx" x="460" y="20" width="230" height="40" rx="4"/><text x="575" y="45" text-anchor="middle" class="t-ok">Publicar: registros válidos</text>
+<line class="a-out" x1="130" y1="40" x2="158" y2="40"/><line class="a-out" x1="280" y1="40" x2="308" y2="40"/><line class="a-out" x1="430" y1="40" x2="458" y2="40"/>
+<rect class="badbx" x="230" y="94" width="280" height="44" rx="4"/><text x="370" y="113" text-anchor="middle" class="t-red">rejeitado na etapa Enriquecer</text><text x="370" y="129" text-anchor="middle" class="t-s">correlação do registro, causa: sem convênio</text>
+<line class="a-bad" x1="370" y1="60" x2="370" y2="92"/>
+</svg></figure>
+<div class="fix"><b>4. Medir cada filtro.</b> Com etapas separadas, mede-se a duração de cada uma num lote representativo. Se o enriquecimento depende de um serviço remoto lento, ele aparece como o gargalo de toda a vazão.<span class="rm">Remove: “o lote está lento” sem saber onde.</span></div>
+<div class="fix"><b>5. Compor e recompor.</b> A nova checagem da operadora vira mais um tester, inserido na posição certa. Os outros filtros não mudam. Só etapas independentes podem rodar em paralelo; a ordem exigida pelos registros de um mesmo atendimento faz parte do contrato.<span class="rm">Remove: cada mudança arriscar todas as etapas.</span></div>
+<p>O estilo é antigo e está em todo lugar. No shell, <code>grep ERROR app.log | sort | uniq -c</code> liga três programas: cada um é um filtro, e o <code>|</code> é um pipe, que o Linux define como um canal de comunicação unidirecional entre processos, com uma ponta de escrita e uma de leitura. No Kafka Streams, uma <strong>topologia de processadores</strong> é um grafo de processadores ligados por streams; o <em>source processor</em> (sem ninguém antes) faz o papel do producer, e o <em>sink processor</em> (sem ninguém depois), o do consumer.</p>
+<div class="key"><b>Ideia-chave</b><p>Quando o trabalho é uma sequência de transformações de dados, torne a sequência visível: filtros sem estado, um contrato igual para todos e rejeições que dizem a etapa e a causa. O preço é a latência acumulada e o custo dos contratos intermediários. Não use o estilo para interações que exigem consistência imediata nem quando as etapas precisam compartilhar estado.</p></div>
+
+<h2 style="--c:#5A4BD1"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4Z"/><path d="M20 4h-5a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h5Z"/></svg></span>Termos</h2>
+<dl class="terms">
+<div><dt>Filtro</dt><dd>etapa independente que recebe dados por um pipe, processa e emite o resultado.</dd></div>
+<div><dt>Pipe</dt><dd>canal que transporta o resultado de um filtro para o próximo, sem expor o interior de nenhum dos dois.</dd></div>
+<div><dt>Producer</dt><dd>filtro de entrada: gera ou lê os dados iniciais.</dd></div>
+<div><dt>Transformer</dt><dd>filtro que transforma os dados sem descartar nenhum.</dd></div>
+<div><dt>Tester</dt><dd>filtro que avalia cada dado contra um critério e descarta ou rejeita o que não passa.<span class="avoid">Evite: “validador” como nome genérico de qualquer filtro.</span></dd></div>
+<div><dt>Consumer</dt><dd>filtro final: grava, envia ou publica.</dd></div>
+<div><dt>Filtro sem estado</dt><dd>filtro cuja saída depende só da entrada; pode ser repetido ou paralelizado.</dd></div>
+<div><dt>Estado compartilhado invisível</dt><dd>anti-padrão em que um filtro acumula estado não declarado e o resultado passa a depender da ordem.</dd></div>
+<div><dt>Rejeição explícita</dt><dd>saída de erro de um filtro com identificador, etapa e causa.<span class="avoid">Evite: exceção genérica que derruba o lote inteiro.</span></dd></div>
+<div><dt>Vazão (throughput)</dt><dd>itens processados por unidade de tempo.</dd></div>
+</dl>
+
+<h2 style="--c:#0E7C86"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><polyline points="7,12 11,16 17,8"/></svg></span>Verifique</h2>
+<div class="q"><p>1. Num pipeline de exames, um filtro descarta pedidos sem número de carteirinha. Que tipo de filtro é?</p>
+<button>Transformer</button><button data-ok="1">Tester</button><button>Consumer</button>
+<div class="why">Ele avalia um critério e descarta o que não passa. Transformer nunca descarta.</div></div>
+<div class="q"><p>2. O filtro “Enriquecer” guarda em memória o último convênio consultado para reaproveitar no próximo registro. Qual o risco?</p>
+<button>Nenhum, é só um cache</button><button data-ok="1">Estado escondido: o resultado passa a depender da ordem dos registros</button><button>O pipeline fica mais rápido sem efeitos colaterais</button>
+<div class="why">Se o estado é necessário, ele deve ser declarado e externo, com chave e regras de invalidação claras; senão a mesma entrada pode gerar saídas diferentes.</div></div>
+<div class="q"><p>3. A tela de agendamento precisa confirmar ou recusar a consulta na hora, sem sobreposição. Pipes and Filters é boa escolha?</p>
+<button>Sim, todo processamento é uma sequência</button><button data-ok="1">Não: é uma interação que exige consistência imediata</button>
+<div class="why">O estilo brilha em fluxos de transformação de dados (ETL, lotes, logs). Uma reserva interativa pede o estilo em camadas, da lição 2.</div></div>
+<div class="q"><p>4. Em <code>cat app.log | grep ERROR | sort</code>, qual é o consumer?</p>
+<button><code>cat</code></button><button><code>grep</code></button><button data-ok="1"><code>sort</code>, que entrega o resultado final no terminal</button>
+<div class="why"><code>cat</code> é o producer, <code>grep</code> é um tester (deixa passar só as linhas com ERROR) e <code>sort</code> fecha o fluxo.</div></div>
+
+<h2 style="--c:#8A6A3F"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1"/><path d="M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg></span>Fontes</h2>
+<ol class="src">
+<li><a href="https://www.enterpriseintegrationpatterns.com/patterns/messaging/PipesAndFilters.html">Hohpe e Woolf: Pipes and Filters (Enterprise Integration Patterns)</a> <span class="next">leia em seguida</span></li>
+<li><a href="https://kafka.apache.org/44/streams/core-concepts">Apache Kafka: Kafka Streams Core Concepts</a></li>
+<li><a href="https://man7.org/linux/man-pages/man7/pipe.7.html">Linux man-pages: pipe(7)</a></li>
+<li>Richards, M.; Ford, N. <em>Fundamentals of Software Architecture</em>, 2ª ed. O'Reilly, 2022, cap. 11 (Pipeline Architecture).</li>
+</ol>
+<nav class="pn"><a href="../02-estilo-em-camadas/lesson.html">← 2. Estilo em camadas</a><a href="../04-microkernel/lesson.html">4. Microkernel: núcleo estável e plugins →</a></nav></main><script>
+(function(){
+  if(!('speechSynthesis' in window))return;
+  function voice(){var v=speechSynthesis.getVoices();return v.find(function(x){return /^en-US/.test(x.lang)})||v.find(function(x){return /^en/.test(x.lang)});}
+  document.querySelectorAll('.say').forEach(function(el){
+    var b=document.createElement('button');b.className='spk';b.type='button';b.textContent='🔊';
+    b.setAttribute('aria-label','Ouvir: '+el.textContent);
+    b.addEventListener('click',function(){speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(el.dataset.say||el.textContent);u.lang='en-US';u.rate=0.85;var v=voice();if(v)u.voice=v;speechSynthesis.speak(u);});
+    el.after(b);
+  });
+})();
+document.querySelectorAll('.q').forEach(function(q){
+  q.querySelectorAll('button').forEach(function(b){
+    b.addEventListener('click',function(){
+      q.querySelectorAll('button').forEach(function(x){x.classList.remove('right','wrong')});
+      b.classList.add(b.dataset.ok?'right':'wrong');
+      if(!b.dataset.ok){var r=q.querySelector('button[data-ok]');r&&r.classList.add('right')}
+      q.classList.add('done');
+    });
+  });
+});
+</script></body></html>

@@ -1,0 +1,110 @@
+<!--title: Estilo em camadas | Como uma regra simples de dependência impede que uma tela pule a regra de negócio, e quando essa regra só custa latência.-->
+<figure class="map"><svg viewBox="0 0 700 196" role="img" aria-label="Mapa: cliente HTTP chama Apresentação, que chama Aplicação, Domínio e Infraestrutura em sequência; só a Infraestrutura acessa o banco; a regra de dependência aponta só para baixo">
+<rect class="bx2" x="10" y="10" width="130" height="32" rx="4"/><text x="75" y="31" text-anchor="middle">Cliente HTTP</text>
+<rect class="hl" x="10" y="74" width="150" height="80" rx="4"/><text x="85" y="100" text-anchor="middle" class="t-b">Regra de</text><text x="85" y="118" text-anchor="middle" class="t-b">dependência</text><text x="85" y="138" text-anchor="middle" class="t-s">só para baixo</text>
+<rect class="bx" x="200" y="10" width="300" height="32" rx="4"/><text x="350" y="31" text-anchor="middle">Apresentação</text>
+<rect class="bx" x="200" y="58" width="300" height="32" rx="4"/><text x="350" y="79" text-anchor="middle">Aplicação (casos de uso)</text>
+<rect class="bx" x="200" y="106" width="300" height="32" rx="4"/><text x="350" y="127" text-anchor="middle">Domínio (regras e invariantes)</text>
+<rect class="bx" x="200" y="154" width="300" height="32" rx="4"/><text x="350" y="175" text-anchor="middle">Infraestrutura</text>
+<rect class="bx2" x="560" y="154" width="130" height="32" rx="4"/><text x="625" y="175" text-anchor="middle">Banco</text>
+<line class="a-out" x1="140" y1="26" x2="198" y2="26"/>
+<line class="a-out" x1="350" y1="42" x2="350" y2="56"/><line class="a-out" x1="350" y1="90" x2="350" y2="104"/><line class="a-out" x1="350" y1="138" x2="350" y2="152"/>
+<line class="a-out" x1="500" y1="170" x2="558" y2="170"/>
+</svg></figure>
+
+<h2 c="blue" i="play">O cenário</h2>
+<p>A clínica agenda consultas por uma API. O pedido <code>POST /consultas</code> chega com paciente, médico, início e fim. A regra de negócio mais importante: <strong>um médico não pode ter dois horários sobrepostos</strong>. Se houver conflito, a API responde <code>409 Conflict</code>; se não, grava e responde <code>201 Created</code>.</p>
+<p>O médico 7 já tem consulta das 09:00 às 09:30 do dia 10/03/2026.</p>
+
+<h2 c="red" i="alert">O que quebra</h2>
+<figure><svg viewBox="0 0 700 236" role="img" aria-label="Uma tela de encaixe grava direto no banco, contornando a camada de domínio que recusaria a sobreposição; a consulta 09:15 a 09:45 é gravada">
+<rect class="badbx" x="10" y="10" width="170" height="44" rx="4"/><text x="95" y="30" text-anchor="middle" class="t-red">Tela de encaixe</text><text x="95" y="46" text-anchor="middle" class="t-s">médico 7, 09:15–09:45</text>
+<rect class="bx" x="250" y="10" width="220" height="32" rx="4"/><text x="360" y="31" text-anchor="middle">Apresentação</text>
+<rect class="bx" x="250" y="56" width="220" height="32" rx="4"/><text x="360" y="77" text-anchor="middle">Aplicação</text>
+<rect class="bx" x="250" y="102" width="220" height="32" rx="4"/><text x="360" y="123" text-anchor="middle">Domínio: recusa sobreposição</text>
+<rect class="bx" x="250" y="148" width="220" height="32" rx="4"/><text x="360" y="169" text-anchor="middle">Infraestrutura</text>
+<rect class="bx2" x="530" y="148" width="160" height="32" rx="4"/><text x="610" y="169" text-anchor="middle">Banco</text>
+<line class="a-out" x1="360" y1="42" x2="360" y2="54"/><line class="a-out" x1="360" y1="88" x2="360" y2="100"/><line class="a-out" x1="360" y1="134" x2="360" y2="146"/><line class="a-out" x1="470" y1="164" x2="528" y2="164"/>
+<path class="a-bad" d="M95 54 V205 H610 V182"/>
+<text x="110" y="224" class="t-red">INSERT direto: 09:00–09:30 e 09:15–09:45 do médico 7 gravadas</text>
+</svg></figure>
+<p>O código começou organizado em pastas: <code>controllers/</code>, <code>servicos/</code>, <code>repositorios/</code>. Com o tempo, três coisas acontecem:</p>
+<ol>
+<li><strong>Atalho para o banco.</strong> A recepção pede uma tela de “encaixe rápido”. Para ganhar tempo, ela grava direto no banco. A regra de conflito nunca roda, e o médico 7 fica com duas consultas sobrepostas.</li>
+<li><strong>Troca de banco vira reforma.</strong> O serviço de agendamento monta SQL de MySQL dentro da regra de negócio. Migrar para PostgreSQL obriga a mexer na regra, e a regra precisa de um banco real para ser testada.</li>
+<li><strong>Camadas que só repassam.</strong> Em outra parte do sistema, <code>GET /usuarios</code> atravessa controller, serviço e repositório sem que nenhum deles valide ou decida nada. Cada camada só acrescenta uma chamada.</li>
+</ol>
+
+<h2 c="amber" i="search">Por que quebra</h2>
+<p>Separar pastas não cria fronteiras. Nada no código diz <em>quem pode depender de quem</em>, então qualquer arquivo pode chamar qualquer outro. A regra de negócio fica num lugar que pode ser contornado, e depende de detalhes (o dialeto SQL) que deveriam estar embaixo dela. E, onde nenhuma camada decide nada, a separação custa sem devolver proteção.</p>
+
+<h2 c="purple" i="tag">O nome</h2>
+<p>O <strong>estilo em camadas</strong> (<em>layered architecture</em>) define uma regra de dependência entre responsabilidades: a <strong>apresentação</strong> traduz a interação e o formato das mensagens; a <strong>aplicação</strong> coordena os casos de uso; o <strong>domínio</strong> guarda as regras e as <strong>invariantes</strong> (condições que valem sempre); a <strong>infraestrutura</strong> oferece banco, mensageria e outros adaptadores. Fowler descreve a versão clássica em três: apresentação, domínio e acesso a dados, com dependências “de cima para baixo”.</p>
+<p>Uma camada que só repassa a chamada é o anti-padrão do <strong>sumidouro</strong> (<em>architecture sinkhole</em>, em Richards e Ford).</p>
+
+<h2 c="green" i="wrench">Como se resolve</h2>
+<div class="fix"><b>1. Camadas fechadas por padrão.</b> Uma <strong>camada fechada</strong> obriga a requisição a passar pela camada vizinha. A tela de encaixe passa a chamar o mesmo caso de uso que a API, e a regra de conflito roda sempre.<span class="rm">Remove: o atalho que grava sem passar pela regra.</span></div>
+<div class="fix"><b>2. O domínio depende de uma interface, não do banco.</b> A regra conhece só o contrato <code>RepositorioConsulta</code>; a implementação concreta fica na infraestrutura (princípio aberto-fechado aplicado à fronteira).<span class="rm">Remove: trocar MySQL por PostgreSQL mexer na regra; e a regra precisar de banco para ser testada.</span></div>
+<pre><code>class AgendamentoServico:
+    def __init__(self, repositorio: RepositorioConsulta):
+        self._repositorio = repositorio  <span class="c"># interface</span>
+
+    def agendar(self, medico_id: int, horario: Horario) -&gt; None:
+        dia = horario.inicio.date()
+        ocupados = self._repositorio.listar_do_dia(medico_id, dia)
+        if any(horario.conflita_com(h) for h in ocupados):
+            raise ConflitoDeAgendaError("consulta sobreposta")
+        self._repositorio.salvar(medico_id, horario)</code></pre>
+<p>Com um repositório em memória no lugar do banco, o teste roda em milissegundos: 09:15–09:45 é recusada para o médico 7 e aceita para o médico 8.</p>
+<div class="fix"><b>3. Camada aberta só por decisão registrada.</b> Uma <strong>camada aberta</strong> permite um atalho deliberado, por exemplo uma leitura de relatório que vai direto à infraestrutura. Ela precisa de contrato, teste, medição do custo e um ADR, e nunca pode contornar regra de negócio.<span class="rm">Remove: atalhos silenciosos que se multiplicam.</span></div>
+<figure><svg viewBox="0 0 700 196" role="img" aria-label="Comparação: no sumidouro GET /usuarios passa por três camadas que só repassam; em POST /consultas cada camada faz um trabalho: valida, recusa com 409, grava">
+<text x="170" y="20" text-anchor="middle" class="t-b">Sumidouro: GET /usuarios</text>
+<text x="530" y="20" text-anchor="middle" class="t-b">Camada que decide: POST /consultas</text>
+<rect class="bx2" x="10" y="34" width="320" height="36" rx="4"/><text x="170" y="57" text-anchor="middle" class="t-s">Apresentação: só repassa</text>
+<rect class="bx2" x="10" y="90" width="320" height="36" rx="4"/><text x="170" y="113" text-anchor="middle" class="t-s">Negócios: só repassa</text>
+<rect class="bx2" x="10" y="146" width="320" height="36" rx="4"/><text x="170" y="169" text-anchor="middle" class="t-s">Dados: SELECT</text>
+<rect class="bx" x="370" y="34" width="320" height="36" rx="4"/><text x="530" y="57" text-anchor="middle">Apresentação: valida o formato</text>
+<rect class="okbx" x="370" y="90" width="320" height="36" rx="4"/><text x="530" y="113" text-anchor="middle" class="t-ok">Negócios: sobreposição → 409</text>
+<rect class="bx" x="370" y="146" width="320" height="36" rx="4"/><text x="530" y="169" text-anchor="middle">Dados: grava a consulta</text>
+<line class="a-ink" x1="170" y1="70" x2="170" y2="88"/><line class="a-ink" x1="170" y1="126" x2="170" y2="144"/>
+<line class="a-out" x1="530" y1="70" x2="530" y2="88"/><line class="a-out" x1="530" y1="126" x2="530" y2="144"/>
+</svg></figure>
+<div class="fix"><b>4. Medir o sumidouro.</b> Algumas leituras simples atravessando as camadas é normal. A regra prática de Richards e Ford: se mais de 80% das requisições se comportam como a coluna da esquerda, o estilo em camadas provavelmente não serve a esse sistema.<span class="rm">Remove: pagar latência por camadas que não protegem nada.</span></div>
+<div class="fix"><b>5. Variações com o mesmo princípio.</b> O <strong>MVC</strong> especializa as camadas para o ciclo HTTP: controller orquestra, model guarda as regras, view serializa a resposta. O <strong>DDD</strong> organiza a camada de negócio pelos conceitos do domínio e protege suas regras em <strong>agregados</strong>. Fowler sugere, quando as camadas crescem demais, dividir o topo em módulos de domínio, cada um com camadas por dentro.<span class="rm">Remove: a camada de negócio virar um saco de regras sem dono.</span></div>
+<div class="fix"><b>6. Lógico não é físico.</b> As camadas são uma estrutura lógica. Rodar tudo num processo, separar só o banco, ou pôr cada camada num servidor (<em>tiers</em>) é outra decisão: cada separação física acrescenta uma travessia de rede.<span class="rm">Remove: achar que separar servidores conserta um acoplamento lógico mal definido.</span></div>
+<div class="key"><b>Ideia-chave</b><p>Camadas valem pela regra de dependência, não pelas pastas. A camada de negócio existe para <em>decidir</em> (aqui, recusar a sobreposição antes de gravar). Feche as camadas por padrão, abra só com registro e medida, e desconfie quando quase toda requisição só atravessa camadas sem decisão.</p></div>
+
+<h2 c="purple" i="book">Termos</h2>
+<dl class="terms">
+<div><dt>Estilo em camadas</dt><dd>organização em níveis de responsabilidade em que cada nível só depende do nível abaixo.<span class="avoid">Evite: “arquitetura de pastas” (pastas não impõem dependências).</span></dd></div>
+<div><dt>Regra de dependência</dt><dd>declaração de quem pode chamar quem; nas camadas, de cima para baixo.</dd></div>
+<div><dt>Invariante</dt><dd>condição de negócio que precisa valer sempre, como “sem horários sobrepostos por médico”.</dd></div>
+<div><dt>Camada fechada</dt><dd>camada que a requisição não pode pular.</dd></div>
+<div><dt>Camada aberta</dt><dd>camada que admite um atalho deliberado, registrado e testado.<span class="avoid">Evite: chamar atalho não registrado de “camada aberta”; isso é violação.</span></dd></div>
+<div><dt>Sumidouro</dt><dd>anti-padrão em que a requisição atravessa camadas que só repassam a chamada.</dd></div>
+<div><dt>Repositório</dt><dd>interface de acesso a dados da qual o domínio depende; a implementação concreta fica na infraestrutura.</dd></div>
+<div><dt>Agregado (DDD)</dt><dd>grupo de objetos tratado como unidade, com uma raiz que controla o acesso ao conjunto.</dd></div>
+<div><dt>Tier</dt><dd>unidade física de implantação onde uma ou mais camadas lógicas rodam.<span class="avoid">Evite: usar “camada” e “tier” como sinônimos.</span></dd></div>
+</dl>
+
+<h2 c="teal" i="check">Verifique</h2>
+<div class="q"><p>1. Um relatório financeiro precisa ler muitas consultas e é lento ao passar pela aplicação. O que fazer?</p>
+<button>Deixar o controller do relatório fazer SQL direto, sem avisar</button><button data-ok="1">Abrir a camada só para essa leitura, medir o ganho e registrar em ADR</button><button>Abandonar o estilo em camadas</button>
+<div class="why">Leitura sem regra de negócio pode usar uma camada aberta deliberada. O problema é o atalho silencioso, e qualquer atalho para escrita que contorne a regra.</div></div>
+<div class="q"><p>2. O método <code>agendar</code> só chama <code>repositorio.salvar(...)</code> com os mesmos argumentos. O que isso indica?</p>
+<button>Código limpo e enxuto</button><button data-ok="1">Sumidouro: a camada de negócio não decide nada</button><button>Uma camada aberta</button>
+<div class="why">A camada existe para validar invariantes. Sem a checagem de conflito, ela só acrescenta uma chamada.</div></div>
+<div class="q"><p>3. O time vai trocar MySQL por PostgreSQL. Com repositório como interface, o que muda?</p>
+<button>O serviço de agendamento e o controller</button><button data-ok="1">Só a implementação do repositório na infraestrutura</button><button>Todas as camadas</button>
+<div class="why">O domínio depende do contrato <code>RepositorioConsulta</code>, não do banco. Uma nova implementação ocupa o lugar da antiga.</div></div>
+<div class="q"><p>4. Cada camada passou a rodar em um servidor diferente. O acoplamento entre elas diminuiu?</p>
+<button>Sim, servidores separados isolam o código</button><button data-ok="1">Não necessariamente: só ganhou travessias de rede; o acoplamento lógico continua o mesmo</button>
+<div class="why">Distribuição física é uma decisão separada. Responsabilidades misturadas continuam misturadas em servidores diferentes.</div></div>
+
+<h2 c="sand" i="link">Fontes</h2>
+<ol class="src">
+<li><a href="https://martinfowler.com/bliki/PresentationDomainDataLayering.html">Martin Fowler: Presentation Domain Data Layering (2015)</a> <span class="next">leia em seguida</span></li>
+<li>Richards, M.; Ford, N. <em>Fundamentals of Software Architecture</em>, 2ª ed. O'Reilly, 2022, cap. 10 (Layered Architecture).</li>
+<li>Fowler, M. <em>Patterns of Enterprise Application Architecture</em>. Addison-Wesley, 2002.</li>
+<li>Evans, E. <em>Domain-Driven Design</em>. Addison-Wesley, 2003.</li>
+</ol>

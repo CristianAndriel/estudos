@@ -1,0 +1,94 @@
+<!--title: Microsserviços: onde cortar as fronteiras | Um microsserviço é cortado por capacidade de negócio, é dono dos seus dados e é implantado sozinho; cortar por camada técnica só espalha o monólito pela rede.-->
+<figure class="map"><svg viewBox="0 0 700 200" role="img" aria-label="Mapa: três capacidades, Elegibilidade, Exames e Agenda, cada uma numa fronteira com seu próprio banco; a fronteira de Exames está destacada como um microsserviço; Exames chama Elegibilidade por contrato HTTP">
+<rect class="zone" x="20" y="10" width="200" height="180" rx="4"/><text x="120" y="30" text-anchor="middle" class="t-s">capacidade</text>
+<rect class="hl" x="250" y="10" width="200" height="180" rx="4"/><text x="350" y="30" text-anchor="middle" class="t-s">microsserviço</text>
+<rect class="zone" x="480" y="10" width="200" height="180" rx="4"/><text x="580" y="30" text-anchor="middle" class="t-s">capacidade</text>
+<rect class="bx" x="40" y="44" width="160" height="40" rx="4"/><text x="120" y="69" text-anchor="middle">Elegibilidade</text>
+<rect class="bx" x="270" y="44" width="160" height="40" rx="4"/><text x="350" y="69" text-anchor="middle" class="t-b">Exames</text>
+<rect class="bx" x="500" y="44" width="160" height="40" rx="4"/><text x="580" y="69" text-anchor="middle">Agenda</text>
+<rect class="bx2" x="40" y="130" width="160" height="40" rx="4"/><text x="120" y="155" text-anchor="middle" class="t-s">banco elegibilidade</text>
+<rect class="bx2" x="270" y="130" width="160" height="40" rx="4"/><text x="350" y="155" text-anchor="middle" class="t-s">banco exames</text>
+<rect class="bx2" x="500" y="130" width="160" height="40" rx="4"/><text x="580" y="155" text-anchor="middle" class="t-s">banco agenda</text>
+<line class="a-ink" x1="120" y1="84" x2="120" y2="128"/><line class="a-ink" x1="350" y1="84" x2="350" y2="128"/><line class="a-ink" x1="580" y1="84" x2="580" y2="128"/>
+<line class="a-out" x1="270" y1="64" x2="202" y2="64"/><text x="235" y="104" text-anchor="middle" class="t-s">HTTP</text>
+</svg></figure>
+
+<h2 c="blue" i="play">O cenário</h2>
+<p>A plataforma hospitalar é um único executável: elegibilidade, exames, agenda e faturamento sobem juntos. Para publicar uma mudança pequena em Exames, é preciso testar e implantar tudo. Quando a Agenda tem um pico de acessos, para dar mais fôlego a ela é preciso escalar a aplicação inteira. A equipe decide: “vamos para microsserviços”.</p>
+
+<h2 c="red" i="alert">O que quebra</h2>
+<p>A primeira divisão segue as pastas do código: um serviço de API, um serviço de regras, um serviço de dados, todos sobre o mesmo banco.</p>
+<figure><svg viewBox="0 0 700 175" role="img" aria-label="Divisão por camada técnica: requisição passa pelo serviço de API, pelo serviço de regras e pelo serviço de dados até um banco único; uma regra nova exige alterar e implantar os três; um serviço parado derruba todos">
+<rect class="bx2" x="10" y="20" width="150" height="44" rx="4"/><text x="85" y="47" text-anchor="middle">Serviço de API</text>
+<rect class="bx2" x="190" y="20" width="150" height="44" rx="4"/><text x="265" y="47" text-anchor="middle">Serviço de regras</text>
+<rect class="bx2" x="370" y="20" width="150" height="44" rx="4"/><text x="445" y="47" text-anchor="middle">Serviço de dados</text>
+<rect class="badbx" x="550" y="20" width="140" height="44" rx="4"/><text x="620" y="47" text-anchor="middle" class="t-red">Banco único</text>
+<line class="a-out" x1="160" y1="42" x2="188" y2="42"/><line class="a-out" x1="340" y1="42" x2="368" y2="42"/><line class="a-out" x1="520" y1="42" x2="548" y2="42"/>
+<text x="10" y="100" class="t-red">regra nova de vigência → alterar e implantar os 3 serviços juntos</text>
+<text x="10" y="125" class="t-red">uma consulta → 3 saltos de rede antes de chegar ao banco</text>
+<text x="10" y="150" class="t-red">serviço de regras parado → todas as funções param</text>
+</svg></figure>
+<p>Mudar como a vigência do plano é calculada exige mexer em três repositórios e publicá-los na ordem certa. Nada ficou independente; agora, além disso, cada chamada atravessa a rede. Pior: com regras de exames e de elegibilidade misturadas no mesmo “serviço de regras”, duas equipes disputam o mesmo código.</p>
+
+<h2 c="amber" i="search">Por que quebra</h2>
+<p>O corte seguiu <strong>mecanismos técnicos</strong> (controlador, regra, banco), não <strong>resultados do negócio</strong>. Uma mudança de negócio quase sempre toca as três camadas de uma mesma capacidade, então o corte separou exatamente o que muda junto. O acoplamento não sumiu ao trocar chamada de função por HTTP; só mudou de forma: ficou <strong>de implantação</strong> (publicar junto), <strong>temporal</strong> (todos precisam estar de pé agora) e <strong>de dados</strong> (todos escrevem o mesmo banco).</p>
+
+<h2 c="purple" i="tag">O nome</h2>
+<p>Um <strong>microsserviço</strong> é uma unidade implantável de forma independente, alinhada a uma responsabilidade de negócio e dona do seu estado. James Lewis e Martin Fowler descrevem o estilo como uma aplicação feita de serviços pequenos, cada um no seu processo, construídos em torno de <strong>capacidades de negócio</strong>. A fronteira semântica de cada capacidade é um <strong>bounded context</strong>: o lugar onde uma palavra tem um único significado. Quando a rede separa tudo mas nada é independente, o resultado tem nome: <strong>monólito distribuído</strong>.</p>
+
+<h2 c="green" i="wrench">Como se resolve</h2>
+<div class="fix"><b>1. Cortar por capacidade de negócio.</b> “Verificar elegibilidade”, “solicitar exame” e “agendar atendimento” são capacidades; “salvar no PostgreSQL” não é. Cada serviço reúne comportamento, regras e dados de um resultado. Em Elegibilidade, “situação” quer dizer vigência do plano; em Exames, a etapa do fluxo clínico. Entre os dois há tradução explícita, não tabela compartilhada.<span class="rm">Remove: a regra de vigência espalhada por três serviços.</span></div>
+<div class="fix"><b>2. Manter junto o que muda junto (coesão).</b> Vigência e categoria do plano mudam pelo mesmo motivo e ficam em Elegibilidade. Preparar uma amostra de laboratório muda por outro motivo e não entra ali. Fragmentar cada função num processo reduz a coesão do fluxo: uma alteração simples passa a exigir vários contratos e implantações.<span class="rm">Remove: duas equipes disputando o mesmo “serviço de regras”.</span></div>
+<div class="fix"><b>3. Separar a fronteira lógica antes da física.</b> Primeiro módulos com interfaces; depois dados com dono definido; só então a pergunta: preciso de implantação independente, escala diferente, isolamento regulatório ou equipe com dono real? Sem essas forças, um módulo interno preserva mais simplicidade.
+<table>
+<tr><th></th><th>Monólito modular</th><th>Macrosserviço</th><th>Microsserviço</th></tr>
+<tr><td>Implantação</td><td>uma para o sistema</td><td>uma por conjunto amplo</td><td>uma por limite menor</td></tr>
+<tr><td>Chamada dominante</td><td>local</td><td>local e remota</td><td>remota entre limites</td></tr>
+<tr><td>Risco típico</td><td>erosão dos módulos</td><td>crescer sem revisão</td><td>monólito distribuído</td></tr>
+</table><span class="rm">Remove: pagar o custo da rede antes de haver um motivo para ela.</span></div>
+<div class="fix"><b>4. Projetar para a falha parcial.</b> Quando Exames chama Elegibilidade, uma parte pode estar de pé e a outra não.
+<figure><svg viewBox="0 0 700 210" role="img" aria-label="Exames recebe POST, chama Elegibilidade com timeout de 2 segundos, Elegibilidade está parada, Exames devolve 503 dependencia_indisponivel; o health check de Exames continua 200 porque só verifica o banco local">
+<rect class="bx2" x="10" y="60" width="120" height="44" rx="4"/><text x="70" y="87" text-anchor="middle">Consumidor</text>
+<rect class="okbx" x="290" y="60" width="170" height="44" rx="4"/><text x="375" y="79" text-anchor="middle" class="t-b">Exames</text><text x="375" y="96" text-anchor="middle" class="t-s">processo e banco ok</text>
+<rect class="badbx" x="560" y="60" width="130" height="44" rx="4"/><text x="625" y="79" text-anchor="middle" class="t-red">Elegibilidade</text><text x="625" y="96" text-anchor="middle" class="t-s">parada</text>
+<text x="210" y="50" text-anchor="middle" class="t-m">1. POST /exames</text><line class="a-out" x1="130" y1="72" x2="288" y2="72"/>
+<text x="510" y="50" text-anchor="middle" class="t-m">2. GET, timeout 2 s</text><line class="a-out" x1="460" y1="72" x2="558" y2="72"/>
+<line class="a-bad" x1="290" y1="94" x2="132" y2="94"/><text x="210" y="124" text-anchor="middle" class="t-m t-red">3. 503</text><text x="210" y="140" text-anchor="middle" class="t-m t-red">dependencia_indisponivel</text>
+<rect class="bx" x="290" y="160" width="170" height="36" rx="4"/><text x="375" y="183" text-anchor="middle" class="t-s">banco exames</text>
+<line class="a-ink" x1="375" y1="104" x2="375" y2="158"/><text x="475" y="183" class="t-s">health: 200 (só o banco local)</text>
+</svg></figure>
+Exames espera no máximo 2 segundos e devolve <code>503</code> com o código <code>dependencia_indisponivel</code>. Um <code>500</code> genérico, ou registrar a solicitação como se tudo tivesse dado certo, esconderia o que aconteceu.<span class="rm">Remove: a falha de um serviço virando um erro misterioso, ou um travamento, em outro.</span></div>
+<div class="key"><b>Ideia-chave</b><p>“Micro” não é um número de linhas nem de pessoas. O teste é: essa unidade muda, é implantada e guarda seus dados sem pedir licença a outra? Se toda mudança exige publicação coordenada, ou se um fluxo só funciona quando dez respostas chegam, você tem um sistema distribuído com a autonomia de um monólito.</p></div>
+
+<h2 c="purple" i="book">Termos</h2>
+<dl class="terms">
+<div><dt>Microsserviço</dt><dd>unidade implantável de forma independente, alinhada a uma responsabilidade de negócio e dona do seu estado.<span class="avoid">Evite: “serviço pequeno” (tamanho não é o critério).</span></dd></div>
+<div><dt>Capacidade de negócio</dt><dd>algo que a organização sabe fazer para produzir um resultado, independente de tela ou tecnologia.</dd></div>
+<div><dt>Bounded context</dt><dd>fronteira onde um modelo e sua linguagem têm significado consistente.<span class="avoid">Evite: tratar como sinônimo de microsserviço (pode ser um módulo de um monólito).</span></dd></div>
+<div><dt>Coesão</dt><dd>grau em que os elementos de uma unidade servem a uma mesma responsabilidade.</dd></div>
+<div><dt>Acoplamento</dt><dd>dependência entre unidades: de contrato, temporal, de dados, de implantação ou organizacional.</dd></div>
+<div><dt>Monólito modular</dt><dd>uma unidade de implantação com o código separado em módulos de interfaces controladas.</dd></div>
+<div><dt>Macrosserviço</dt><dd>unidade implantável maior que reúne capacidades fortemente relacionadas.</dd></div>
+<div><dt>Monólito distribuído</dt><dd>sistema dividido em processos que ainda precisam mudar e ser implantados juntos.<span class="avoid">Evite: chamar de “microsserviços” só porque há vários contêineres.</span></dd></div>
+<div><dt>Falha parcial</dt><dd>situação em que uma parte de um sistema distribuído funciona e outra não.</dd></div>
+</dl>
+
+<h2 c="teal" i="check">Verifique</h2>
+<div class="q"><p>1. Uma equipe propõe os serviços “Controladores”, “Validações” e “Persistência”. O que há de errado?</p>
+<button>Nada, desde que cada um tenha seu banco</button><button data-ok="1">É corte por camada técnica: uma mudança de negócio vai tocar os três</button><button>São poucos; deveriam ser mais</button>
+<div class="why">Capacidades reúnem comportamento, regras e dados de um resultado. Camadas técnicas separam justamente o que muda junto.</div></div>
+<div class="q"><p>2. Toda alteração em Exames exige publicar Elegibilidade no mesmo dia. Como se chama isso?</p>
+<button>Alta coesão</button><button data-ok="1">Acoplamento de implantação, sinal de monólito distribuído</button><button>Falha parcial</button>
+<div class="why">Se a implantação precisa ser coordenada, a independência, que é o motivo de existir do microsserviço, não existe.</div></div>
+<div class="q"><p>3. Um time pequeno mantém Elegibilidade e Exames, que mudam pouco e quase sempre juntos. Qual opção costuma preservar mais simplicidade?</p>
+<button>Separar em dois microsserviços já</button><button data-ok="1">Manter como módulos com interfaces claras num monólito modular</button><button>Juntar tudo sem módulos</button>
+<div class="why">Sem força de implantação, escala ou equipe distintas, a fronteira lógica entrega a separação sem o custo da rede. Os módulos facilitam extrair depois.</div></div>
+<div class="q"><p>4. Elegibilidade caiu. O health check de Exames deveria responder 200?</p>
+<button>Não, porque uma dependência está fora</button><button data-ok="1">Sim: ele verifica o próprio processo e banco; a operação que depende de Elegibilidade responde 503</button>
+<div class="why">Assim a falha parcial fica visível: Exames está saudável, mas uma de suas operações não pode ser atendida agora.</div></div>
+
+<h2 c="sand" i="link">Fontes</h2>
+<ol class="src">
+<li><a href="https://martinfowler.com/articles/microservices.html">James Lewis e Martin Fowler: Microservices (2014)</a> <span class="next">leia em seguida</span></li>
+<li><a href="https://microservices.io/patterns/decomposition/decompose-by-business-capability.html">Chris Richardson, microservices.io: Decompose by business capability</a></li>
+</ol>

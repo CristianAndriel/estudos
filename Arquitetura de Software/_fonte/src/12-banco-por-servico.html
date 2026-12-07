@@ -1,0 +1,99 @@
+<!--title: Banco por serviço e persistência poliglota | Só o serviço dono lê e escreve os seus dados; os outros pedem pelo contrato, e cada dono pode escolher o banco que combina com os seus dados.-->
+<figure class="map"><svg viewBox="0 0 700 190" role="img" aria-label="Mapa: Exames pede dados a Elegibilidade pela API; cada serviço tem o próprio banco, destacado como a regra de propriedade; o acesso direto de Exames ao banco de Elegibilidade está bloqueado">
+<rect class="bx" x="10" y="20" width="170" height="44" rx="4"/><text x="95" y="47" text-anchor="middle">Exames</text>
+<rect class="bx" x="520" y="20" width="170" height="44" rx="4"/><text x="605" y="47" text-anchor="middle">Elegibilidade</text>
+<line class="a-out" x1="180" y1="36" x2="518" y2="36"/><text x="350" y="28" text-anchor="middle" class="t-s">contrato (API ou evento)</text>
+<rect class="hl" x="10" y="120" width="170" height="50" rx="4"/><text x="95" y="142" text-anchor="middle" class="t-b">banco exames</text><text x="95" y="159" text-anchor="middle" class="t-s">só Exames acessa</text>
+<rect class="hl" x="520" y="120" width="170" height="50" rx="4"/><text x="605" y="142" text-anchor="middle" class="t-b">banco elegibilidade</text><text x="605" y="159" text-anchor="middle" class="t-s">só Elegibilidade acessa</text>
+<line class="a-ink" x1="95" y1="64" x2="95" y2="118"/><line class="a-ink" x1="605" y1="64" x2="605" y2="118"/>
+<line class="a-bad dash" x1="180" y1="80" x2="330" y2="110"/><text x="340" y="118" class="t-red">✕ acesso direto</text>
+</svg></figure>
+
+<h2 c="blue" i="play">O cenário</h2>
+<p>Na lição 11, a plataforma hospitalar foi dividida por capacidade: Elegibilidade, Exames e Faturamento viraram serviços separados. Mas, por praticidade, os três continuam usando o mesmo PostgreSQL. Exames precisa saber se o paciente <code>paciente-001</code> é elegível antes de registrar um pedido, e a tabela está ali, a um <code>SELECT</code> de distância.</p>
+
+<h2 c="red" i="alert">O que quebra</h2>
+<figure><svg viewBox="0 0 700 230" role="img" aria-label="Banco compartilhado: Exames faz SELECT na tabela elegibilidade.beneficiarios, Elegibilidade renomeia a coluna e Faturamento faz UPDATE direto na mesma tabela">
+<rect class="bx" x="10" y="20" width="150" height="44" rx="4"/><text x="85" y="47" text-anchor="middle">Exames</text>
+<rect class="bx" x="10" y="92" width="150" height="44" rx="4"/><text x="85" y="119" text-anchor="middle">Elegibilidade</text>
+<rect class="bx" x="10" y="164" width="150" height="44" rx="4"/><text x="85" y="191" text-anchor="middle">Faturamento</text>
+<rect class="bx2" x="330" y="10" width="360" height="210" rx="4"/><text x="510" y="32" text-anchor="middle" class="t-b">PostgreSQL compartilhado</text>
+<rect class="badbx" x="360" y="50" width="300" height="40" rx="4"/><text x="510" y="75" text-anchor="middle" class="t-m t-red">elegibilidade.beneficiarios</text>
+<rect class="bx" x="360" y="110" width="300" height="40" rx="4"/><text x="510" y="135" text-anchor="middle" class="t-m">exames.solicitacoes</text>
+<rect class="bx" x="360" y="166" width="300" height="40" rx="4"/><text x="510" y="191" text-anchor="middle" class="t-m">faturamento.contas</text>
+<line class="a-out" x1="160" y1="42" x2="358" y2="62"/><text x="170" y="36" class="t-m">SELECT elegivel</text>
+<line class="a-out" x1="160" y1="118" x2="358" y2="72"/><text x="170" y="88" class="t-m">ALTER coluna</text>
+<line class="a-bad" x1="160" y1="182" x2="358" y2="82"/><text x="170" y="214" class="t-m t-red">UPDATE direto</text>
+</svg></figure>
+<ol>
+<li>A equipe de Elegibilidade troca a coluna booleana <code>elegivel</code> por uma data de fim de vigência, porque a regra da operadora mudou. Os testes dela passam. O <code>SELECT</code> de Exames, que ninguém da equipe conhecia, quebra em produção.</li>
+<li>Faturamento faz <code>UPDATE</code> direto para marcar um beneficiário, sem passar pelas regras de Elegibilidade. A tabela agora tem um estado que o dono nunca permitiria.</li>
+<li>O relatório mensal de Faturamento faz um <code>JOIN</code> pesado nas três áreas e deixa o banco lento para todo mundo no fim do mês.</li>
+<li>Nenhuma migração pode ser feita sem reunir as três equipes.</li>
+</ol>
+
+<h2 c="amber" i="search">Por que quebra</h2>
+<p>Uma tabela lida por outro serviço vira um <strong>contrato implícito</strong>: não está escrito em lugar nenhum, mas qualquer mudança de coluna pode quebrar consumidores desconhecidos. Uma escrita de fora pode violar as regras (as <strong>invariantes</strong>) que só o dono conhece. E o dono deixa de controlar a evolução dos próprios dados. Os serviços estão separados no código e no deploy, mas o banco os mantém <strong>acoplados por dados</strong>.</p>
+
+<h2 c="purple" i="tag">O nome</h2>
+<p>O que o cenário montou é o <strong>banco compartilhado</strong> (Shared Database). A alternativa é o <strong>banco por serviço</strong> (Database per Service): cada serviço mantém seus dados privados e os outros só chegam a eles pela API do dono. Como cada dono decide sozinho como guardar seus dados, cada um pode usar a tecnologia de banco que combina com eles: isso é a <strong>persistência poliglota</strong>.</p>
+
+<h2 c="green" i="wrench">Como se resolve</h2>
+<figure><svg viewBox="0 0 700 190" role="img" aria-label="Exames chama GET /elegibilidades/paciente-001 em Elegibilidade e recebe elegivel true; cada serviço acessa só o próprio banco; a tentativa de Exames de ler o banco de Elegibilidade não tem rota nem permissão">
+<rect class="bx" x="10" y="30" width="160" height="44" rx="4"/><text x="90" y="57" text-anchor="middle">Exames</text>
+<rect class="bx" x="520" y="30" width="170" height="44" rx="4"/><text x="605" y="57" text-anchor="middle">Elegibilidade</text>
+<text x="345" y="34" text-anchor="middle" class="t-m">GET /elegibilidades/paciente-001</text><line class="a-out" x1="170" y1="42" x2="518" y2="42"/>
+<line class="a-back" x1="520" y1="62" x2="172" y2="62"/><text x="345" y="82" text-anchor="middle" class="t-m">{"elegivel": true}</text>
+<rect class="okbx" x="10" y="130" width="160" height="44" rx="4"/><text x="90" y="157" text-anchor="middle" class="t-ok">banco exames</text>
+<rect class="okbx" x="520" y="130" width="170" height="44" rx="4"/><text x="605" y="157" text-anchor="middle" class="t-ok">banco elegibilidade</text>
+<line class="a-ink" x1="90" y1="74" x2="90" y2="128"/><line class="a-ink" x1="605" y1="74" x2="605" y2="128"/>
+<line class="a-bad dash" x1="170" y1="152" x2="340" y2="152"/><text x="350" y="156" class="t-s t-red">sem rota nem permissão</text>
+</svg></figure>
+<div class="fix"><b>1. Um dono por dado, e a regra imposta de verdade.</b> Só o dono faz <code>SELECT</code>, <code>JOIN</code> ou <code>UPDATE</code> no seu armazenamento; os outros usam a API, eventos ou cópias feitas para eles. Sem imposição, alguém vai pegar o atalho. Por isso: credenciais distintas, permissões mínimas e testes de arquitetura.
+<pre><code>CREATE ROLE exames_app LOGIN;
+GRANT USAGE ON SCHEMA exames TO exames_app;
+GRANT SELECT, INSERT, UPDATE ON ALL TABLES IN SCHEMA exames TO exames_app;
+<span class="c">-- nenhum GRANT no schema elegibilidade</span></code></pre>
+<span class="rm">Remove: o <code>SELECT</code> escondido que quebra com a troca de coluna e o <code>UPDATE</code> que fura as invariantes.</span></div>
+<div class="fix"><b>2. “Por serviço” é propriedade, não máquina.</b> Há três graus: tabelas privadas de cada serviço, um schema por serviço ou um servidor de banco por serviço. Os dois primeiros custam menos; o isolamento cresce junto com o custo de operação. Separar bancos em redes internas diferentes também ajuda: o processo de Exames nem consegue alcançar o endereço do banco de Elegibilidade.<span class="rm">Remove: a ideia de que banco por serviço exige dezenas de servidores.</span></div>
+<div class="fix"><b>3. Consultas que cruzam serviços têm caminho próprio.</b> O relatório de Faturamento não faz mais <code>JOIN</code> entre bancos de outros donos. Ele escolhe uma destas opções, cada uma trocando frescor, disponibilidade, complexidade e custo:
+<table>
+<tr><th>Opção</th><th>Como funciona</th></tr>
+<tr><td>Composição por API</td><td>a aplicação ou o gateway chama cada serviço e junta as respostas</td></tr>
+<tr><td>Cópia por eventos</td><td>os donos publicam eventos; quem lê mantém uma visão pronta (CQRS, lição 16)</td></tr>
+<tr><td>Plataforma analítica</td><td>relatórios pesados rodam numa réplica feita para análise, fora dos bancos de operação</td></tr>
+</table>
+Em todas, deixe explícitas a origem e a defasagem do dado. Já uma alteração que precisa mudar dados de dois donos não usa transação distribuída: usa uma SAGA (lição 14).<span class="rm">Remove: o relatório do fim do mês deixando o banco de todos lento.</span></div>
+<div class="fix"><b>4. Persistência poliglota quando a forma do dado pede.</b> Um banco relacional para regras transacionais, um mecanismo de busca para documentos, uma série temporal para medições. Cada tecnologia nova traz backup, segurança, observabilidade, migração e gente que saiba operá-la. Comece com uma tecnologia conhecida e registre o sinal que justificaria trocar.<span class="rm">Remove: usar o banco errado para um tipo de acesso só porque “é o banco da empresa”.</span></div>
+<div class="key"><b>Ideia-chave</b><p>Banco por serviço responde “quem tem autoridade para interpretar e alterar este dado?”. O preço é real: consultas e transações que cruzam serviços ficam mais difíceis. Mas é esse preço que compra a liberdade de cada equipe mudar seus dados sem quebrar ninguém.</p></div>
+
+<h2 c="purple" i="book">Termos</h2>
+<dl class="terms">
+<div><dt>Banco por serviço</dt><dd>padrão em que só o serviço dono acessa diretamente o seu armazenamento; os demais usam o contrato dele.<span class="avoid">Evite: “um servidor de banco por serviço” (é uma das opções, não a definição).</span></dd></div>
+<div><dt>Banco compartilhado</dt><dd>padrão em que vários serviços leem e escrevem as mesmas tabelas.</dd></div>
+<div><dt>Contrato implícito</dt><dd>dependência que existe na prática mas não está escrita, como um <code>SELECT</code> na tabela de outro serviço.</dd></div>
+<div><dt>Invariante</dt><dd>regra que precisa continuar verdadeira depois de qualquer alteração dos dados.</dd></div>
+<div><dt>Persistência poliglota</dt><dd>uso de tecnologias de armazenamento diferentes conforme a forma do dado e seus acessos.<span class="avoid">Evite: “cada serviço com um banco diferente” (pode ser o mesmo banco para todos).</span></dd></div>
+<div><dt>Composição por API</dt><dd>consulta que chama vários serviços e junta as respostas fora dos bancos.</dd></div>
+<div><dt>Defasagem</dt><dd>atraso entre a mudança no dono e sua chegada a uma cópia.</dd></div>
+</dl>
+
+<h2 c="teal" i="check">Verifique</h2>
+<div class="q"><p>1. A equipe de Agenda quer ler a tabela <code>exames.solicitacoes</code> “só para leitura, sem escrever nada”. Isso respeita o banco por serviço?</p>
+<button>Sim, porque só escrita viola a propriedade</button><button data-ok="1">Não: a leitura direta já cria um contrato implícito com o schema de Exames</button>
+<div class="why">Qualquer mudança de coluna em Exames quebraria a Agenda sem aviso. Leitura também é dependência; ela deve passar pela API ou por uma cópia projetada.</div></div>
+<div class="q"><p>2. Elegibilidade e Exames ficam em schemas separados do mesmo servidor PostgreSQL, com usuários e permissões distintos. Isso é banco por serviço?</p>
+<button>Não, precisaria de dois servidores</button><button data-ok="1">Sim: banco por serviço descreve propriedade, e schema por serviço é uma das formas</button>
+<div class="why">Servidor dedicado aumenta o isolamento e o custo. O que define o padrão é que só o dono tem acesso.</div></div>
+<div class="q"><p>3. Uma tela precisa mostrar exames pendentes com o nome do plano do paciente, e alguns segundos de atraso são aceitáveis. Qual opção combina?</p>
+<button>JOIN direto entre os bancos de Exames e Elegibilidade</button><button data-ok="1">Uma visão de leitura mantida a partir de eventos dos dois serviços</button><button>Dar a Exames permissão de leitura no banco de Elegibilidade</button>
+<div class="why">A cópia por eventos troca um pouco de frescor por leitura rápida e independência. O JOIN direto e a permissão extra recriam o banco compartilhado.</div></div>
+<div class="q"><p>4. Um time quer usar um banco de grafos em Agenda “porque é moderno”, sem nenhuma consulta de grafo. O que a persistência poliglota diz?</p>
+<button>Ótimo: cada serviço deve ter tecnologia diferente</button><button data-ok="1">Só vale se a forma do dado e os acessos justificarem o custo de operar mais uma tecnologia</button>
+<div class="why">Cada banco novo traz backup, segurança, monitoramento e competência operacional. Prestígio não paga esse custo.</div></div>
+
+<h2 c="sand" i="link">Fontes</h2>
+<ol class="src">
+<li><a href="https://microservices.io/patterns/data/database-per-service.html">Chris Richardson, microservices.io: Database per service</a> <span class="next">leia em seguida</span></li>
+<li><a href="https://martinfowler.com/articles/microservices.html">James Lewis e Martin Fowler: Microservices, seção Decentralized Data Management</a></li>
+</ol>
