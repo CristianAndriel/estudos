@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>8. Build multi-stage · Docker do zero ao avançado</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FFFFFF;--subtle:#F5F7F9;--ink:#1B2632;--body:#263444;--muted:#4A5D72;--faint:#677A8E;
+--line:#E3E8ED;--line2:#CBD3DB;--sand-bg:#FCFAF7;--sand-bd:#E6D5C1;--sand-ink:#5B4630;
+--term:#5A4BD1;--term-bg:#ECEAFB;--ok:#2F8A5B;--ok-bg:#E3F3EA;--no:#B83A31;--no-bg:#FBE6E3;--focus:#3767A8;
+--blue:#3767A8;--amber:#B87A12;--purple:#5A4BD1;--green:#2F8A5B;--teal:#0E7C86;--sand:#8A6A3F;
+--out:#3767A8;--back:#C9A96E;--err:#B83A31;color-scheme:light}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--body);font:400 16.5px/1.65 Onest,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:28px 16px 80px}
+a{color:var(--blue);text-underline-offset:2px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.top{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;font-size:14px;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:12px}
+.top a{color:var(--muted);text-decoration:none}.top a:hover{color:var(--ink)}
+.num{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}
+h1{font:700 clamp(24px,3.4vw,30px)/1.2 Onest,system-ui,sans-serif;letter-spacing:-0.03em;color:var(--ink);margin:28px 0 8px;text-wrap:balance}
+.promise{font-size:18px;color:var(--muted);margin:0 0 24px;text-wrap:pretty}
+h2{font:600 20px/1.3 Onest,system-ui,sans-serif;letter-spacing:-0.03em;color:var(--ink);margin:10px 0 12px;text-wrap:balance}
+h3{font:600 16.5px/1.4 Onest,system-ui,sans-serif;color:var(--ink);margin:22px 0 6px}
+section{margin-top:52px}
+.sh{--c:var(--blue);display:flex;align-items:center;gap:10px;font:600 12px/1 Oxanium,"JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--c)}
+.ic{width:26px;height:26px;border-radius:4px;background:color-mix(in srgb,var(--c) 12%,transparent);display:grid;place-items:center;flex:none}
+.ic svg{width:15px;height:15px;stroke:var(--c);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+p{margin:0 0 14px;text-wrap:pretty}
+ul,ol{padding-left:22px;margin:0 0 14px}li{margin:4px 0}
+strong{font-weight:600;color:var(--ink)}
+code{font:400 .88em "JetBrains Mono",ui-monospace,Consolas,monospace;background:var(--subtle);border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--ink)}
+pre{background:#0F161E;color:#D9DFE5;border-radius:4px;padding:14px 16px;overflow:auto;margin:14px 0 18px;font:400 13.5px/1.6 "JetBrains Mono",ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}
+pre code{background:none;border:0;padding:0;color:inherit;font-size:inherit}
+pre .c{color:#8A9BAD}pre .k{color:#F2C98B}pre .s{color:#9FD8B4}pre .r{color:#F0857B}
+.key{background:var(--sand-bg);border:1px solid var(--sand-bd);border-radius:4px;padding:16px 18px;margin:22px 0}
+.key .kt{color:var(--sand-ink);font-weight:600;margin-bottom:4px;display:block}
+.key p:last-child{margin:0}
+figure{margin:18px 0 22px;border:1px solid var(--line);border-radius:4px;padding:14px;background:var(--bg)}
+figure.map{margin-top:4px}
+svg.d{width:100%;height:auto;display:block}
+.d text{font-family:Onest,system-ui,sans-serif;font-size:13px;fill:var(--body)}
+.d .m{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:11.5px}
+.d .mu{fill:var(--muted)}.d .st{font-weight:600;fill:var(--ink)}
+.d .ht{font-weight:600;fill:var(--sand-ink)}
+.d .et{fill:var(--no)}.d .ot{fill:var(--ok)}.d .bt{fill:var(--blue)}
+.d .b{fill:var(--subtle);stroke:var(--line2)}
+.d .w{fill:var(--bg);stroke:var(--line2)}
+.d .h{fill:var(--sand-bg);stroke:var(--sand-bd)}
+.d .x{fill:var(--no-bg);stroke:var(--no)}
+.d .ok{fill:var(--ok-bg);stroke:var(--ok)}
+.d .g{fill:none;stroke:var(--line2);stroke-dasharray:5 4}
+.d .ao{fill:none;stroke:var(--out);stroke-width:1.6;marker-end:url(#mo)}
+.d .ab{fill:none;stroke:var(--back);stroke-width:1.6;marker-end:url(#mb)}
+.d .ar{fill:none;stroke:var(--err);stroke-width:1.6;marker-end:url(#mr)}
+.d .ln{fill:none;stroke:var(--line2);stroke-width:1.2}
+table{width:100%;border-collapse:collapse;margin:14px 0 18px;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--ink);background:var(--subtle)}
+.fix{list-style:none;padding:0}
+.fix li{border:1px solid var(--line);border-radius:4px;padding:10px 14px;margin:8px 0}
+.fix b{font-weight:600;color:var(--ok)}
+dl.terms{margin:0}
+dl.terms div{padding:10px 0;border-bottom:1px solid var(--line)}
+dl.terms dt{color:var(--term);font-weight:600;display:inline}
+dl.terms dt::after{content:" — ";color:var(--faint);font-weight:400}
+dl.terms dd{display:inline;margin:0}
+dl.terms .avoid{display:block;font-size:14px;color:var(--muted);margin-top:2px}
+.q{margin:0 0 26px}
+.qt{font-weight:500;color:var(--ink);margin-bottom:8px}
+.opt{display:block;width:100%;text-align:left;font:inherit;font-size:15.5px;color:var(--body);background:var(--bg);border:1px solid var(--line2);border-radius:4px;padding:10px 14px;margin:6px 0;cursor:pointer}
+.opt:hover{background:var(--subtle)}
+.q.done .opt{cursor:default}
+.opt.right{background:var(--ok-bg);border-color:var(--ok);color:#1F5E3E}
+.opt.wrong{background:var(--no-bg);border-color:var(--no);color:#8A2A23}
+.why{display:none;font-size:15px;border:1px solid var(--line);background:var(--subtle);border-radius:4px;padding:10px 14px;margin-top:8px}
+.q.done .why{display:block}
+ol.src li{margin:10px 0}
+.next{display:inline-block;font:500 12px/1.6 Onest,sans-serif;color:var(--sand-ink);background:var(--sand-bg);border:1px solid var(--sand-bd);border-radius:4px;padding:0 7px;margin-left:6px;vertical-align:1px}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:56px}
+.pager a{display:block;border:1px solid var(--line2);border-radius:4px;padding:12px 14px;text-decoration:none;color:var(--ink);font-weight:500}
+.pager a:hover{background:var(--subtle)}
+.pager span{display:block;font-size:13px;color:var(--muted);font-weight:400}
+.pager .nx{text-align:right;grid-column:2}
+.idx{list-style:none;padding:0}
+.idx li{margin:8px 0}
+.idx a{display:grid;grid-template-columns:40px 1fr;gap:2px 12px;border:1px solid var(--line2);border-radius:4px;padding:12px 14px;text-decoration:none;color:var(--body)}
+.idx a:hover{background:var(--subtle)}
+.idx .n{font-family:"JetBrains Mono",monospace;color:var(--muted);grid-row:span 2}
+.idx .t{font-weight:600;color:var(--ink)}
+.idx .p{font-size:15px;color:var(--muted)}
+@media (max-width:560px){body{font-size:16px}.pager{grid-template-columns:1fr}.pager .nx{grid-column:1}}
+@media print{.top,.pager{display:none}.why{display:block}.opt[data-ok]{background:var(--ok-bg);border-color:var(--ok)}
+section,figure,.q{break-inside:avoid}pre{white-space:pre-wrap}a{color:var(--ink)}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<marker id="mo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3767A8"/></marker>
+<marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#C9A96E"/></marker>
+<marker id="mr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B83A31"/></marker>
+</defs></svg>
+<main>
+<nav class="top"><a href="../docker-00-indice/lesson.html">Docker do zero ao avançado</a><span>Lição <span class="num">8</span> de <span class="num">10</span> · Avançado</span></nav>
+<h1>Build multi-stage: construir com tudo, entregar só o que roda</h1>
+<p class="promise">Você vai separar o ambiente que compila a pedidos-api do ambiente que a executa, e tirar da imagem final o compilador, as dependências de desenvolvimento e o código-fonte.</p>
+<figure class="map">
+<svg class="d" viewBox="0 0 720 196" role="img" aria-label="O estágio build compila o código; COPY --from=build leva só o dist para o estágio final baseado em node:22-slim; compilador e dependências de desenvolvimento ficam para trás">
+  <rect class="b" x="24" y="20" width="234" height="96" rx="4"/>
+  <text class="st" x="40" y="44">Estágio build</text>
+  <text class="m" x="40" y="68">FROM node:22 AS build</text>
+  <text class="m mu" x="40" y="90">npm ci · npm run build</text>
+  <rect class="h" x="292" y="44" width="150" height="48" rx="4"/><text class="m ht" x="367" y="72" text-anchor="middle">COPY --from=build</text>
+  <rect class="b" x="476" y="20" width="220" height="96" rx="4"/>
+  <text class="st" x="492" y="44">Estágio final = imagem</text>
+  <text class="m" x="492" y="68">FROM node:22-slim</text>
+  <text class="m mu" x="492" y="90">dist/ + deps de produção</text>
+  <rect class="g" x="24" y="140" width="234" height="40" rx="4"/><text class="m mu" x="141" y="164" text-anchor="middle">fica para trás: tsc, devDeps, .ts</text>
+  <path class="ao" d="M258 68 L288 68"/>
+  <path class="ao" d="M442 68 L472 68"/>
+  <path class="ln" d="M141 116 L141 138"/>
+</svg>
+</figure>
+
+<section>
+<div class="sh" style="--c:var(--blue)"><span class="ic"><svg viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></svg></span><span>Cenário</span></div>
+<h2>A pedidos-api agora é TypeScript</h2>
+<p>O time reescreveu a pedidos-api em TypeScript. Agora o código em <code>src/*.ts</code> precisa ser compilado para JavaScript em <code>dist/</code> antes de rodar. A compilação usa o <code>typescript</code> e outras dependências de desenvolvimento (<code>devDependencies</code>), e o <code>package.json</code> tem um script <code>"build": "tsc"</code>.</p>
+<p>Aplicando a ordem da lição 3, o Dockerfile fica assim:</p>
+<pre><code><span class="k">FROM</span> node:22
+<span class="k">WORKDIR</span> /usr/local/app
+<span class="k">COPY</span> package.json package-lock.json ./
+<span class="k">RUN</span> npm ci
+<span class="k">COPY</span> tsconfig.json ./
+<span class="k">COPY</span> src ./src
+<span class="k">RUN</span> npm run build
+<span class="k">EXPOSE</span> 3000
+<span class="k">CMD</span> [<span class="s">"node"</span>, <span class="s">"dist/index.js"</span>]</code></pre>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--amber)"><span class="ic"><svg viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></span><span>O que quebra</span></div>
+<h2>A imagem leva para produção tudo o que só servia para compilar</h2>
+<p>Funciona, mas olhe o que vai para cada servidor a cada deploy:</p>
+<figure>
+<svg class="d" viewBox="0 0 720 222" role="img" aria-label="A imagem tem a base node:22 com muitos pacotes, as devDependencies, os fontes .ts e o dist; só o dist e as dependências de produção são necessários para rodar">
+  <text class="st" x="24" y="22">o que está na imagem</text><text class="st" x="500" y="22">precisa para rodar?</text>
+  <rect class="b" x="24" y="36" width="456" height="34" rx="4"/><text class="m" x="40" y="58">node:22: base com muitos pacotes Debian comuns</text><text class="et" x="500" y="58">só o Node</text>
+  <rect class="x" x="24" y="78" width="456" height="34" rx="4"/><text class="m" x="40" y="100">devDependencies: typescript, ferramentas de teste</text><text class="et" x="500" y="100">não</text>
+  <rect class="x" x="24" y="120" width="456" height="34" rx="4"/><text class="m" x="40" y="142">src/*.ts e tsconfig.json</text><text class="et" x="500" y="142">não</text>
+  <rect class="ok" x="24" y="162" width="456" height="34" rx="4"/><text class="m" x="40" y="184">dist/ + dependências de produção</text><text class="ot" x="500" y="184">sim</text>
+</svg>
+</figure>
+<ol>
+  <li><strong>Deploy mais lento:</strong> cada servidor baixa tudo isso. Só a base <code>node:22</code> passa de <span class="num">1 GB</span>.</li>
+  <li><strong>Mais coisa para atacar e corrigir:</strong> cada pacote a mais na imagem é um pacote que pode ter vulnerabilidade e que alguém precisa manter atualizado, embora a API nunca o use.</li>
+  <li><strong>A tentativa óbvia não ajuda:</strong> você adiciona <code>RUN rm -rf src node_modules/typescript</code> no fim, e a imagem não diminui.</li>
+</ol>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--teal)"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span><span>Por que quebra</span></div>
+<h2>Um único estágio junta o que constrói com o que roda</h2>
+<p>Com um só <code>FROM</code>, a imagem que compila é a mesma imagem que vai para produção. Tudo o que foi necessário para <em>construir</em> é entregue para <em>executar</em>.</p>
+<p>O <code>rm -rf</code> não resolve por causa da lição 2. Uma camada é um conjunto de mudanças e nunca muda depois de criada. A camada do <code>npm ci</code> continua contendo o <code>typescript</code>, e a camada do <code>rm</code> só acrescenta “estes arquivos foram removidos” por cima. Os bytes continuam na imagem, apenas escondidos.</p>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--sand)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r="1"/></svg></span><span>O nome</span></div>
+<h2>Build multi-stage</h2>
+<p>Um <strong>build multi-stage</strong> usa vários <code>FROM</code> no mesmo Dockerfile. Cada <code>FROM</code> começa um <strong>estágio</strong> novo, com a própria base. Você pode nomear um estágio com <code>FROM … AS nome</code> e copiar dele só o que interessa com <code>COPY --from=nome</code>. Pela documentação, todo o resto “fica para trás, e não é salvo na imagem final”.</p>
+<p>A imagem final é o último estágio. Os estágios anteriores servem só para produzir arquivos.</p>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--green)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span><span>A solução</span></div>
+<h2>Um estágio para compilar, outro para rodar</h2>
+<pre><code><span class="c"># estágio 1: tem tudo para compilar</span>
+<span class="k">FROM</span> node:22 <span class="k">AS</span> build
+<span class="k">WORKDIR</span> /usr/local/app
+<span class="k">COPY</span> package.json package-lock.json ./
+<span class="k">RUN</span> npm ci
+<span class="k">COPY</span> tsconfig.json ./
+<span class="k">COPY</span> src ./src
+<span class="k">RUN</span> npm run build
+
+<span class="c"># estágio 2: só o que roda</span>
+<span class="k">FROM</span> node:22-slim
+<span class="k">WORKDIR</span> /usr/local/app
+<span class="k">COPY</span> package.json package-lock.json ./
+<span class="k">RUN</span> npm ci --omit=dev
+<span class="k">COPY</span> --from=build /usr/local/app/dist ./dist
+<span class="k">EXPOSE</span> 3000
+<span class="k">CMD</span> [<span class="s">"node"</span>, <span class="s">"dist/index.js"</span>]</code></pre>
+<ul class="fix">
+  <li><b>Estágio separado para compilar</b> elimina o compilador e os fontes da imagem final: eles existem só no estágio <code>build</code>, que não é salvo.</li>
+  <li><b><code>COPY --from=build</code> de uma pasta só</b> faz da imagem final uma lista explícita do que roda: apenas o <code>dist/</code> atravessa a fronteira.</li>
+  <li><b>Base <code>node:22-slim</code></b> elimina os pacotes Debian comuns que a <code>node:22</code> traz. Pela documentação da imagem, a variante slim tem só os pacotes mínimos para rodar o <code>node</code>.</li>
+  <li><b><code>npm ci --omit=dev</code></b> instala só as dependências de produção.</li>
+</ul>
+<h3>Dois usos a mais</h3>
+<ul>
+  <li><strong>Parar num estágio:</strong> <code>docker build --target build -t pedidos-api:build .</code> para no estágio <code>build</code>. Serve para depurar a compilação ou para ter um estágio de testes que nunca vai para produção.</li>
+  <li><strong>O caso extremo:</strong> linguagens que geram um binário autossuficiente, como Go, podem usar <code>FROM scratch</code> no estágio final, uma imagem vazia. O exemplo da documentação termina com uma imagem que tem, nas palavras dela, “nada além do binário”.</li>
+</ul>
+<div class="key"><span class="kt">Ideia-chave</span><p>Apagar arquivos numa camada nova não diminui a imagem, porque as camadas antigas continuam lá. Para não entregar algo, não o coloque no estágio final: construa em outro e copie só o resultado.</p></div>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--purple)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span><span>Termos</span></div>
+<dl class="terms">
+  <div><dt>Build multi-stage</dt><dd>Dockerfile com vários <code>FROM</code>, em que cada um começa um estágio e só o último vira a imagem.</dd></div>
+  <div><dt>Estágio</dt><dd>Trecho do Dockerfile que começa num <code>FROM</code>, tem a própria base e as próprias camadas.<span class="avoid">Evite: “imagem intermediária” como se fosse publicada. Os estágios anteriores não vão para a imagem final.</span></dd></div>
+  <div><dt>COPY --from</dt><dd>Cópia de arquivos de outro estágio, ou de outra imagem, para o estágio atual.</dd></div>
+  <div><dt>Artefato</dt><dd>Resultado da construção que de fato roda, como o <code>dist/</code> ou um binário.</dd></div>
+  <div><dt>--target</dt><dd>Opção do <code>docker build</code> que para a construção num estágio com nome.</dd></div>
+  <div><dt>slim</dt><dd>Variante de uma imagem oficial com só os pacotes mínimos para rodar o programa.</dd></div>
+  <div><dt>scratch</dt><dd>Imagem vazia, usada como base de estágios finais que só contêm um binário.</dd></div>
+</dl>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--blue)"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg></span><span>Teste você</span></div>
+<div class="q"><p class="qt">1. Um Dockerfile de um só estágio termina com <code>RUN apt-get purge -y build-essential</code> para remover o compilador C. A imagem diminui?</p>
+<button class="opt">Sim, os arquivos são apagados.</button>
+<button class="opt" data-ok>Não. A camada que instalou o compilador continua na imagem; a nova só marca os arquivos como removidos.</button>
+<div class="why">Camadas só se acumulam. Para o compilador não estar na imagem, ele precisa ficar num estágio que não é o final.</div></div>
+
+<div class="q"><p class="qt">2. Você quer rodar os testes no CI com o mesmo Dockerfile, sem levar as ferramentas de teste para a imagem de produção. Como faz?</p>
+<button class="opt">Instala as ferramentas no estágio final e as remove no fim.</button>
+<button class="opt" data-ok>Cria um estágio <code>test</code> e o constrói no CI com <code>--target test</code>.</button>
+<button class="opt">Mantém dois Dockerfiles quase iguais.</button>
+<div class="why"><code>--target</code> para num estágio com nome. A imagem de produção continua sendo o último estágio, sem nada de teste.</div></div>
+
+<div class="q"><p class="qt">3. Você esqueceu o <code>COPY --from=build … ./dist</code> no estágio final. O que acontece ao rodar o container?</p>
+<button class="opt">O Docker copia o <code>dist/</code> automaticamente.</button>
+<button class="opt" data-ok>O <code>node dist/index.js</code> falha: o arquivo não existe no estágio final.</button>
+<div class="why">Nada atravessa de um estágio para outro sem um <code>COPY --from</code> explícito.</div></div>
+
+<div class="q"><p class="qt">4. Um serviço em Go compila para um único binário estático. Que base faz mais sentido no estágio final?</p>
+<button class="opt"><code>golang</code>, para ter o compilador à mão.</button>
+<button class="opt" data-ok><code>scratch</code>, uma imagem vazia que recebe só o binário.</button>
+<div class="why">Um binário autossuficiente não precisa de sistema operacional na imagem. É o exemplo da documentação de multi-stage.</div></div>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--sand)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></span><span>Fontes</span></div>
+<ol class="src">
+  <li><a href="https://docs.docker.com/build/building/multi-stage/">Multi-stage builds</a>, Docker Docs: <code>FROM … AS</code>, <code>COPY --from</code>, <code>--target</code> e o exemplo com <code>scratch</code>. <span class="next">Leia a seguir</span></li>
+  <li><a href="https://github.com/docker-library/docs/blob/master/node/README.md">node</a>, documentação da imagem oficial: as variantes padrão, <code>slim</code> e <code>alpine</code>.</li>
+  <li><a href="https://docs.docker.com/get-started/docker-concepts/building-images/understanding-image-layers/">How image layers and the build cache work</a>, Docker Docs: camadas como conjuntos de mudanças que nunca mudam.</li>
+</ol>
+</section>
+
+<nav class="pager"><a href="../docker-07-registry-e-tags/lesson.html"><span>← Anterior</span>7. Registry, tag e digest</a><a class="nx" href="../docker-09-sem-root/lesson.html"><span>Próxima →</span>9. Container sem root</a></nav>
+</main>
+<script>
+document.querySelectorAll('.q').forEach(function(q){
+  q.querySelectorAll('.opt').forEach(function(b){
+    b.addEventListener('click',function(){
+      if(q.classList.contains('done'))return;
+      q.classList.add('done');
+      var ok=b.hasAttribute('data-ok');
+      b.classList.add(ok?'right':'wrong');
+      if(!ok){q.querySelector('.opt[data-ok]').classList.add('right');}
+    });
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Viés de retrospectiva · Vieses cognitivos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>:root{--bg:#FFFFFF;--subtle:#F5F7F9;--ink-strong:#1B2632;--ink:#263444;--muted:#4A5D72;--soft:#677A8E;
+--line:#E3E8ED;--line-strong:#CBD3DB;--sand-bg:#FCFAF7;--sand-border:#E6D5C1;--sand-ink:#5B4630;
+--term:#5A4BD1;--term-bg:#ECEAFB;--right:#2F8A5B;--right-bg:#E3F3EA;--wrong:#B83A31;--wrong-bg:#FBE6E3;
+--focus:#3767A8;--blue:#3767A8;--amber:#B87A12;--purple:#5A4BD1;--green:#2F8A5B;--teal:#0E7C86;--sand:#8A6A3F;
+--out:#3767A8;--back:#C9A96E;--err:#B83A31;--code-bg:#0F161E;--code-ink:#D9DFE5;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Onest,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:760px;margin:0 auto;padding:44px 16px 72px}
+h1{font-size:clamp(24px,3.4vw,30px);font-weight:700;letter-spacing:-0.03em;line-height:1.2;color:var(--ink-strong);text-wrap:balance;margin:0 0 8px}
+.promise{color:var(--muted);font-size:17px;margin:0 0 22px}
+section{margin:48px 0 0}
+h2{display:flex;align-items:center;gap:10px;font:600 12px/1 Oxanium,ui-monospace,Consolas,monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--c);margin:0 0 12px}
+.ico{width:26px;height:26px;border-radius:4px;display:inline-grid;place-items:center;background:color-mix(in srgb,var(--c) 12%,transparent);color:var(--c);flex:none}
+.ico svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+h3{font-size:20px;font-weight:600;letter-spacing:-0.03em;line-height:1.3;color:var(--ink-strong);text-wrap:balance;margin:0 0 10px}
+p{margin:0 0 14px}
+ul,ol{margin:0 0 14px;padding-left:22px}li{margin:0 0 6px}
+strong{font-weight:600;color:var(--ink-strong)}
+q{font-style:italic}
+a{color:var(--blue);text-underline-offset:2px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+code{font:0.88em "JetBrains Mono",ui-monospace,Consolas,monospace;background:var(--subtle);border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--ink-strong);font-variant-numeric:tabular-nums}
+pre{background:var(--code-bg);color:var(--code-ink);font:14px/1.6 "JetBrains Mono",ui-monospace,Consolas,monospace;padding:14px 18px;border-radius:4px;overflow-x:auto;margin:0 0 16px;font-variant-numeric:tabular-nums}
+pre .k{color:#9CC3FF}pre .s{color:#E6C99A}pre .c{color:#8FA1B3}pre .b{color:#9BE0B8}pre .e{color:#F0857B}pre .n{color:#F2B880}
+pre.out{background:var(--subtle);color:var(--ink);border:1px solid var(--line)}pre.out .e{color:var(--wrong)}
+.fig{margin:6px 0 20px;border:1px solid var(--line);border-radius:4px;padding:16px;background:var(--bg)}
+.fig svg{display:block;width:100%;height:auto}
+svg .bx{fill:var(--subtle);stroke:var(--line-strong);stroke-width:1}
+svg .hl{fill:var(--sand-bg);stroke:var(--sand);stroke-width:2}
+svg .okb{fill:var(--right-bg);stroke:var(--right);stroke-width:1}
+svg .badb{fill:var(--wrong-bg);stroke:var(--wrong);stroke-width:1}
+svg text{font-family:Onest,system-ui,sans-serif;font-size:14px;font-weight:500;fill:var(--ink)}
+svg .th{fill:var(--sand-ink);font-weight:600}
+svg .sm{font-size:12.5px;font-weight:400;fill:var(--muted)}
+svg .mono{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace}
+svg .ttl{font-family:Oxanium,ui-monospace,monospace;font-size:12px;font-weight:600;letter-spacing:.08em;fill:var(--muted)}
+svg .ar{stroke:var(--out);stroke-width:1.6;fill:none}
+svg .arb{stroke:var(--back);stroke-width:1.6;fill:none}
+svg .are{stroke:var(--err);stroke-width:1.6;fill:none}
+svg .ah{fill:var(--out)}svg .ahb{fill:var(--back)}svg .ahe{fill:var(--err)}
+svg .errt{fill:var(--wrong)}svg .okt{fill:var(--right)}svg .backt{fill:var(--sand-ink)}
+svg .axis{stroke:var(--line-strong);stroke-width:1.5}
+svg .band{fill:color-mix(in srgb,var(--blue) 14%,transparent);stroke:var(--blue);stroke-width:1}
+svg .band2{fill:color-mix(in srgb,var(--amber) 16%,transparent);stroke:var(--amber);stroke-width:1}
+svg .dot{fill:var(--ink-strong)}svg .dotr{fill:var(--wrong)}
+table{width:100%;border-collapse:collapse;font-size:15px;margin:0 0 16px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--subtle);font-weight:500;color:var(--ink-strong)}
+td.m,th.m{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:14px;font-variant-numeric:tabular-nums}
+td.ok{color:var(--right);background:var(--right-bg)}td.bad{color:var(--wrong);background:var(--wrong-bg)}
+.tw{overflow-x:auto}
+.key{background:var(--sand-bg);border:1px solid var(--sand-border);border-radius:4px;padding:16px 18px;margin:22px 0;color:var(--sand-ink)}
+.key b{display:block;font-weight:600;margin-bottom:4px}
+dl{margin:0}dt{color:var(--term);font-weight:500;margin-top:14px}
+dt code{color:var(--term);background:var(--term-bg);border-color:transparent}
+dd{margin:2px 0 0}.avoid{display:block;color:var(--soft);font-size:14px}
+.q{border:1px solid var(--line);border-radius:4px;padding:16px;margin:0 0 14px}
+.q .ask{font-weight:500;color:var(--ink-strong);margin:0 0 4px}
+.q pre{margin:8px 0}
+.opt{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line-strong);border-radius:4px;padding:10px 12px;margin:8px 0 0;cursor:pointer}
+.opt:hover{background:var(--subtle)}
+.opt.right{border-color:var(--right);background:var(--right-bg);color:var(--right)}
+.opt.wrong{border-color:var(--wrong);background:var(--wrong-bg);color:var(--wrong)}
+.why{display:none;margin:10px 0 0;padding:10px 12px;background:var(--subtle);border:1px solid var(--line);border-radius:4px;font-size:15px}
+.q.done .why{display:block}
+.tag{font:500 12px "JetBrains Mono",ui-monospace,monospace;color:var(--sand-ink);background:var(--sand-bg);border:1px solid var(--sand-border);border-radius:4px;padding:1px 6px;margin-left:6px;white-space:nowrap}
+.sources li{margin-bottom:10px}
+.pager{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:56px;padding-top:16px;border-top:1px solid var(--line);font-weight:500}
+.cards{list-style:none;padding:0}.cards li{border:1px solid var(--line);border-radius:4px;padding:14px 16px;margin:0 0 12px}
+.cards a{font-weight:600;font-size:18px;letter-spacing:-0.02em}.cards p{margin:4px 0 0;color:var(--muted)}
+code,pre,td.m,th.m,svg .mono,.tag{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+@media print{main{padding:0;max-width:none}.why{display:block!important}.opt[data-right]{border-color:var(--right);color:var(--right)}
+pre{white-space:pre-wrap;break-inside:avoid}.fig,.q,table{break-inside:avoid}.pager{display:none}a{color:var(--ink)}}</style>
+</head>
+<body>
+<main>
+<h1>Viés de retrospectiva: depois, tudo parece óbvio</h1>
+<p class="promise">Por que, no postmortem da Black Friday, o time inteiro <q>já sabia</q> que o pool de conexões ia esgotar, e como revisar uma falha sem reescrever o que se sabia antes dela.</p>
+
+<div class="fig"><svg viewBox="0 0 720 136" role="img" aria-label="Mapa: Informação, Julgamento, Decisão, Resultado e Revisão; a retrospectiva age sobre a Revisão"><defs><marker id="m8o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
+<rect class="hl" x="509" y="4" width="210" height="46" rx="4"/><text x="614" y="24" text-anchor="middle" class="th">Retrospectiva</text><text x="614" y="41" text-anchor="middle" class="sm">(eu já sabia)</text>
+<path d="M658 52 L658 80" stroke="var(--sand)" stroke-width="1.6" stroke-dasharray="4 3" fill="none"/>
+<rect class="bx" x="1" y="82" width="122" height="50" rx="4"/><text x="62" y="112" text-anchor="middle">Informação</text>
+<path class="ar" d="M126 107 L146 107" marker-end="url(#m8o)"/>
+<rect class="bx" x="150" y="82" width="122" height="50" rx="4"/><text x="211" y="112" text-anchor="middle">Julgamento</text>
+<path class="ar" d="M275 107 L295 107" marker-end="url(#m8o)"/>
+<rect class="bx" x="299" y="82" width="122" height="50" rx="4"/><text x="360" y="112" text-anchor="middle">Decisão</text>
+<path class="ar" d="M424 107 L444 107" marker-end="url(#m8o)"/>
+<rect class="bx" x="448" y="82" width="122" height="50" rx="4"/><text x="509" y="112" text-anchor="middle">Resultado</text>
+<path class="ar" d="M573 107 L593 107" marker-end="url(#m8o)"/>
+<rect class="bx" x="597" y="82" width="122" height="50" rx="4"/><text x="658" y="112" text-anchor="middle">Revisão</text>
+</svg></div>
+
+<section>
+<h2 style="--c:var(--blue)"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>1 · Cenário</h2>
+<h3>Uma semana de Black Friday na loja Vento</h3>
+<p>A cena é fictícia; a pesquisa citada nas seções 3 e 4 é real.</p>
+<p>Na terça antes da Black Friday, Marta (gerente de produto) mostra um número: na semana anterior, 1,8% dos pedidos foram recusados porque o serviço antifraude demorou mais de 2 segundos para responder. Rafa (desenvolvedor) sobe esse timeout para 8 segundos. Lia (tech lead) revisa e aprova a mudança.</p>
+<p>Na quarta, o time roda um teste de carga com o dobro do tráfego normal. O pool de conexões do banco do checkout tem 50 conexões, e o uso máximo fica em 31. Na quinta às 21h40, o painel mostra sete alertas amarelos, e o time decide no chat qual vigiar durante a madrugada.</p>
+<p>A Black Friday começa à meia-noite. Às 00h12 o antifraude fica lento e passa a responder em cerca de 7 segundos. Cada pedido segura uma conexão do banco enquanto espera essa resposta, e às 00h19 as 50 conexões estão ocupadas. O checkout fica fora por 47 minutos, até Rafa voltar o timeout para 2 segundos.</p>
+<div class="fig"><svg viewBox="0 0 720 166" role="img" aria-label="Linha do tempo: mudança na terça, teste na quarta, painel na quinta, queda na sexta, postmortem na segunda">
+<defs><marker id="t8o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker><marker id="t8b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahb" d="M0 0L10 5L0 10z"/></marker></defs>
+<text class="ttl" x="211" y="16" text-anchor="middle">ANTES DO RESULTADO</text><path d="M1 26 L421 26" stroke="var(--line-strong)" stroke-width="1"/>
+<text class="ttl" x="583" y="16" text-anchor="middle">DEPOIS</text><path d="M447 26 L719 26" stroke="var(--line-strong)" stroke-width="1"/>
+<rect class="bx" x="1" y="40" width="123" height="66" rx="4"/><text x="62" y="62" text-anchor="middle">Mudança</text><text x="62" y="80" text-anchor="middle" class="sm mono">timeout 2s → 8s</text><text x="62" y="97" text-anchor="middle" class="sm">ter 15h</text>
+<path class="ar" d="M127 73 L145 73" marker-end="url(#t8o)"/>
+<rect class="bx" x="149" y="40" width="123" height="66" rx="4"/><text x="210" y="62" text-anchor="middle">Teste de carga</text><text x="210" y="80" text-anchor="middle" class="sm mono">2x: pool 31/50</text><text x="210" y="97" text-anchor="middle" class="sm">qua 16h</text>
+<path class="ar" d="M275 73 L294 73" marker-end="url(#t8o)"/>
+<rect class="bx" x="298" y="40" width="123" height="66" rx="4"/><text x="359" y="62" text-anchor="middle">Painel</text><text x="359" y="80" text-anchor="middle" class="sm">7 alertas amarelos</text><text x="359" y="97" text-anchor="middle" class="sm">qui 21h40</text>
+<path class="ar" d="M424 73 L443 73" marker-end="url(#t8o)"/>
+<rect class="badb" x="447" y="40" width="123" height="66" rx="4"/><text x="508" y="62" text-anchor="middle" class="errt">Queda</text><text x="508" y="80" text-anchor="middle" class="sm mono">pool 50/50</text><text x="508" y="97" text-anchor="middle" class="sm">47 min · sex 00h19</text>
+<path class="ar" d="M573 73 L592 73" marker-end="url(#t8o)"/>
+<rect class="hl" x="596" y="40" width="123" height="66" rx="4"/><text x="657" y="62" text-anchor="middle" class="th">Postmortem</text><text x="657" y="80" text-anchor="middle" class="sm">“era óbvio”</text><text x="657" y="97" text-anchor="middle" class="sm">seg 10h</text>
+<path class="arb" d="M657 109 L657 134 L359 134 L359 112" marker-end="url(#t8b)"/>
+<text x="508" y="156" text-anchor="middle" class="sm backt">o resultado é lido de volta no painel de quinta</text>
+</svg></div>
+</section>
+
+<section>
+<h2 style="--c:var(--amber)"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></span>2 · O que quebra</h2>
+<h3>Na segunda, todo mundo tinha visto; no chat de quinta, ninguém viu</h3>
+<p>Na segunda às 10h, o postmortem começa. Marta abre com <q>O pool estava em 38 na quinta. Era óbvio que ia esgotar.</q> Lia concorda: <q>Eu já estava com um pé atrás com esse pool.</q> Em dez minutos a conversa vira uma pergunta só: por que o Rafa mexeu em timeout na semana da Black Friday? A primeira ação anotada no documento é <q>Rafa: mais cuidado com mudanças de configuração.</q></p>
+<p>Então alguém cola o chat de quinta, das 21h40:</p>
+<pre class="out">21:40 Lia:  Painel com 7 amarelos. Algo precisa de ação antes da meia-noite?
+21:44 Rafa: Pool em 38/50 no pico de hoje. O teste com o dobro ficou em 31,
+             acho que é tráfego de aquecimento.
+21:47 Marta: Meu medo é o CDN de imagens. 502 em página de produto mata conversão.
+21:52 Lia:  Concordo, o CDN é o maior risco. Vou deixar alguém de olho nele.</pre>
+<p>Cada frase da segunda bate com um registro de quinta que diz outra coisa:</p>
+<div class="tw"><table>
+<tr><th>O que se diz na segunda</th><th>O que os registros de antes mostram</th></tr>
+<tr><td><q>Era óbvio que o pool ia esgotar</q></td><td>O pool era 1 de 7 alertas amarelos. Ninguém o pôs em primeiro lugar.</td></tr>
+<tr><td><q>Eu já estava com um pé atrás com o pool</q> (Lia)</td><td>Às 21h52, Lia escreveu que o maior risco era o CDN.</td></tr>
+<tr><td><q>O alerta do pool gritava</q></td><td>O pool estava em 76% (38 de 50). O disco de logs estava em 81% e a CPU do cache de busca em 78%.</td></tr>
+<tr><td><q>O Rafa devia ter previsto</q></td><td>O teste com o dobro do tráfego ficou em 31/50, e a mudança passou na revisão de Lia.</td></tr>
+</table></div>
+<p>Ninguém está mentindo. Marta e Lia lembram de verdade de um painel em que o pool se destacava. Mas o painel que elas lembram é o de segunda, e não o de quinta. Como a revisão mira na pessoa, a falha que de fato permitiu a queda (o teste de carga simulou um antifraude que sempre respondia rápido) não entra no documento.</p>
+</section>
+
+<section>
+<h2 style="--c:var(--teal)"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>3 · Por que quebra</h2>
+<h3>Saber o resultado muda quais sinais pareciam importantes</h3>
+<p>Na quinta, o time olhava sete sinais com o mesmo peso. Na segunda, olha os mesmos sete já sabendo o que aconteceu. Dois deles fazem parte da história da queda e viram <q>o sinal</q>. Os outros cinco viram ruído, e ninguém lembra que o CDN parecia o maior risco.</p>
+<div class="fig"><svg viewBox="0 0 720 290" role="img" aria-label="Os mesmos sete alertas: na quinta todos amarelos; na segunda, pool e antifraude em vermelho e o resto apagado">
+<defs><marker id="s8e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahe" d="M0 0L10 5L0 10z"/></marker></defs>
+<text class="ttl" x="171" y="20" text-anchor="middle">QUINTA 21H40 · ANTES</text>
+<text class="ttl" x="550" y="20" text-anchor="middle">SEGUNDA 10H · DEPOIS</text>
+<rect class="band2" x="11" y="36" width="320" height="28" rx="4"/><text x="23" y="55">Pool de conexões</text><text x="319" y="55" text-anchor="end" class="mono">38/50</text>
+<rect class="band2" x="11" y="70" width="320" height="28" rx="4"/><text x="23" y="89">CDN de imagens, erro 502</text><text x="319" y="89" text-anchor="end" class="mono">0,4%</text>
+<rect class="band2" x="11" y="104" width="320" height="28" rx="4"/><text x="23" y="123">Disco de logs</text><text x="319" y="123" text-anchor="end" class="mono">81%</text>
+<rect class="band2" x="11" y="138" width="320" height="28" rx="4"/><text x="23" y="157">CPU do cache de busca</text><text x="319" y="157" text-anchor="end" class="mono">78%</text>
+<rect class="band2" x="11" y="172" width="320" height="28" rx="4"/><text x="23" y="191">Antifraude, latência p99</text><text x="319" y="191" text-anchor="end" class="mono">1,9 s</text>
+<rect class="band2" x="11" y="206" width="320" height="28" rx="4"/><text x="23" y="225">Fila de e-mails atrasada</text><text x="319" y="225" text-anchor="end" class="mono">12 min</text>
+<rect class="band2" x="11" y="240" width="320" height="28" rx="4"/><text x="23" y="259">Recusas do gateway</text><text x="319" y="259" text-anchor="end" class="mono">+0,3 p.p.</text>
+<path class="are" d="M338 152 L382 152" marker-end="url(#s8e)"/><text x="360" y="142" text-anchor="middle" class="sm errt">queda</text>
+<rect class="badb" x="390" y="36" width="320" height="28" rx="4"/><text x="402" y="55" class="errt">Pool de conexões</text><text x="698" y="55" text-anchor="end" class="mono errt">“o sinal”</text>
+<rect class="bx" x="390" y="70" width="320" height="28" rx="4"/><text x="402" y="89" class="sm">CDN de imagens, erro 502</text><text x="698" y="89" text-anchor="end" class="sm">ruído</text>
+<rect class="bx" x="390" y="104" width="320" height="28" rx="4"/><text x="402" y="123" class="sm">Disco de logs</text><text x="698" y="123" text-anchor="end" class="sm">ruído</text>
+<rect class="bx" x="390" y="138" width="320" height="28" rx="4"/><text x="402" y="157" class="sm">CPU do cache de busca</text><text x="698" y="157" text-anchor="end" class="sm">ruído</text>
+<rect class="badb" x="390" y="172" width="320" height="28" rx="4"/><text x="402" y="191" class="errt">Antifraude, latência p99</text><text x="698" y="191" text-anchor="end" class="mono errt">“o sinal”</text>
+<rect class="bx" x="390" y="206" width="320" height="28" rx="4"/><text x="402" y="225" class="sm">Fila de e-mails atrasada</text><text x="698" y="225" text-anchor="end" class="sm">ruído</text>
+<rect class="bx" x="390" y="240" width="320" height="28" rx="4"/><text x="402" y="259" class="sm">Recusas do gateway</text><text x="698" y="259" text-anchor="end" class="sm">ruído</text>
+</svg></div>
+<p>O resultado não acrescenta só um fato novo ao que o time sabia. Ele reorganiza tudo o que já estava lá: o que combina com a queda ganha peso, o que não combina some. E esse rearranjo não deixa rastro, porque a mente não guarda uma cópia de como o painel parecia antes. Quem tenta lembrar da quinta só tem o painel reorganizado para consultar.</p>
+<p>Daí vem a culpa. Se o sinal parece ter sido claro, então quem não agiu parece descuidado. Fischhoff (1975) descreve exatamente esse passo: para um observador que julga com o resultado na mão, o azar de quem decidiu <q>parece ter sido incompetência, tolice ou coisa pior</q> (tradução livre).</p>
+</section>
+
+<section>
+<h2 style="--c:var(--purple)"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></svg></span>4 · O nome</h2>
+<h3>Isso se chama viés de retrospectiva</h3>
+<p><strong>Viés de retrospectiva</strong> (<em>hindsight bias</em>, o efeito <q>eu já sabia</q>) é a tendência de, depois de saber o resultado, achar que ele era mais previsível do que era e lembrar errado o que se sabia antes. Baruch Fischhoff, que mediu o efeito em laboratório, chamou o efeito de <strong>determinismo rastejante</strong> (<em>creeping determinism</em>): a sensação de que o que aconteceu não poderia ter acontecido de outro jeito.</p>
+<p><strong>No experimento de Fischhoff (1975)</strong>, estudantes da Universidade Hebraica de Jerusalém leram um texto de cerca de 150 palavras sobre a guerra entre britânicos e gurcas no Nepal, em 1814, e estimaram a probabilidade de quatro desfechos. Um grupo não soube o desfecho. Os outros quatro leram o mesmo texto com uma frase final que apresentava um dos quatro desfechos como o verdadeiro (três desses grupos receberam, sem saber, um desfecho falso). O desfecho anunciado ganhou probabilidade em relação ao grupo que não sabia. Três dos quatro desfechos:</p>
+<div class="fig"><svg viewBox="0 0 720 228" role="img" aria-label="Probabilidade média dada a cada desfecho: vitória britânica 33,8% sem saber e 57,2% informados; vitória gurca 21,3% e 38,4%; impasse sem acordo 32,3% e 48,0%">
+<rect x="200" y="6" width="14" height="14" rx="2" fill="var(--soft)"/><text x="220" y="18" class="sm">sem saber o resultado</text>
+<rect x="390" y="6" width="14" height="14" rx="2" fill="var(--blue)"/><text x="410" y="18" class="sm">informados de que foi esse o resultado</text>
+<text x="0" y="68">Vitória britânica</text>
+<rect x="200" y="42" width="237" height="18" rx="2" fill="var(--soft)"/><text x="445" y="56" class="sm mono">33,8%</text>
+<rect x="200" y="64" width="400" height="18" rx="2" fill="var(--blue)"/><text x="608" y="78" class="mono">57,2%</text>
+<text x="0" y="132">Vitória gurca</text>
+<rect x="200" y="106" width="149" height="18" rx="2" fill="var(--soft)"/><text x="357" y="120" class="sm mono">21,3%</text>
+<rect x="200" y="128" width="269" height="18" rx="2" fill="var(--blue)"/><text x="477" y="142" class="mono">38,4%</text>
+<text x="0" y="188">Impasse sem acordo</text>
+<rect x="200" y="162" width="226" height="18" rx="2" fill="var(--soft)"/><text x="434" y="176" class="sm mono">32,3%</text>
+<rect x="200" y="184" width="336" height="18" rx="2" fill="var(--blue)"/><text x="544" y="198" class="mono">48,0%</text>
+<path class="axis" d="M200 36 L200 212"/>
+</svg></div>
+<p>Esses são os grupos de língua inglesa, 20 pessoas cada. Somando os quatro textos e as seis aplicações do estudo, houve 24 comparações, e em todas as 24 o desfecho anunciado recebeu probabilidade maior do que no grupo que não sabia, com diferença média de 10,8 pontos percentuais. Fischhoff resume: anunciar que um desfecho aconteceu mais ou menos dobra a chance percebida de ele acontecer. Os grupos informados também mudaram quais frases do texto julgavam relevantes. <q>Os oficiais aprenderam cautela só depois de reveses duros</q> pareceu a frase mais relevante para quem soube da vitória britânica, e pouco relevante para quem soube da vitória gurca. É o mesmo rearranjo do painel de quinta.</p>
+<p>Os dois experimentos seguintes respondem à defesa óbvia (<q>então é só pedir para a pessoa desconsiderar o resultado</q>):</p>
+<ul>
+<li><strong>Pedir para ignorar não funciona.</strong> Fischhoff deu o desfecho e pediu que as pessoas respondessem <q>como teriam respondido sem saber o que aconteceu</q>. Em 13 de 16 casos o desfecho anunciado continuou acima do grupo que de fato não sabia. A diferença média caiu de 10,8 para 9,2 pontos, uma queda que não foi estatisticamente significativa.</li>
+<li><strong>Também se exagera o que os outros sabiam.</strong> Quando pediu que as pessoas estimassem o que outros estudantes, que não sabiam o desfecho, tinham respondido, o viés apareceu em 14 de 16 casos. É o <q>o Rafa devia ter previsto</q> do postmortem.</li>
+</ul>
+<p><strong>No estudo de Fischhoff e Beyth</strong>, a memória entra no lugar da estimativa. Em 1972, antes das viagens do presidente Nixon à China e à União Soviética, estudantes deram probabilidades a 15 desfechos possíveis de cada viagem. Algum tempo depois, sem aviso, foram convidados a lembrar o que tinham respondido. Cerca de três quartos deles lembraram ter dado probabilidade maior do que de fato deram aos eventos que acreditavam ter acontecido. Quando a lembrança veio de três a seis meses depois, essa fração subiu para 84%, contra 67% quando veio duas semanas depois. É o <q>eu já estava com um pé atrás</q> de Lia.</p>
+<p>Fischhoff cita a historiadora Roberta Wohlstetter, que estudou o ataque a Pearl Harbor: <q>Depois do acontecimento, é claro, um sinal é sempre cristalino. [...] Mas antes do acontecimento ele é obscuro e carregado de significados conflitantes</q> (tradução livre).</p>
+</section>
+
+<section>
+<h2 style="--c:var(--green)"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span>5 · Como resolver</h2>
+<h3>Não confiar na memória: registrar antes e reconstruir com os registros</h3>
+<p>O experimento 2 de Fischhoff tira a solução mais tentadora: pedir para as pessoas <q>esquecerem</q> o resultado não adianta. Então a correção não pode depender de força de vontade. Ela tem que depender de registros feitos antes de o resultado existir. Lia refaz o postmortem em três passos.</p>
+<p><strong>1. Linha do tempo com o que se sabia em cada momento.</strong> O modelo de postmortem do livro de SRE do Google tem uma seção de linha do tempo, com horários. Lia monta a dela só com registros da época (chat, capturas do painel, o resultado do teste) e acrescenta uma coluna para o que mais disputava a atenção do time naquela hora:</p>
+<div class="tw"><table>
+<tr><th class="m">Quando</th><th>O que se sabia</th><th>O que se fez</th><th>O que mais disputava a atenção</th></tr>
+<tr><td class="m">ter 15h</td><td>1,8% dos pedidos recusados por timeout do antifraude</td><td>Timeout de 2s para 8s, aprovado na revisão</td><td>Preparação de campanhas da Black Friday</td></tr>
+<tr><td class="m">qua 16h</td><td>Teste 2x: pool máx. 31/50, com antifraude simulado sempre rápido</td><td>Mudança mantida</td><td>Nada</td></tr>
+<tr><td class="m">qui 21h40</td><td>7 alertas amarelos; pool em 38/50</td><td>Time escolhe vigiar o CDN</td><td>CDN, disco de logs, CPU do cache</td></tr>
+<tr><td class="m">sex 00h19</td><td>Pool 50/50; checkout devolve erro</td><td>Plantão abre incidente</td><td>Pico de tráfego da abertura</td></tr>
+<tr><td class="m">sex 01h06</td><td>Conexões presas esperando o antifraude</td><td>Timeout volta para 2s</td><td>Nada</td></tr>
+</table></div>
+<p>Lida assim, a linha de quinta mostra uma escolha razoável entre sete sinais parecidos, e não um descuido. A linha de quarta mostra o que de fato faltou: o teste de carga nunca simulou o antifraude lento.</p>
+<p><strong>2. Previsões escritas antes do evento.</strong> Fischhoff e Beyth mostraram que a memória de uma previsão se desloca na direção do que aconteceu. Por isso, antes da próxima data grande, cada pessoa do time escreve num documento datado duas coisas: a chance de o checkout ficar fora por mais de 10 minutos e qual é o maior risco, na opinião dela. No postmortem, a comparação é feita com o documento, e não com a lembrança. Se esse documento existisse em novembro, ele mostraria <q>maior risco: CDN</q> na resposta de Lia.</p>
+<p><strong>3. Separar a qualidade da decisão da qualidade do resultado.</strong> Se o antifraude não tivesse ficado lento, a mesma mudança de Rafa teria reduzido as recusas, e ninguém se lembraria dela. A decisão foi a mesma nos dois mundos; só o resultado mudou. Então a pergunta do postmortem muda de <q>quem errou?</q> para <q>com o que se sabia na terça, o processo deixava ver esse risco?</q>. A resposta é não, e isso gera ações sobre o sistema: o teste de carga passa a simular dependências lentas, e cada pedido passa a liberar a conexão do banco antes de chamar o antifraude.</p>
+<p>O livro de SRE dá o nome a essa postura: o <strong>postmortem sem culpados</strong> (<em>blameless</em>) <q>presume que todos os envolvidos num incidente tinham boas intenções e fizeram o certo com a informação que tinham</q>. O livro conta que essa cultura nasceu na saúde e na aviação, e diz por que ela importa: se a revisão busca culpados, <q>as pessoas não vão trazer problemas à tona por medo de punição</q>. E resume: <q>não dá para consertar pessoas, mas dá para consertar sistemas e processos</q> (traduções livres).</p>
+<div class="tw"><table>
+<tr><th>Parte do problema</th><th>O que a remove</th></tr>
+<tr><td>O resultado reorganiza os sinais de quinta</td><td>Linha do tempo montada só com registros da época, com a coluna <q>o que mais disputava a atenção</q></td></tr>
+<tr><td>A memória da previsão se move na direção do resultado</td><td>Previsões escritas e datadas antes do evento</td></tr>
+<tr><td>Resultado ruim é lido como decisão ruim, e a culpa cai em Rafa</td><td>Julgar a decisão pelo que se sabia quando ela foi tomada, e transformar o achado em ação sobre o sistema</td></tr>
+</table></div>
+<div class="key"><b>A ideia central</b>Saber o resultado muda o que você acha que sabia antes, e não dá para desligar isso por esforço. A saída é não depender da memória: escrever as previsões antes, reconstruir a linha do tempo com os registros da época e julgar cada decisão pela informação que existia quando ela foi tomada.</div>
+<p>Esta é a última aula da série, e a revisão é onde as outras sete deveriam ser descobertas. É no postmortem que o time veria uma estimativa ancorada, um prazo otimista ou uma hipótese que só buscou confirmação. Mas isso só funciona se a própria revisão não for reescrita pelo resultado.</p>
+</section>
+
+<section>
+<h2 style="--c:var(--purple)"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg></span>Termos</h2>
+<dl>
+<dt>Viés de retrospectiva</dt><dd>Depois de saber o resultado, superestimar o quanto ele era previsível e lembrar errado o que se sabia antes.<span class="avoid">Evite: “sabedoria de quem vê depois” (não é sabedoria, é distorção) e “engenheiro de obra pronta” como sinônimo (a expressão acusa; o viés atinge quem acusa também).</span></dd>
+<dt>Determinismo rastejante</dt><dd>Nome dado por Fischhoff à sensação de que o desfecho que aconteceu era quase inevitável, sem que a pessoa perceba que pensa assim.<span class="avoid">Evite: “determinismo” sozinho (o determinismo filosófico é a crença consciente de que tudo o que acontece tinha de acontecer; aqui ninguém percebe a mudança).</span></dd>
+<dt>Conhecimento do resultado</dt><dd>Saber como a situação terminou. É o que separa quem julga depois de quem decidiu antes.</dd>
+<dt>Postmortem</dt><dd>Registro escrito de um incidente: impacto, ações tomadas para mitigá-lo, causas e ações para evitar que se repita.<span class="avoid">Evite: “ata da reunião” (a ata registra o que se falou, e o postmortem registra o que aconteceu).</span></dd>
+<dt>Postmortem sem culpados</dt><dd>Postmortem que busca as causas do incidente sem acusar uma pessoa ou um time, presumindo que todos agiram de boa-fé com a informação que tinham.<span class="avoid">Evite: “postmortem sem consequências” (ele gera ações, só que sobre o sistema, e não sobre a pessoa).</span></dd>
+<dt>Linha do tempo</dt><dd>Seção do postmortem que lista, com horários, o que aconteceu e o que se fez em cada momento.<span class="avoid">Evite: montá-la de memória (aí ela é uma reconstrução feita depois do resultado, e não um registro).</span></dd>
+<dt>Previsão registrada</dt><dd>Estimativa escrita e datada antes do evento, com probabilidade, para ser comparada com o que aconteceu.<span class="avoid">Evite: “a gente comentou que podia dar problema” (sem registro, a lembrança se move na direção do resultado).</span></dd>
+<dt>Qualidade da decisão</dt><dd>O quanto uma decisão foi boa dada a informação e as opções disponíveis quando foi tomada, independentemente do resultado.<span class="avoid">Evite: julgar a decisão pelo resultado (uma boa decisão pode dar azar e uma ruim pode dar sorte).</span></dd>
+<dt>Pool de conexões</dt><dd>Conjunto fixo de conexões abertas com o banco, que as requisições pegam emprestado e devolvem. Se todas estão em uso, as novas requisições esperam ou falham.</dd>
+<dt>Timeout</dt><dd>Tempo máximo que um sistema espera pela resposta de outro antes de desistir.</dd>
+</dl>
+</section>
+
+<section>
+<h2 style="--c:var(--blue)"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></span>Verifique</h2>
+<div class="q"><p class="ask">O lançamento de um plano de assinatura da Vento vende pouco. Na retrospectiva, Marta diz: <q>Todo mundo sabia que o preço estava alto.</q> Qual é o primeiro passo útil?</p>
+<button class="opt" data-why="Isso aceita a frase de Marta como fato. Ela foi dita depois do resultado, justamente quando a lembrança fica mais distorcida.">Discutir por que ninguém agiu sobre o preço</button>
+<button class="opt" data-right data-why="Os registros feitos antes do lançamento (pesquisa, atas, chat) mostram se o preço foi mesmo citado, quantas vezes e entre quantas outras preocupações. A lembrança de segunda não serve para isso.">Abrir os registros de antes do lançamento e ver o que se disse sobre o preço e sobre os outros riscos</button>
+<button class="opt" data-why="Votar só soma lembranças, e todas já estão influenciadas pelo resultado.">Perguntar ao time, por votação, se o preço era o maior risco</button>
+<div class="why" aria-live="polite"></div></div>
+
+<div class="q"><p class="ask">Para evitar o viés, Lia abre o próximo postmortem assim: <q>Respondam como se não soubessem o que aconteceu.</q> O que esperar?</p>
+<button class="opt" data-why="Fischhoff testou exatamente essa instrução e o viés continuou.">Que o viés desapareça, porque o time foi avisado</button>
+<button class="opt" data-right data-why="No experimento 2 de Fischhoff, com essa instrução, o desfecho anunciado ainda ficou acima do grupo que não sabia em 13 de 16 casos. O efeito quase não diminuiu. Por isso a correção depende de registros, e não de intenção.">Que o viés continue quase do mesmo tamanho</button>
+<button class="opt" data-why="Nada nos estudos indica que o aviso inverta o efeito. Ele simplesmente não o remove.">Que o time passe a subestimar o que sabia</button>
+<div class="why" aria-live="polite"></div></div>
+
+<div class="q"><p class="ask">Duas equipes fazem a mesma mudança de cache, com a mesma revisão e o mesmo teste. Na equipe A, nada acontece. Na equipe B, um pico raro derruba o serviço. Como comparar as duas decisões?</p>
+<button class="opt" data-why="Isso é julgar a decisão pelo resultado. A decisão de B foi idêntica à de A.">A decisão de B foi pior, porque deu errado</button>
+<button class="opt" data-right data-why="Com a mesma informação, a mesma revisão e o mesmo teste, a qualidade da decisão é a mesma. O que o caso B ensina está no processo: o teste não cobria o pico raro, e isso vale para as duas equipes.">As decisões têm a mesma qualidade; o que muda é o que o caso B revela sobre o processo</button>
+<button class="opt" data-why="O resultado de A não prova que o processo é seguro. A pode apenas não ter encontrado o pico.">A decisão de A foi melhor, porque o processo dela funcionou</button>
+<div class="why" aria-live="polite"></div></div>
+
+<div class="q"><p class="ask">Antes da próxima Black Friday, qual registro mais ajuda o time a aprender com ela?</p>
+<button class="opt" data-why="Sem probabilidade nem data, não dá para comparar depois, e a frase cabe em qualquer resultado.">Uma nota geral no chat: <q>vamos ficar atentos a tudo</q></button>
+<button class="opt" data-why="O resumo depois do evento já é escrito com o resultado na mão, que é exatamente quando a memória se distorce.">Um resumo detalhado escrito no dia seguinte ao evento</button>
+<button class="opt" data-right data-why="Uma probabilidade e um risco principal, escritos e datados antes, não mudam quando o resultado chega. No estudo de Fischhoff e Beyth, a lembrança das previsões mudou; um documento não muda.">Cada pessoa escreve, com data, a chance de queda acima de 10 minutos e o maior risco que vê</button>
+<div class="why" aria-live="polite"></div></div>
+</section>
+
+<section class="sources">
+<h2 style="--c:var(--sand)"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></span>Fontes</h2>
+<ul>
+<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC1743746/">Hindsight ≠ foresight: the effect of outcome knowledge on judgment under uncertainty</a>, Baruch Fischhoff. Publicado em 1975 no <em>Journal of Experimental Psychology: Human Perception and Performance</em> 1, páginas 288–299; reimpresso em 2003 no <em>Quality &amp; Safety in Health Care</em>, com um comentário sobre erros médicos. Os três experimentos, a guerra dos gurcas e o termo <q>determinismo rastejante</q>. <span class="tag">Próxima leitura</span></li>
+<li><a href="https://apps.dtic.mil/sti/tr/pdf/AD0780971.pdf">“I knew it would happen”: remembered probabilities of once-future things</a>, Baruch Fischhoff e Ruth Beyth. Relatório técnico do Oregon Research Institute, de 1974, publicado em 1975 no <em>Organizational Behavior and Human Performance</em> 13, páginas 1–16. O estudo das viagens de Nixon.</li>
+<li><a href="https://sre.google/sre-book/postmortem-culture/">Postmortem Culture: Learning from Failure</a>, do livro <em>Site Reliability Engineering</em> do Google, e o <a href="https://sre.google/sre-book/example-postmortem/">modelo de postmortem</a> do apêndice, com a seção de linha do tempo.</li>
+</ul>
+</section>
+<nav class="pager"><a href="../07-enquadramento/lesson.html">← Aula 7: Efeito de enquadramento</a><a href="../index.html">Índice</a><span></span></nav>
+</main>
+<script>document.querySelectorAll('.q').forEach(function(q){
+  var why=q.querySelector('.why'),opts=q.querySelectorAll('.opt'),right=q.querySelector('.opt[data-right]');
+  why.textContent='Resposta: '+right.textContent+' — '+right.dataset.why;
+  opts.forEach(function(b){b.addEventListener('click',function(){
+    opts.forEach(function(o){o.classList.remove('right','wrong')});
+    var ok=b.hasAttribute('data-right');
+    b.classList.add(ok?'right':'wrong');
+    why.textContent=(ok?'Isso. ':'Ainda não. ')+b.dataset.why;
+    q.classList.add('done');
+  })});
+});</script>
+</body>
+</html>

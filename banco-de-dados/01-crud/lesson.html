@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>CRUD em SQL — Banco de dados 1/3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FFFFFF;--subtle:#F5F7F9;
+  --ink:#1B2632;--body:#263444;--muted:#4A5D72;--faint:#677A8E;
+  --line:#E3E8ED;--line2:#CBD3DB;
+  --sand-bg:#FCFAF7;--sand-line:#E6D5C1;--sand-ink:#5B4630;
+  --term:#5A4BD1;--term-bg:#ECEAFB;
+  --ok:#2F8A5B;--ok-bg:#E3F3EA;--bad:#B83A31;--bad-bg:#FBE6E3;--focus:#3767A8;
+  --blue:#3767A8;--amber:#B87A12;--purple:#5A4BD1;--green:#2F8A5B;--teal:#0E7C86;--sand:#8A6A3F;
+  --out:#3767A8;--back:#C9A96E;--err:#B83A31;
+  --code-bg:#0F161E;--code-ink:#D9DFE5;
+  --sans:"Onest",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
+  --label:"Oxanium","Onest",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{color-scheme:light;background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--body);font:400 16.5px/1.65 var(--sans);-webkit-font-smoothing:antialiased}
+main{max-width:760px;margin:0 auto;padding:36px 16px 88px}
+h1{font-weight:700;font-size:clamp(24px,3.4vw,30px);line-height:1.2;letter-spacing:-0.03em;color:var(--ink);text-wrap:balance;margin:22px 0 10px}
+h2{font-weight:600;font-size:20px;line-height:1.3;letter-spacing:-0.03em;color:var(--ink);text-wrap:balance;margin:10px 0 12px}
+h3{font-weight:600;font-size:16.5px;color:var(--ink);margin:26px 0 8px;letter-spacing:-0.01em}
+p{margin:0 0 14px}
+ul,ol{margin:0 0 14px;padding-left:22px}
+li{margin:4px 0}
+strong{font-weight:600;color:var(--ink)}
+a{color:var(--blue)}
+.promise{color:var(--muted);font-size:17.5px;margin:0 0 22px}
+.series{font-size:14px;color:var(--faint);display:flex;flex-wrap:wrap;gap:6px 16px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.series a{color:var(--muted);text-decoration:none}
+.series a:hover{color:var(--ink)}
+.series a[aria-current]{color:var(--ink);font-weight:500}
+section{margin-top:56px}
+.sh{display:flex;align-items:center;gap:10px;font:600 12px/1 var(--label);text-transform:uppercase;letter-spacing:.08em;color:var(--c)}
+.sh .ic{width:26px;height:26px;border-radius:4px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 12%,transparent)}
+.sh svg{width:15px;height:15px;stroke:var(--c);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+code{font-variant-ligatures:none;font-family:var(--mono);font-size:.86em;background:var(--subtle);border:1px solid var(--line);border-radius:4px;padding:.05em .35em;color:var(--ink)}
+pre{font-variant-ligatures:none;margin:0 0 16px;background:var(--code-bg);color:var(--code-ink);border-radius:4px;padding:14px 16px;overflow-x:auto;font:400 13.5px/1.6 var(--mono);font-variant-numeric:tabular-nums}
+pre code{background:none;border:0;padding:0;color:inherit;font-size:inherit}
+pre .k{color:#7FA8E6} pre .s{color:#E6C998} pre .n{color:#E0A63C} pre .c{color:#8696A7}
+pre.out{background:var(--subtle);color:var(--body);border:1px solid var(--line)}
+pre.out::before{content:"resultado";display:block;font:600 11px/1 var(--label);letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-bottom:10px}
+pre.out .e{color:var(--bad)}
+.tbl{overflow-x:auto;margin:0 0 18px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--subtle);color:var(--ink);font-weight:500}
+td.m,th.m{font-family:var(--mono);font-size:13.5px;font-variant-numeric:tabular-nums}
+tr.hit td{background:var(--bad-bg)}
+.key{background:var(--sand-bg);border:1px solid var(--sand-line);border-radius:4px;padding:16px 18px;margin:22px 0}
+.key h3{color:var(--sand-ink);margin:0 0 6px;font-size:15.5px}
+.key p{margin:0;color:var(--sand-ink)}
+.causes{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:10px}
+.causes li{border:1px solid var(--line);border-radius:4px;padding:12px 14px;margin:0}
+.causes b{font:500 13px var(--mono);color:var(--teal);margin-right:6px}
+.fix{border:1px solid var(--line);border-radius:4px;padding:14px 16px 4px;margin:0 0 14px}
+.fix h3{margin:0 0 8px;display:flex;flex-wrap:wrap;gap:8px;align-items:baseline}
+.chip{font:500 12px/1.4 var(--mono);color:var(--ok);background:var(--ok-bg);border:1px solid color-mix(in srgb,var(--ok) 35%,transparent);border-radius:4px;padding:1px 7px}
+figure{margin:20px 0 26px}
+figure svg{width:100%;height:auto;display:block}
+figure.map{border:1px solid var(--line);border-radius:4px;padding:14px;margin-top:4px}
+svg text{font-family:var(--sans);font-size:13px;fill:var(--body)}
+svg .ti{fill:var(--ink);font-weight:500}
+svg .tm{font-family:var(--mono);font-size:12px}
+svg .tf{fill:var(--muted);font-size:11.5px}
+svg .tb{fill:var(--bad)}
+svg .to{fill:var(--ok)}
+svg .ts{fill:var(--sand-ink)}
+svg .box{fill:var(--subtle);stroke:var(--line2);stroke-width:1}
+svg .plain{fill:var(--bg);stroke:var(--line2);stroke-width:1}
+svg .hl{fill:var(--sand-bg);stroke:var(--sand-line);stroke-width:1.5}
+svg .bad{fill:var(--bad-bg);stroke:var(--bad);stroke-width:1.2}
+svg .ok{fill:var(--ok-bg);stroke:var(--ok);stroke-width:1.2}
+svg .a-out{stroke:var(--out);stroke-width:1.6;fill:none;marker-end:url(#m-out)}
+svg .a-back{stroke:var(--back);stroke-width:1.6;fill:none;marker-end:url(#m-back)}
+svg .a-err{stroke:var(--err);stroke-width:1.6;fill:none;marker-end:url(#m-err)}
+dl.terms{margin:0;border-top:1px solid var(--line)}
+.terms div{padding:12px 0;border-bottom:1px solid var(--line)}
+.terms dt{color:var(--term);font-weight:600}
+.terms dd{margin:2px 0 0}
+.terms .avoid{display:block;color:var(--faint);font-size:14.5px;margin-top:2px}
+.q{border:1px solid var(--line);border-radius:4px;padding:16px 18px;margin:0 0 14px}
+.q .ask{color:var(--ink);font-weight:500;margin:0 0 4px}
+.q button{display:block;width:100%;text-align:left;font:400 15.5px/1.45 var(--sans);color:var(--body);background:var(--bg);border:1px solid var(--line2);border-radius:4px;padding:10px 12px;margin:8px 0 0;cursor:pointer}
+.q button:hover{background:var(--subtle)}
+.q button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.q button.right{background:var(--ok-bg);border-color:var(--ok)}
+.q button.wrong{background:var(--bad-bg);border-color:var(--bad)}
+.q .why{margin:12px 0 2px;padding:10px 12px;background:var(--subtle);border:1px solid var(--line);border-radius:4px;font-size:15px}
+.src li{margin:8px 0}
+.next{background:var(--sand-bg);border:1px solid var(--sand-line);border-radius:4px;padding:12px 14px;list-style:none;margin-left:-22px}
+.next::before{content:"Próxima leitura";display:block;font:600 11px/1 var(--label);letter-spacing:.08em;text-transform:uppercase;color:var(--sand-ink);margin-bottom:6px}
+.foot{margin-top:40px;padding-top:14px;border-top:1px solid var(--line);font-size:14px;color:var(--faint)}
+.navnext{display:flex;justify-content:space-between;gap:12px;margin-top:28px;font-size:15px}
+.navnext a{border:1px solid var(--line2);border-radius:4px;padding:10px 14px;text-decoration:none;color:var(--ink)}
+.navnext a:hover{background:var(--subtle)}
+@media print{
+  body{font-size:11pt}
+  main{max-width:none;padding:0}
+  .q .why[hidden]{display:block!important}
+  .q button[data-ok]{background:var(--ok-bg);border-color:var(--ok)}
+  pre{white-space:pre-wrap}
+  figure,pre,.q,.fix,.key{break-inside:avoid}
+  .navnext{display:none}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="m-out" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3767A8"/></marker>
+    <marker id="m-back" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#C9A96E"/></marker>
+    <marker id="m-err" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B83A31"/></marker>
+  </defs>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/></symbol>
+  <symbol id="i-bag" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r="1"/></symbol>
+  <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.940-7.94l-3.76 3.76z"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+</svg>
+
+<main>
+<nav class="series" aria-label="Série Banco de dados">
+  <span>Banco de dados</span>
+  <a href="lesson.html" aria-current="page">1 · CRUD em SQL</a>
+  <a href="../02-relacionamentos/lesson.html">2 · Relacionamentos</a>
+  <a href="../03-transacoes-acid/lesson.html">3 · Transações e ACID</a>
+</nav>
+
+<h1>CRUD em SQL: criar, ler, alterar e apagar linhas sem acertar as erradas</h1>
+<p class="promise">Ao terminar, você escreve <code>INSERT</code>, <code>SELECT</code>, <code>UPDATE</code> e <code>DELETE</code> no PostgreSQL e sabe explicar por que são o <code>WHERE</code> e a chave primária que decidem quais linhas mudam.</p>
+
+<figure class="map" aria-label="Mapa: dois programas enviam comandos CRUD em SQL ao PostgreSQL, que guarda a tabela produtos e devolve linhas">
+<svg viewBox="0 0 720 190" role="img">
+  <rect class="box" x="16" y="24" width="150" height="52" rx="4"/>
+  <text class="ti" x="91" y="55" text-anchor="middle">Site da padaria</text>
+  <rect class="box" x="16" y="112" width="150" height="52" rx="4"/>
+  <text class="ti" x="91" y="143" text-anchor="middle">App do caixa</text>
+  <rect class="hl" x="226" y="46" width="220" height="96" rx="4"/>
+  <text class="ts" x="336" y="80" text-anchor="middle" style="font-weight:600;font-size:15px">CRUD em SQL</text>
+  <text class="ts tm" x="336" y="104" text-anchor="middle">INSERT · SELECT</text>
+  <text class="ts tm" x="336" y="123" text-anchor="middle">UPDATE · DELETE</text>
+  <rect class="box" x="520" y="14" width="184" height="162" rx="4"/>
+  <text class="ti" x="612" y="40" text-anchor="middle">PostgreSQL</text>
+  <rect class="plain" x="540" y="54" width="144" height="108" rx="4"/>
+  <text class="tf" x="612" y="73" text-anchor="middle">tabela produtos</text>
+  <rect class="box" x="552" y="84" width="120" height="20" rx="3"/>
+  <text class="tm" x="560" y="98" style="font-size:11px">1 Pão francês</text>
+  <rect class="box" x="552" y="108" width="120" height="20" rx="3"/>
+  <text class="tm" x="560" y="122" style="font-size:11px">2 Café 500g</text>
+  <rect class="box" x="552" y="132" width="120" height="20" rx="3"/>
+  <text class="tm" x="560" y="146" style="font-size:11px">3 Pão de queijo</text>
+  <path class="a-out" d="M166 50 C198 50 196 80 222 80"/>
+  <path class="a-out" d="M166 138 C198 138 196 108 222 108"/>
+  <path class="a-out" d="M446 82 L516 82"/>
+  <text class="tf" x="481" y="74" text-anchor="middle">comandos</text>
+  <path class="a-back" d="M518 114 L450 114"/>
+  <text class="tf" x="483" y="131" text-anchor="middle">linhas</text>
+</svg>
+</figure>
+
+<!-- 1 -->
+<section style="--c:var(--blue)">
+  <div class="sh"><span class="ic"><svg><use href="#i-bag"/></svg></span>1 · O cenário</div>
+  <h2>Dois programas, uma lista de produtos</h2>
+  <p>Uma padaria de bairro vende pelo site e pelo caixa da loja. Os dois programas usam a mesma lista de produtos, guardada num servidor PostgreSQL. Ali a lista é uma <strong>tabela</strong>: um conjunto de <strong>linhas</strong> com nome, em que todas as linhas têm as mesmas <strong>colunas</strong> e cada coluna tem um tipo de dado.</p>
+  <p>No primeiro dia alguém criou a tabela às pressas, só com nome, preço e estoque. O pão de queijo vendido por quilo foi cadastrado com o mesmo nome do pão francês:</p>
+  <div class="tbl"><table>
+    <thead><tr><th>nome</th><th class="m">preco</th><th class="m">estoque</th></tr></thead>
+    <tbody>
+      <tr><td>Pão</td><td class="m">0.80</td><td class="m">120</td></tr>
+      <tr><td>Café 500g</td><td class="m">18.90</td><td class="m">30</td></tr>
+      <tr><td>Pão</td><td class="m">12.50</td><td class="m">8</td></tr>
+    </tbody>
+  </table></div>
+  <p>Os programas só precisam de quatro coisas com essa tabela: <strong>cadastrar</strong> um produto novo, <strong>mostrar</strong> o cardápio, <strong>mudar</strong> um preço e <strong>tirar</strong> um produto de linha.</p>
+</section>
+
+<!-- 2 -->
+<section style="--c:var(--amber)">
+  <div class="sh"><span class="ic"><svg><use href="#i-alert"/></svg></span>2 · O que quebra</div>
+  <h2>Um reajuste no pão muda dois produtos</h2>
+  <p>O dono pede: “o pão francês passa a custar R$ 0,90”. O app do caixa executa:</p>
+<pre class="sql"><code>UPDATE produtos SET preco = 0.90 WHERE nome = 'Pão';</code></pre>
+<pre class="out"><code>UPDATE 2
+   nome    | preco | estoque
+-----------+-------+---------
+ Café 500g | 18.90 |      30
+ Pão       |  0.90 |     120
+ Pão       |  0.90 |       8</code></pre>
+  <figure aria-label="O UPDATE com WHERE nome = 'Pão' atinge duas linhas: o pão francês e o pão de queijo">
+  <svg viewBox="0 0 720 178" role="img">
+    <rect class="box" x="16" y="48" width="252" height="84" rx="4"/>
+    <text class="tm ti" x="32" y="78">UPDATE produtos</text>
+    <text class="tm ti" x="32" y="96">SET preco = 0.90</text>
+    <text class="tm ti" x="32" y="114">WHERE nome = 'Pão'</text>
+    <rect class="bad" x="350" y="14" width="354" height="42" rx="4"/>
+    <text class="tm ti" x="366" y="40">Pão · estoque 120</text>
+    <text class="tm tb" x="690" y="40" text-anchor="end">0.80 → 0.90</text>
+    <rect class="box" x="350" y="68" width="354" height="42" rx="4"/>
+    <text class="tm" x="366" y="94">Café 500g · estoque 30</text>
+    <text class="tm" x="690" y="94" text-anchor="end">18.90</text>
+    <rect class="bad" x="350" y="122" width="354" height="42" rx="4"/>
+    <text class="tm ti" x="366" y="148">Pão · estoque 8</text>
+    <text class="tm tb" x="690" y="148" text-anchor="end">12.50 → 0.90</text>
+    <path class="a-err" d="M268 72 C312 72 306 35 346 35"/>
+    <path class="a-err" d="M268 108 C312 108 306 143 346 143"/>
+  </svg>
+  </figure>
+  <p>Passo a passo:</p>
+  <ol>
+    <li>O PostgreSQL testa a condição <code>nome = 'Pão'</code> em cada linha da tabela.</li>
+    <li>Ela é verdadeira em duas linhas: o pão francês e o pão de queijo.</li>
+    <li>As duas recebem <code>preco = 0.90</code>. Nenhum aviso, nenhum erro.</li>
+    <li>A única pista é a resposta <code>UPDATE 2</code>, que o app não confere.</li>
+    <li>Na venda seguinte, um quilo de pão de queijo sai por R$ 0,90 em vez de R$ 12,50.</li>
+  </ol>
+  <p>E pode ser pior. Se o <code>WHERE</code> for esquecido, <code>UPDATE produtos SET preco = 0.90;</code> muda <strong>todas</strong> as linhas da tabela, e <code>DELETE FROM produtos;</code> apaga todas. A documentação do PostgreSQL avisa sobre esse <code>DELETE</code> numa frase só: <em>“Caveat programmer.”</em></p>
+</section>
+
+<!-- 3 -->
+<section style="--c:var(--teal)">
+  <div class="sh"><span class="ic"><svg><use href="#i-search"/></svg></span>3 · Por que quebra</div>
+  <h2>SQL não aponta para “aquela linha”; ele descreve um conjunto</h2>
+  <p>Quem escreveu o <code>UPDATE</code> pensava no pão francês que via na tela. O banco não tem como saber disso. Três fatos se somam:</p>
+  <ul class="causes">
+    <li><b>A</b>Cada comando age sobre o <strong>conjunto de linhas</strong> em que o <code>WHERE</code> é verdadeiro, seja ele de zero linhas, de uma ou de todas. Sem <code>WHERE</code>, o conjunto é a tabela inteira.</li>
+    <li><b>B</b>Nada na tabela obriga um valor a ser único. Nas palavras da documentação: <em>“SQL does not, in general, provide a unique identifier for rows.”</em> Dois produtos podem ter o mesmo nome, e nenhuma coluna diferencia um do outro.</li>
+    <li><b>C</b>As linhas também não têm posição: <em>“SQL does not guarantee the order of the rows within the table in any way”</em>. Por isso não existe “o primeiro Pão” para usar como desempate.</li>
+  </ul>
+  <p>Juntando os três: se nenhuma coluna identifica um produto (B) e não há posição para se apoiar (C), qualquer condição pode acabar descrevendo mais de uma linha (A).</p>
+</section>
+
+<!-- 4 -->
+<section style="--c:var(--sand)">
+  <div class="sh"><span class="ic"><svg><use href="#i-tag"/></svg></span>4 · O nome</div>
+  <h2>CRUD, e a chave primária que o torna seguro</h2>
+  <p>As quatro necessidades do cenário têm um nome: <strong>CRUD</strong>, de <em>Create, Read, Update, Delete</em>. Em SQL, cada letra é um comando:</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Letra</th><th>Na padaria</th><th>Comando SQL</th><th>Age sobre</th></tr></thead>
+    <tbody>
+      <tr><td>C · Create</td><td>cadastrar produto</td><td class="m">INSERT</td><td>as linhas novas que você envia</td></tr>
+      <tr><td>R · Read</td><td>mostrar cardápio</td><td class="m">SELECT</td><td>as linhas em que o <code>WHERE</code> é verdadeiro</td></tr>
+      <tr><td>U · Update</td><td>mudar preço</td><td class="m">UPDATE</td><td>as linhas em que o <code>WHERE</code> é verdadeiro</td></tr>
+      <tr><td>D · Delete</td><td>tirar de linha</td><td class="m">DELETE</td><td>as linhas em que o <code>WHERE</code> é verdadeiro</td></tr>
+    </tbody>
+  </table></div>
+  <p>O que faz um comando atingir exatamente um produto é a <strong>chave primária</strong>: uma coluna (ou grupo de colunas) cujos valores precisam ser <strong>únicos e não nulos</strong>. A documentação diz que só com ela <em>“can you reliably address individual rows”</em>.</p>
+  <div class="key">
+    <h3>A ideia central</h3>
+    <p>Todo comando SQL age sobre o conjunto de linhas descrito pelo <code>WHERE</code>. Uma condição sobre a chave primária é o que garante que esse conjunto tenha no máximo uma linha.</p>
+  </div>
+</section>
+
+<!-- 5 -->
+<section style="--c:var(--green)">
+  <div class="sh"><span class="ic"><svg><use href="#i-wrench"/></svg></span>5 · Como resolve</div>
+  <h2>Uma tabela com chave e as quatro operações escritas com cuidado</h2>
+  <p>A tabela é recriada com um <code>id</code> gerado pelo banco. <code>serial</code> preenche o número sozinho, <code>NOT NULL</code> proíbe valor vazio e <code>DEFAULT</code> dá o valor de uma coluna omitida.</p>
+<pre class="sql"><code>CREATE TABLE produtos (
+  id      serial PRIMARY KEY,
+  nome    text NOT NULL,
+  preco   numeric(10,2) NOT NULL,
+  estoque integer NOT NULL DEFAULT 0
+);</code></pre>
+
+  <div class="fix">
+    <h3>C · <code>INSERT</code> com as colunas nomeadas <span class="chip">protege a criação</span></h3>
+    <p>Listar as colunas evita depender da ordem em que elas foram criadas; a documentação chama isso de boa prática. <code>RETURNING</code> devolve o que o banco gerou, sem uma segunda consulta.</p>
+<pre class="sql"><code>INSERT INTO produtos (nome, preco, estoque)
+VALUES ('Pão francês', 0.80, 120),
+       ('Café 500g', 18.90, 30),
+       ('Pão de queijo (kg)', 12.50, 8)
+RETURNING *;
+
+INSERT INTO produtos (nome, preco) VALUES ('Leite 1L', 5.49) RETURNING *;</code></pre>
+<pre class="out"><code> id |        nome        | preco | estoque
+----+--------------------+-------+---------
+  1 | Pão francês        |  0.80 |     120
+  2 | Café 500g          | 18.90 |      30
+  3 | Pão de queijo (kg) | 12.50 |       8
+INSERT 0 3
+ id |   nome   | preco | estoque
+----+----------+-------+---------
+  4 | Leite 1L |  5.49 |       0
+INSERT 0 1</code></pre>
+    <p>O leite foi cadastrado sem estoque, então recebeu o <code>DEFAULT 0</code>.</p>
+  </div>
+
+  <div class="fix">
+    <h3>R · <code>SELECT</code> com <code>ORDER BY</code> <span class="chip">remove a causa C</span></h3>
+    <p>Quando a ordem importa, ela é pedida de forma explícita. Escrever as colunas em vez de <code>*</code> também evita que o resultado mude quando alguém criar uma coluna nova.</p>
+<pre class="sql"><code>SELECT id, nome, preco FROM produtos WHERE preco &lt; 10 ORDER BY preco;</code></pre>
+<pre class="out"><code> id |    nome     | preco
+----+-------------+-------
+  1 | Pão francês |  0.80
+  4 | Leite 1L    |  5.49</code></pre>
+  </div>
+
+  <div class="fix">
+    <h3>U · <code>UPDATE</code> pela chave <span class="chip">remove as causas A e B</span></h3>
+    <p>O reajuste do pão, agora sem chance de atingir o pão de queijo:</p>
+    <figure aria-label="O UPDATE com WHERE id = 1 atinge apenas a linha do pão francês">
+    <svg viewBox="0 0 720 178" role="img">
+      <rect class="box" x="16" y="48" width="252" height="84" rx="4"/>
+      <text class="tm ti" x="32" y="78">UPDATE produtos</text>
+      <text class="tm ti" x="32" y="96">SET preco = 0.90</text>
+      <text class="tm ti" x="32" y="114">WHERE id = 1</text>
+      <rect class="ok" x="350" y="14" width="354" height="42" rx="4"/>
+      <text class="tm ti" x="366" y="40">1 · Pão francês</text>
+      <text class="tm to" x="690" y="40" text-anchor="end">0.80 → 0.90</text>
+      <rect class="box" x="350" y="68" width="354" height="42" rx="4"/>
+      <text class="tm" x="366" y="94">2 · Café 500g</text>
+      <text class="tm" x="690" y="94" text-anchor="end">18.90</text>
+      <rect class="box" x="350" y="122" width="354" height="42" rx="4"/>
+      <text class="tm" x="366" y="148">3 · Pão de queijo (kg)</text>
+      <text class="tm" x="690" y="148" text-anchor="end">12.50</text>
+      <path class="a-out" d="M268 76 C312 76 306 35 346 35"/>
+    </svg>
+    </figure>
+<pre class="sql"><code>UPDATE produtos SET preco = 0.90 WHERE id = 1 RETURNING id, nome, preco;
+UPDATE produtos SET preco = 0.95 WHERE id = 99;</code></pre>
+<pre class="out"><code> id |    nome     | preco
+----+-------------+-------
+  1 | Pão francês |  0.90
+UPDATE 1
+UPDATE 0</code></pre>
+    <p>Repare na segunda linha: um <code>WHERE</code> que não encontra nada <strong>não é erro</strong>, só responde <code>UPDATE 0</code>. Por isso o programa precisa conferir o número de linhas afetadas, ou usar <code>RETURNING</code> para ver exatamente quais foram.</p>
+  </div>
+
+  <div class="fix">
+    <h3>D · <code>DELETE</code> pela chave <span class="chip">remove a causa A</span></h3>
+<pre class="sql"><code>DELETE FROM produtos WHERE id = 4 RETURNING *;</code></pre>
+<pre class="out"><code> id |   nome   | preco | estoque
+----+----------+-------+---------
+  4 | Leite 1L |  5.49 |       0
+DELETE 1</code></pre>
+  </div>
+
+  <div class="fix">
+    <h3>As restrições recusam dados ruins <span class="chip">remove a causa B</span></h3>
+    <p>A chave e o <code>NOT NULL</code> não ficam só no papel: o próprio banco recusa o comando que os viola.</p>
+<pre class="sql"><code>INSERT INTO produtos (id, nome, preco) VALUES (2, 'Açúcar', 4.50);
+INSERT INTO produtos (nome) VALUES ('Sal');</code></pre>
+<pre class="out"><code><span class="e">ERROR:  duplicate key value violates unique constraint "produtos_pkey"</span>
+DETAIL:  Key (id)=(2) already exists.
+<span class="e">ERROR:  null value in column "preco" of relation "produtos" violates not-null constraint</span>
+DETAIL:  Failing row contains (5, Sal, null, 0).</code></pre>
+  </div>
+  <p>Ainda dá para cadastrar dois produtos com o mesmo nome, porque o nome não é a chave. Só que agora isso não causa estrago, já que os programas mudam e apagam produtos pelo <code>id</code>.</p>
+</section>
+
+<!-- Termos -->
+<section style="--c:var(--purple)">
+  <div class="sh"><span class="ic"><svg><use href="#i-book"/></svg></span>Termos</div>
+  <h2>O vocabulário desta lição</h2>
+  <dl class="terms">
+    <div><dt>Tabela (relação)</dt><dd>Conjunto de linhas com nome, todas com as mesmas colunas tipadas. <span class="avoid">Evite: “planilha” — a tabela não tem ordem de linhas nem células soltas.</span></dd></div>
+    <div><dt>Linha</dt><dd>Um item da tabela, com um valor em cada coluna. <span class="avoid">Evite: “registro na posição N” — linhas não têm posição.</span></dd></div>
+    <div><dt>Coluna</dt><dd>Um atributo com nome e tipo de dado, presente em todas as linhas.</dd></div>
+    <div><dt>CRUD</dt><dd>Create, Read, Update, Delete: as quatro operações básicas sobre dados guardados.</dd></div>
+    <div><dt>INSERT</dt><dd>Comando que acrescenta linhas novas a uma tabela.</dd></div>
+    <div><dt>SELECT</dt><dd>Comando que lê as linhas que satisfazem uma condição e devolve as colunas pedidas.</dd></div>
+    <div><dt>UPDATE</dt><dd>Comando que muda valores em todas as linhas em que o <code>WHERE</code> é verdadeiro.</dd></div>
+    <div><dt>DELETE</dt><dd>Comando que remove todas as linhas em que o <code>WHERE</code> é verdadeiro.</dd></div>
+    <div><dt>WHERE</dt><dd>A condição booleana que define o conjunto de linhas que o comando atinge. <span class="avoid">Evite: “o filtro opcional” — sem ele, o conjunto é a tabela toda.</span></dd></div>
+    <div><dt>Chave primária</dt><dd>Coluna (ou grupo) de valores únicos e não nulos que identifica cada linha; no máximo uma por tabela. <span class="avoid">Evite: “o ID” — o id é só uma coluna; a chave é a regra que o banco impõe sobre ela.</span></dd></div>
+    <div><dt>NOT NULL / DEFAULT</dt><dd>Restrição que proíbe valor ausente / valor usado quando a coluna é omitida no <code>INSERT</code>.</dd></div>
+    <div><dt>RETURNING</dt><dd>Cláusula de <code>INSERT</code>, <code>UPDATE</code> e <code>DELETE</code> que devolve as linhas afetadas, sem consulta extra.</dd></div>
+    <div><dt>ORDER BY</dt><dd>Cláusula do <code>SELECT</code> que define a ordem do resultado; sem ela, nenhuma ordem é garantida.</dd></div>
+  </dl>
+</section>
+
+<!-- Teste -->
+<section style="--c:var(--blue)">
+  <div class="sh"><span class="ic"><svg><use href="#i-help"/></svg></span>Teste</div>
+  <h2>Aplique em casos novos</h2>
+
+  <div class="q">
+    <p class="ask">1. Uma tabela <code>clientes</code> sem chave primária tem duas linhas com nome “Maria Silva”. O app executa <code>DELETE FROM clientes WHERE nome = 'Maria Silva';</code>. O que acontece?</p>
+    <button type="button">Apaga a primeira Maria cadastrada.</button>
+    <button type="button" data-ok>Apaga as duas.</button>
+    <button type="button">Dá erro, porque o nome é ambíguo.</button>
+    <p class="why" hidden aria-live="polite">O <code>DELETE</code> remove todas as linhas em que o <code>WHERE</code> é verdadeiro, e as duas satisfazem a condição. Não existe “a primeira” (as linhas não têm ordem) e não há erro (o SQL não tenta adivinhar a intenção). A saída seria <code>DELETE 2</code>.</p>
+  </div>
+
+  <div class="q">
+    <p class="ask">2. <code>UPDATE produtos SET estoque = 0 WHERE id = 42;</code> responde <code>UPDATE 0</code>. O que isso indica?</p>
+    <button type="button">O comando falhou e precisa ser repetido.</button>
+    <button type="button">O estoque já era zero.</button>
+    <button type="button" data-ok>Nenhuma linha tem <code>id</code> 42; nada mudou e não houve erro.</button>
+    <p class="why" hidden aria-live="polite">Um <code>UPDATE</code> que não casa com nenhuma linha não é erro: o número informado é a quantidade de linhas que satisfizeram o <code>WHERE</code>. Se o produto 42 deveria existir, cabe ao programa perceber o 0 e tratar o caso. (Se a linha existisse com estoque já zero, a resposta seria <code>UPDATE 1</code>.)</p>
+  </div>
+
+  <div class="q">
+    <p class="ask">3. O cardápio do site usa <code>SELECT nome, preco FROM produtos;</code> e, depois de algumas alterações, os itens aparecem em outra ordem. O que está errado?</p>
+    <button type="button" data-ok>Nada no banco: sem <code>ORDER BY</code>, a ordem não é garantida. A consulta precisa de <code>ORDER BY nome</code> (ou outro critério).</button>
+    <button type="button">A tabela está corrompida e precisa ser recriada.</button>
+    <button type="button">Faltou a chave primária; com ela, as linhas saem em ordem de <code>id</code>.</button>
+    <p class="why" hidden aria-live="polite">O SQL não garante nenhuma ordem para as linhas de uma tabela. Nem a chave primária garante isso. Se a ordem importa para quem lê, ela tem que estar no <code>ORDER BY</code>.</p>
+  </div>
+
+  <div class="q">
+    <p class="ask">4. Ao cadastrar “Bolo de fubá”, o caixa precisa do <code>id</code> gerado para imprimir a etiqueta. Qual é a forma mais direta?</p>
+    <button type="button">Rodar <code>SELECT max(id) FROM produtos</code> logo depois do <code>INSERT</code>.</button>
+    <button type="button" data-ok><code>INSERT INTO produtos (nome, preco) VALUES ('Bolo de fubá', 22.00) RETURNING id;</code></button>
+    <button type="button">Escolher o <code>id</code> no programa e enviá-lo no <code>INSERT</code>.</button>
+    <p class="why" hidden aria-live="polite"><code>RETURNING</code> devolve o valor que o próprio comando gerou, sem consulta extra. O <code>max(id)</code> pode pegar o produto que <em>outro</em> programa cadastrou no mesmo instante, e escolher o id no programa provoca o erro de chave duplicada que você viu acima.</p>
+  </div>
+
+  <div class="q">
+    <p class="ask">5. Com a tabela desta lição, <code>INSERT INTO produtos (nome, estoque) VALUES ('Sal', 40);</code> funciona?</p>
+    <button type="button">Sim; o preço fica vazio até alguém preencher.</button>
+    <button type="button">Sim; o preço recebe 0 por padrão.</button>
+    <button type="button" data-ok>Não; <code>preco</code> é <code>NOT NULL</code> e não tem <code>DEFAULT</code>, então o banco recusa a linha.</button>
+    <p class="why" hidden aria-live="polite">Uma coluna omitida recebe o seu <code>DEFAULT</code>. Como <code>preco</code> não tem um, ficaria nulo, e o <code>NOT NULL</code> recusa a linha com <code>null value in column "preco" … violates not-null constraint</code>.</p>
+  </div>
+</section>
+
+<!-- Fontes -->
+<section style="--c:var(--sand)">
+  <div class="sh"><span class="ic"><svg><use href="#i-link"/></svg></span>Fontes</div>
+  <h2>De onde vem cada afirmação</h2>
+  <ul class="src">
+    <li class="next"><a href="https://www.postgresql.org/docs/current/dml.html">PostgreSQL — Capítulo 6, Data Manipulation</a>: <code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code> e <code>RETURNING</code>, com os avisos sobre o <code>WHERE</code> omitido.</li>
+    <li><a href="https://www.postgresql.org/docs/current/tutorial-concepts.html">PostgreSQL — Tutorial 2.1, Concepts</a>: tabela, linha, coluna e a ausência de ordem nas linhas.</li>
+    <li><a href="https://www.postgresql.org/docs/current/tutorial-select.html">PostgreSQL — Tutorial 2.5, Querying a Table</a>: <code>SELECT</code>, <code>WHERE</code>, <code>ORDER BY</code>, <code>DISTINCT</code>.</li>
+    <li><a href="https://www.postgresql.org/docs/current/ddl-constraints.html">PostgreSQL — 5.5 Constraints</a>: chave primária (única e não nula), <code>NOT NULL</code>.</li>
+  </ul>
+  <p class="foot">Documentação consultada: PostgreSQL 19. Os exemplos foram executados no PostgreSQL 17.12, com mensagens em inglês (<code>lc_messages = 'C'</code>). Numa instalação em português, as mesmas mensagens aparecem traduzidas.</p>
+  <nav class="navnext"><span></span><a href="../02-relacionamentos/lesson.html">Próxima: 2 · Relacionamentos →</a></nav>
+</section>
+</main>
+
+<script>
+(function(){
+  var KW=new Set("SELECT FROM WHERE INSERT INTO VALUES UPDATE SET DELETE RETURNING CREATE TABLE INDEX PRIMARY KEY NOT NULL DEFAULT REFERENCES ON JOIN LEFT INNER ORDER BY GROUP AND OR AS BEGIN COMMIT ROLLBACK SAVEPOINT TO CHECK UNIQUE CASCADE RESTRICT DISTINCT SHOW".split(" "));
+  var esc=function(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");};
+  var re=/(--[^\n]*)|('(?:[^']|'')*')|\b(\d+(?:\.\d+)?)\b|\b([A-Za-z_]+)\b/g;
+  document.querySelectorAll("pre.sql code").forEach(function(el){
+    el.innerHTML=esc(el.textContent).replace(re,function(m,c,s,n,w){
+      if(c)return '<span class="c">'+c+'</span>';
+      if(s)return '<span class="s">'+s+'</span>';
+      if(n)return '<span class="n">'+n+'</span>';
+      return KW.has(w)?'<span class="k">'+w+'</span>':m;
+    });
+  });
+  document.querySelectorAll(".q").forEach(function(q){
+    var why=q.querySelector(".why"), btns=q.querySelectorAll("button");
+    btns.forEach(function(b){
+      b.addEventListener("click",function(){
+        btns.forEach(function(x){x.classList.remove("right","wrong");});
+        if(b.hasAttribute("data-ok")){b.classList.add("right");}
+        else{b.classList.add("wrong");q.querySelector("button[data-ok]").classList.add("right");}
+        why.hidden=false;
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>

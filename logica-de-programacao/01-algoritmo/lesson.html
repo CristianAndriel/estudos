@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Aula 1: Algoritmo · Lógica de programação</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>:root{--bg:#FFFFFF;--subtle:#F5F7F9;--ink-strong:#1B2632;--ink:#263444;--muted:#4A5D72;--soft:#677A8E;
+--line:#E3E8ED;--line-strong:#CBD3DB;--sand-bg:#FCFAF7;--sand-border:#E6D5C1;--sand-ink:#5B4630;
+--term:#5A4BD1;--term-bg:#ECEAFB;--right:#2F8A5B;--right-bg:#E3F3EA;--wrong:#B83A31;--wrong-bg:#FBE6E3;
+--focus:#3767A8;--blue:#3767A8;--amber:#B87A12;--purple:#5A4BD1;--green:#2F8A5B;--teal:#0E7C86;--sand:#8A6A3F;
+--out:#3767A8;--back:#C9A96E;--err:#B83A31;--code-bg:#0F161E;--code-ink:#D9DFE5;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Onest,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:760px;margin:0 auto;padding:44px 16px 72px}
+h1{font-size:clamp(24px,3.4vw,30px);font-weight:700;letter-spacing:-0.03em;line-height:1.2;color:var(--ink-strong);text-wrap:balance;margin:0 0 8px}
+.promise{color:var(--muted);font-size:17px;margin:0 0 22px}
+section{margin:48px 0 0}
+h2{display:flex;align-items:center;gap:10px;font:600 12px/1 Oxanium,ui-monospace,Consolas,monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--c);margin:0 0 12px}
+.ico{width:26px;height:26px;border-radius:4px;display:inline-grid;place-items:center;background:color-mix(in srgb,var(--c) 12%,transparent);color:var(--c);flex:none}
+.ico svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+h3{font-size:20px;font-weight:600;letter-spacing:-0.03em;line-height:1.3;color:var(--ink-strong);text-wrap:balance;margin:0 0 10px}
+p{margin:0 0 14px}
+ul,ol{margin:0 0 14px;padding-left:22px}li{margin:0 0 6px}
+strong{font-weight:600;color:var(--ink-strong)}
+q{font-style:italic}
+a{color:var(--blue);text-underline-offset:2px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+code{font:0.88em "JetBrains Mono",ui-monospace,Consolas,monospace;background:var(--subtle);border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--ink-strong);font-variant-numeric:tabular-nums}
+pre{background:var(--code-bg);color:var(--code-ink);font:14px/1.6 "JetBrains Mono",ui-monospace,Consolas,monospace;padding:14px 18px;border-radius:4px;overflow-x:auto;margin:0 0 16px;font-variant-numeric:tabular-nums}
+pre .k{color:#9CC3FF}pre .s{color:#E6C99A}pre .c{color:#8FA1B3}pre .b{color:#9BE0B8}pre .e{color:#F0857B}pre .n{color:#F2B880}
+pre.out{background:var(--subtle);color:var(--ink);border:1px solid var(--line)}pre.out .e{color:var(--wrong)}
+.fig{margin:6px 0 20px;border:1px solid var(--line);border-radius:4px;padding:16px;background:var(--bg)}
+.fig svg{display:block;width:100%;height:auto}
+svg .bx{fill:var(--subtle);stroke:var(--line-strong);stroke-width:1}
+svg .hl{fill:var(--sand-bg);stroke:var(--sand);stroke-width:2}
+svg .okb{fill:var(--right-bg);stroke:var(--right);stroke-width:1}
+svg .badb{fill:var(--wrong-bg);stroke:var(--wrong);stroke-width:1}
+svg text{font-family:Onest,system-ui,sans-serif;font-size:14px;font-weight:500;fill:var(--ink)}
+svg .th{fill:var(--sand-ink);font-weight:600}
+svg .sm{font-size:12.5px;font-weight:400;fill:var(--muted)}
+svg .mono{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace}
+svg .ttl{font-family:Oxanium,ui-monospace,monospace;font-size:12px;font-weight:600;letter-spacing:.08em;fill:var(--muted)}
+svg .ar{stroke:var(--out);stroke-width:1.6;fill:none}
+svg .arb{stroke:var(--back);stroke-width:1.6;fill:none}
+svg .are{stroke:var(--err);stroke-width:1.6;fill:none}
+svg .ah{fill:var(--out)}svg .ahb{fill:var(--back)}svg .ahe{fill:var(--err)}
+svg .errt{fill:var(--wrong)}svg .okt{fill:var(--right)}svg .backt{fill:var(--sand-ink)}
+svg .axis{stroke:var(--line-strong);stroke-width:1.5}
+svg .band{fill:color-mix(in srgb,var(--blue) 14%,transparent);stroke:var(--blue);stroke-width:1}
+svg .band2{fill:color-mix(in srgb,var(--amber) 16%,transparent);stroke:var(--amber);stroke-width:1}
+svg .dot{fill:var(--ink-strong)}svg .dotr{fill:var(--wrong)}
+table{width:100%;border-collapse:collapse;font-size:15px;margin:0 0 16px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--subtle);font-weight:500;color:var(--ink-strong)}
+td.m,th.m{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:14px;font-variant-numeric:tabular-nums}
+td.ok{color:var(--right);background:var(--right-bg)}td.bad{color:var(--wrong);background:var(--wrong-bg)}
+.tw{overflow-x:auto}
+.key{background:var(--sand-bg);border:1px solid var(--sand-border);border-radius:4px;padding:16px 18px;margin:22px 0;color:var(--sand-ink)}
+.key b{display:block;font-weight:600;margin-bottom:4px}
+dl{margin:0}dt{color:var(--term);font-weight:500;margin-top:14px}
+dt code{color:var(--term);background:var(--term-bg);border-color:transparent}
+dd{margin:2px 0 0}.avoid{display:block;color:var(--soft);font-size:14px}
+.q{border:1px solid var(--line);border-radius:4px;padding:16px;margin:0 0 14px}
+.q .ask{font-weight:500;color:var(--ink-strong);margin:0 0 4px}
+.q pre{margin:8px 0}
+.opt{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line-strong);border-radius:4px;padding:10px 12px;margin:8px 0 0;cursor:pointer}
+.opt:hover{background:var(--subtle)}
+.opt.right{border-color:var(--right);background:var(--right-bg);color:var(--right)}
+.opt.wrong{border-color:var(--wrong);background:var(--wrong-bg);color:var(--wrong)}
+.why{display:none;margin:10px 0 0;padding:10px 12px;background:var(--subtle);border:1px solid var(--line);border-radius:4px;font-size:15px}
+.q.done .why{display:block}
+.tag{font:500 12px "JetBrains Mono",ui-monospace,monospace;color:var(--sand-ink);background:var(--sand-bg);border:1px solid var(--sand-border);border-radius:4px;padding:1px 6px;margin-left:6px;white-space:nowrap}
+.sources li{margin-bottom:10px}
+.pager{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:56px;padding-top:16px;border-top:1px solid var(--line);font-weight:500}
+.cards{list-style:none;padding:0}.cards li{border:1px solid var(--line);border-radius:4px;padding:14px 16px;margin:0 0 12px}
+.cards a{font-weight:600;font-size:18px;letter-spacing:-0.02em}.cards p{margin:4px 0 0;color:var(--muted)}
+code,pre,td.m,th.m,svg .mono,.tag{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+@media print{main{padding:0;max-width:none}.why{display:block!important}.opt[data-right]{border-color:var(--right);color:var(--right)}
+pre{white-space:pre-wrap;break-inside:avoid}.fig,.q,table{break-inside:avoid}.pager{display:none}a{color:var(--ink)}}</style>
+</head>
+<body>
+<main>
+<h1>Algoritmo: passos que não deixam nada para adivinhar</h1>
+<p class="promise">Por que o computador não entende <q>calcule a média de cada aluno</q>, e quais três estruturas bastam para escrever qualquer programa.</p>
+
+<div class="fig"><svg viewBox="0 0 720 96" role="img" aria-label="Mapa"><defs><marker id="m1o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker><marker id="m1b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahb" d="M0 0L10 5L0 10z"/></marker></defs><rect class="bx" x="1" y="20" width="118" height="56" rx="4"/><text x="60" y="44" text-anchor="middle" class="">Problema</text><text x="60" y="63" text-anchor="middle" class="sm">quem passou?</text><path class="ar" d="M122 48 L146 48" marker-end="url(#m1o)"/><rect class="hl" x="151" y="20" width="118" height="56" rx="4"/><text x="210" y="44" text-anchor="middle" class="th">Algoritmo</text><text x="210" y="63" text-anchor="middle" class="sm">passos precisos</text><path class="ar" d="M272 48 L296 48" marker-end="url(#m1o)"/><rect class="bx" x="301" y="20" width="118" height="56" rx="4"/><text x="360" y="44" text-anchor="middle" class="">Código</text><text x="360" y="63" text-anchor="middle" class="sm">Python</text><path class="ar" d="M422 48 L446 48" marker-end="url(#m1o)"/><rect class="bx" x="451" y="20" width="118" height="56" rx="4"/><text x="510" y="44" text-anchor="middle" class="">Computador</text><text x="510" y="63" text-anchor="middle" class="sm">executa</text><path class="arb" d="M572 48 L596 48" marker-end="url(#m1b)"/><rect class="bx" x="601" y="20" width="118" height="56" rx="4"/><text x="660" y="44" text-anchor="middle" class="">Resultado</text><text x="660" y="63" text-anchor="middle" class="sm">Bia, Davi</text></svg></div>
+
+<section>
+<h2 style="--c:var(--blue)"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>1 · Cenário</h2>
+<h3>A professora Ana quer saber quem passou</h3>
+<p>Ana tem quatro alunos com duas notas cada. Na escola dela, passa quem tem média 7 ou mais.</p>
+<div class="tw"><table>
+<tr><th>Aluno</th><th class="m">Nota 1</th><th class="m">Nota 2</th></tr>
+<tr><td>Bia</td><td class="m">8</td><td class="m">6</td></tr>
+<tr><td>Caio</td><td class="m">5</td><td class="m">4</td></tr>
+<tr><td>Davi</td><td class="m">9</td><td class="m">10</td></tr>
+<tr><td>Eva</td><td class="m">6</td><td class="m">5</td></tr>
+</table></div>
+<p>Ela entrega um bilhete ao monitor da turma: <q>Calcule a média de cada aluno e diga quem passou.</q> Dez minutos depois ele volta com a resposta certa: <strong>Bia e Davi passaram</strong>.</p>
+</section>
+
+<section>
+<h2 style="--c:var(--amber)"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></span>2 · O que quebra</h2>
+<h3>O mesmo bilhete, entregue ao computador</h3>
+<p>Ana quer que o computador faça isso no ano que vem, com 30 turmas. Ela digita o bilhete no Python:</p>
+<pre class="py">calcule a média de cada aluno e diga quem passou</pre>
+<pre class="out"><span class="e">SyntaxError: invalid syntax</span></pre>
+<p>O Python nem começa: ele não sabe o que é <q>calcule</q>. E, quando Ana relê o bilhete, percebe que até o monitor precisou decidir várias coisas que não estavam escritas:</p>
+<div class="tw"><table>
+<tr><th>Trecho do bilhete</th><th>O que ficou em aberto</th><th>O que o monitor supôs</th></tr>
+<tr><td><q>a média</q></td><td>Simples ou ponderada? De quais notas?</td><td>(nota 1 + nota 2) ÷ 2</td></tr>
+<tr><td><q>de cada aluno</q></td><td>Em que ordem? Quando parar?</td><td>Da Bia até a Eva, um por vez</td></tr>
+<tr><td><q>quem passou</q></td><td>Qual é a nota de corte? 7 entra ou não?</td><td>Média ≥ 7 passa</td></tr>
+<tr><td><q>diga</q></td><td>Diga como? Para quem?</td><td>Escreveu os nomes num papel</td></tr>
+</table></div>
+</section>
+
+<section>
+<h2 style="--c:var(--teal)"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>3 · Por que quebra</h2>
+<h3>O bilhete é um pedido, não uma lista de passos</h3>
+<p>O monitor acertou porque preencheu cada lacuna com o que já sabia sobre a escola. O bilhete funcionou <em>apesar</em> de ser vago, porque quem o leu tinha contexto.</p>
+<p>O computador não tem esse contexto. O Python só executa operações que a linguagem define (guardar um valor, somar, comparar, repetir), uma por vez, na ordem em que estão escritas. Uma frase que depende de alguém adivinhar o que ela quer dizer não chega a ser instrução para ele.</p>
+<p>Então o problema não é a língua portuguesa. O problema são as <strong>decisões que ninguém escreveu</strong>. Enquanto houver alguma, só vai funcionar quem souber adivinhar.</p>
+</section>
+
+<section>
+<h2 style="--c:var(--purple)"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></svg></span>4 · O nome</h2>
+<h3>Isso se chama algoritmo</h3>
+<p>Um <strong>algoritmo</strong> é <q>uma sequência finita de instruções rigorosas, usada para resolver uma classe de problemas ou fazer uma computação</q>. Cada palavra da definição corresponde a uma lacuna do bilhete:</p>
+<ul>
+<li><strong>finita</strong>: o algoritmo termina. <q>De cada aluno</q> precisa dizer onde a lista acaba.</li>
+<li><strong>rigorosas</strong>: cada passo tem um único jeito de ser lido. <q>Quem passou</q> precisa virar <code>média ≥ 7</code>.</li>
+<li><strong>classe de problemas</strong>: o mesmo algoritmo serve para os 4 alunos de Ana e para os 30 de qualquer outra turma.</li>
+</ul>
+<p>A palavra vem de al-Khwarizmi, matemático persa que viveu por volta do ano 825. A forma latina do nome dele, <em>algoritmi</em>, virou <em>algorithmus</em> e depois <q>algoritmo</q>.</p>
+<p>Antes de escrever o algoritmo numa linguagem de programação, costuma-se escrevê-lo em <strong>pseudocódigo</strong>: passos numerados em português, já sem lacunas. O curso CS50, de Harvard, começa assim: procura um nome numa lista telefônica abrindo-a no meio e descartando a metade errada a cada passo.</p>
+</section>
+
+<section>
+<h2 style="--c:var(--green)"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span>5 · Como resolver</h2>
+<h3>Reescrever o bilhete até não sobrar nada para decidir</h3>
+<p>Ana reescreve o bilhete em pseudocódigo. Cada linha responde a uma das lacunas da tabela acima:</p>
+<pre class="pseudo"><span class="k">para cada</span> aluno da lista Bia, Caio, Davi, Eva:   <span class="c">← repetição</span>
+    ler nota1 e nota2                           <span class="c">← sequência</span>
+    media = (nota1 + nota2) / 2
+    <span class="k">se</span> media &gt;= 7:                              <span class="c">← decisão</span>
+        escrever nome, <span class="s">"passou"</span>
+    <span class="k">senão</span>:
+        escrever nome, <span class="s">"não passou"</span></pre>
+<div class="tw"><table>
+<tr><th>Lacuna do bilhete</th><th>O que a remove</th></tr>
+<tr><td><q>a média</q></td><td>A fórmula escrita: <code>(nota1 + nota2) / 2</code></td></tr>
+<tr><td><q>de cada aluno</q></td><td>Uma <strong>repetição</strong> sobre uma lista com início e fim</td></tr>
+<tr><td><q>quem passou</q></td><td>Uma <strong>decisão</strong> com o critério explícito: <code>media >= 7</code></td></tr>
+<tr><td>a ordem dos passos</td><td>A <strong>sequência</strong>: ler, depois calcular, depois decidir</td></tr>
+</table></div>
+<p>Repare que só apareceram três formas de organizar os passos. Isso não é coincidência. Em 1966, Corrado Böhm e Giuseppe Jacopini mostraram que qualquer função computável pode ser calculada combinando apenas três estruturas de controle. Esse resultado é conhecido como teorema da programação estruturada:</p>
+<div class="fig"><svg viewBox="0 0 720 280" role="img" aria-label="As três estruturas: sequência, decisão e repetição">
+<defs><marker id="s1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
+<text class="ttl" x="110" y="18" text-anchor="middle">SEQUÊNCIA</text>
+<rect class="bx" x="30" y="40" width="160" height="40" rx="4"/><text x="110" y="65" text-anchor="middle">ler notas</text>
+<rect class="bx" x="30" y="110" width="160" height="40" rx="4"/><text x="110" y="135" text-anchor="middle">somar</text>
+<rect class="bx" x="30" y="180" width="160" height="40" rx="4"/><text x="110" y="205" text-anchor="middle">dividir por 2</text>
+<path class="ar" d="M110 82 L110 107" marker-end="url(#s1)"/><path class="ar" d="M110 152 L110 177" marker-end="url(#s1)"/>
+<text class="ttl" x="360" y="18" text-anchor="middle">DECISÃO</text>
+<polygon class="bx" points="280,90 360,50 440,90 360,130"/><text x="360" y="95" text-anchor="middle" class="mono">média ≥ 7?</text>
+<path class="ar" d="M340 120 L310 177" marker-end="url(#s1)"/><path class="ar" d="M380 120 L410 177" marker-end="url(#s1)"/>
+<text class="sm" x="306" y="150" text-anchor="end">sim</text><text class="sm" x="414" y="150">não</text>
+<rect class="bx" x="262" y="180" width="88" height="40" rx="4"/><text x="306" y="205" text-anchor="middle">passou</text>
+<rect class="bx" x="370" y="180" width="96" height="40" rx="4"/><text x="418" y="205" text-anchor="middle">não passou</text>
+<text class="ttl" x="610" y="18" text-anchor="middle">REPETIÇÃO</text>
+<polygon class="bx" points="530,90 610,50 690,90 610,130"/><text x="610" y="88" text-anchor="middle" class="sm">ainda há</text><text x="610" y="104" text-anchor="middle" class="sm">aluno?</text>
+<path class="ar" d="M610 132 L610 177" marker-end="url(#s1)"/><text class="sm" x="618" y="160">sim</text>
+<rect class="bx" x="540" y="180" width="140" height="40" rx="4"/><text x="610" y="205" text-anchor="middle">processar aluno</text>
+<path class="ar" d="M540 200 L512 200 L512 90 L527 90" marker-end="url(#s1)"/>
+<path class="ar" d="M690 90 L710 90 L710 247" marker-end="url(#s1)"/><text class="sm" x="700" y="82" text-anchor="middle">não</text>
+<text x="710" y="268" text-anchor="middle" class="sm">fim</text>
+</svg></div>
+<p>Em Python, o mesmo algoritmo fica assim. As próximas aulas explicam cada peça: as <strong>variáveis</strong> (<code>nota1</code>, <code>media</code>), a <strong>decisão</strong> (<code>if</code>) e a <strong>repetição</strong> (<code>for</code>).</p>
+<pre class="py">alunos = [<span class="s">"Bia"</span>, <span class="s">"Caio"</span>, <span class="s">"Davi"</span>, <span class="s">"Eva"</span>]
+<span class="k">for</span> nome <span class="k">in</span> alunos:                              <span class="c"># repetição</span>
+    nota1 = <span class="b">float</span>(<span class="b">input</span>(<span class="s">"Nota 1 de "</span> + nome + <span class="s">": "</span>))
+    nota2 = <span class="b">float</span>(<span class="b">input</span>(<span class="s">"Nota 2 de "</span> + nome + <span class="s">": "</span>))
+    media = (nota1 + nota2) / 2                  <span class="c"># sequência</span>
+    <span class="k">if</span> media &gt;= 7:                               <span class="c"># decisão</span>
+        <span class="b">print</span>(nome, <span class="s">"passou"</span>)
+    <span class="k">else</span>:
+        <span class="b">print</span>(nome, <span class="s">"não passou"</span>)</pre>
+<div class="key"><b>A ideia central</b>Um algoritmo é o pedido reescrito até não sobrar nenhuma decisão para quem vai executá-lo. Cada passo é uma operação conhecida, a ordem é explícita e há um ponto de parada. Para organizar esses passos, sequência, decisão e repetição bastam.</div>
+</section>
+
+<section>
+<h2 style="--c:var(--purple)"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg></span>Termos</h2>
+<dl>
+<dt>Algoritmo</dt><dd>Sequência finita de instruções precisas que resolve uma classe de problemas.<span class="avoid">Evite: “receita” (receita aceita “sal a gosto”) e “código” (código é o algoritmo já escrito numa linguagem).</span></dd>
+<dt>Instrução</dt><dd>Um passo que quem executa sabe fazer sem precisar interpretar.<span class="avoid">Evite: “comando” como sinônimo de qualquer frase.</span></dd>
+<dt>Pseudocódigo</dt><dd>Algoritmo escrito em linguagem humana, já sem lacunas, antes de virar código.<span class="avoid">Evite: “rascunho” (pseudocódigo é preciso, não é um esboço solto).</span></dd>
+<dt>Sequência</dt><dd>Executar um passo e depois o seguinte, na ordem escrita.</dd>
+<dt>Decisão</dt><dd>Executar um entre dois caminhos conforme uma condição seja verdadeira ou falsa. Também se chama seleção.<span class="avoid">Evite: “pergunta” (a decisão não pergunta nada a ninguém, ela testa um valor).</span></dd>
+<dt>Repetição</dt><dd>Executar os mesmos passos de novo enquanto uma condição for verdadeira. Também se chama iteração.<span class="avoid">Evite: “loop infinito” como sinônimo (esse é o defeito, não a estrutura).</span></dd>
+<dt>Programa</dt><dd>Algoritmo escrito numa linguagem que o computador executa, como Python.</dd>
+<dt><code>SyntaxError</code></dt><dd>Erro que o Python mostra quando o texto não segue as regras da linguagem e por isso não pode ser executado.</dd>
+</dl>
+</section>
+
+<section>
+<h2 style="--c:var(--blue)"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></span>Verifique</h2>
+<div class="q"><p class="ask">Uma lavanderia recebe o pedido <q>Separe as roupas e lave</q>. Por que isso ainda não é um algoritmo?</p>
+<button class="opt" data-why="O português não é o problema. Pseudocódigo é escrito em português e é algoritmo.">Porque está em português, e não em Python</button>
+<button class="opt" data-right data-why="Separar por cor, por tecido ou por dono? Lavar todas juntas ou cada pilha de uma vez? Quem executa ainda teria que decidir isso.">Porque não diz o critério para separar nem o que fazer com cada grupo</button>
+<button class="opt" data-why="O tamanho não importa. Um algoritmo de dois passos precisos continua sendo algoritmo.">Porque tem só dois passos</button>
+<div class="why" aria-live="polite"></div></div>
+
+<div class="q"><p class="ask"><q>Enquanto houver louça na pia, lave um prato.</q> Qual estrutura é essa?</p>
+<button class="opt" data-why="Uma sequência executa cada passo uma vez só. Aqui o mesmo passo se repete.">Sequência</button>
+<button class="opt" data-why="Há uma condição, mas ela é testada de novo a cada prato. Uma decisão testa uma vez e escolhe um caminho.">Decisão</button>
+<button class="opt" data-right data-why="O passo “lave um prato” se repete enquanto a condição “há louça” for verdadeira. Lavar um prato muda a condição, e por isso a repetição termina.">Repetição</button>
+<div class="why" aria-live="polite"></div></div>
+
+<div class="q"><p class="ask">Entra na turma de Ana um aluno novo, o Fábio, com notas 7 e 7. O que precisa mudar no pseudocódigo da seção 5?</p>
+<button class="opt" data-why="Uma linha nova por aluno é exatamente o problema que a repetição resolve.">Acrescentar um bloco de passos só para o Fábio</button>
+<button class="opt" data-right data-why="Os passos servem para qualquer aluno da lista: essa é a “classe de problemas” da definição. O Fábio tem média 7.0 e passa, porque o critério é ≥ 7.">Só a lista de alunos, que ganha o nome “Fábio”</button>
+<button class="opt" data-why="A regra continua a mesma (média ≥ 7). Uma decisão nova só seria necessária se a regra mudasse.">Uma decisão nova para o caso do Fábio</button>
+<div class="why" aria-live="polite"></div></div>
+
+<div class="q"><p class="ask">Que parte da definição de algoritmo estes passos violam? <q>1. Leia uma nota. 2. Volte ao passo 1.</q></p>
+<button class="opt" data-right data-why="Não há condição de parada, então os passos nunca terminam. Um algoritmo tem que ser finito.">Ser finito</button>
+<button class="opt" data-why="Cada passo é claro. O que falta é um fim.">Ser rigoroso</button>
+<button class="opt" data-why="Um algoritmo não precisa ter decisão. O defeito aqui é que ele nunca termina.">Ter uma decisão</button>
+<div class="why" aria-live="polite"></div></div>
+</section>
+
+<section class="sources">
+<h2 style="--c:var(--sand)"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></span>Fontes</h2>
+<ul>
+<li><a href="https://cs50.harvard.edu/x/2024/notes/0/">CS50x, Aula 0: Scratch (notas da aula)</a>, Harvard. O exemplo da lista telefônica em pseudocódigo e os blocos básicos da programação. <span class="tag">próximo: leia ou assista</span></li>
+<li><a href="https://en.wikipedia.org/wiki/Algorithm">Algorithm</a>, Wikipedia. A definição usada aqui e a origem da palavra em al-Khwarizmi.</li>
+<li><a href="https://en.wikipedia.org/wiki/Structured_program_theorem">Structured program theorem</a>, Wikipedia. O resultado de Böhm e Jacopini (1966): sequência, seleção e iteração bastam.</li>
+</ul>
+</section>
+<nav class="pager"><span></span><a href="../index.html">Índice</a><a href="../02-variaveis-e-tipos/lesson.html">Aula 2: Variáveis e tipos →</a></nav>
+</main>
+<script>document.querySelectorAll('.q').forEach(function(q){
+  var why=q.querySelector('.why'),opts=q.querySelectorAll('.opt'),right=q.querySelector('.opt[data-right]');
+  why.textContent='Resposta: '+right.textContent+' — '+right.dataset.why;
+  opts.forEach(function(b){b.addEventListener('click',function(){
+    opts.forEach(function(o){o.classList.remove('right','wrong')});
+    var ok=b.hasAttribute('data-right');
+    b.classList.add(ok?'right':'wrong');
+    why.textContent=(ok?'Isso. ':'Ainda não. ')+b.dataset.why;
+    q.classList.add('done');
+  })});
+});</script>
+</body>
+</html>

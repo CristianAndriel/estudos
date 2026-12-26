@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Aula 4: Laços de repetição · Lógica de programação</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>:root{--bg:#FFFFFF;--subtle:#F5F7F9;--ink-strong:#1B2632;--ink:#263444;--muted:#4A5D72;--soft:#677A8E;
+--line:#E3E8ED;--line-strong:#CBD3DB;--sand-bg:#FCFAF7;--sand-border:#E6D5C1;--sand-ink:#5B4630;
+--term:#5A4BD1;--term-bg:#ECEAFB;--right:#2F8A5B;--right-bg:#E3F3EA;--wrong:#B83A31;--wrong-bg:#FBE6E3;
+--focus:#3767A8;--blue:#3767A8;--amber:#B87A12;--purple:#5A4BD1;--green:#2F8A5B;--teal:#0E7C86;--sand:#8A6A3F;
+--out:#3767A8;--back:#C9A96E;--err:#B83A31;--code-bg:#0F161E;--code-ink:#D9DFE5;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Onest,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:760px;margin:0 auto;padding:44px 16px 72px}
+h1{font-size:clamp(24px,3.4vw,30px);font-weight:700;letter-spacing:-0.03em;line-height:1.2;color:var(--ink-strong);text-wrap:balance;margin:0 0 8px}
+.promise{color:var(--muted);font-size:17px;margin:0 0 22px}
+section{margin:48px 0 0}
+h2{display:flex;align-items:center;gap:10px;font:600 12px/1 Oxanium,ui-monospace,Consolas,monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--c);margin:0 0 12px}
+.ico{width:26px;height:26px;border-radius:4px;display:inline-grid;place-items:center;background:color-mix(in srgb,var(--c) 12%,transparent);color:var(--c);flex:none}
+.ico svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+h3{font-size:20px;font-weight:600;letter-spacing:-0.03em;line-height:1.3;color:var(--ink-strong);text-wrap:balance;margin:0 0 10px}
+p{margin:0 0 14px}
+ul,ol{margin:0 0 14px;padding-left:22px}li{margin:0 0 6px}
+strong{font-weight:600;color:var(--ink-strong)}
+q{font-style:italic}
+a{color:var(--blue);text-underline-offset:2px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+code{font:0.88em "JetBrains Mono",ui-monospace,Consolas,monospace;background:var(--subtle);border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--ink-strong);font-variant-numeric:tabular-nums}
+pre{background:var(--code-bg);color:var(--code-ink);font:14px/1.6 "JetBrains Mono",ui-monospace,Consolas,monospace;padding:14px 18px;border-radius:4px;overflow-x:auto;margin:0 0 16px;font-variant-numeric:tabular-nums}
+pre .k{color:#9CC3FF}pre .s{color:#E6C99A}pre .c{color:#8FA1B3}pre .b{color:#9BE0B8}pre .e{color:#F0857B}pre .n{color:#F2B880}
+pre.out{background:var(--subtle);color:var(--ink);border:1px solid var(--line)}pre.out .e{color:var(--wrong)}
+.fig{margin:6px 0 20px;border:1px solid var(--line);border-radius:4px;padding:16px;background:var(--bg)}
+.fig svg{display:block;width:100%;height:auto}
+svg .bx{fill:var(--subtle);stroke:var(--line-strong);stroke-width:1}
+svg .hl{fill:var(--sand-bg);stroke:var(--sand);stroke-width:2}
+svg .okb{fill:var(--right-bg);stroke:var(--right);stroke-width:1}
+svg .badb{fill:var(--wrong-bg);stroke:var(--wrong);stroke-width:1}
+svg text{font-family:Onest,system-ui,sans-serif;font-size:14px;font-weight:500;fill:var(--ink)}
+svg .th{fill:var(--sand-ink);font-weight:600}
+svg .sm{font-size:12.5px;font-weight:400;fill:var(--muted)}
+svg .mono{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace}
+svg .ttl{font-family:Oxanium,ui-monospace,monospace;font-size:12px;font-weight:600;letter-spacing:.08em;fill:var(--muted)}
+svg .ar{stroke:var(--out);stroke-width:1.6;fill:none}
+svg .arb{stroke:var(--back);stroke-width:1.6;fill:none}
+svg .are{stroke:var(--err);stroke-width:1.6;fill:none}
+svg .ah{fill:var(--out)}svg .ahb{fill:var(--back)}svg .ahe{fill:var(--err)}
+svg .errt{fill:var(--wrong)}svg .okt{fill:var(--right)}svg .backt{fill:var(--sand-ink)}
+svg .axis{stroke:var(--line-strong);stroke-width:1.5}
+svg .band{fill:color-mix(in srgb,var(--blue) 14%,transparent);stroke:var(--blue);stroke-width:1}
+svg .band2{fill:color-mix(in srgb,var(--amber) 16%,transparent);stroke:var(--amber);stroke-width:1}
+svg .dot{fill:var(--ink-strong)}svg .dotr{fill:var(--wrong)}
+table{width:100%;border-collapse:collapse;font-size:15px;margin:0 0 16px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--subtle);font-weight:500;color:var(--ink-strong)}
+td.m,th.m{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:14px;font-variant-numeric:tabular-nums}
+td.ok{color:var(--right);background:var(--right-bg)}td.bad{color:var(--wrong);background:var(--wrong-bg)}
+.tw{overflow-x:auto}
+.key{background:var(--sand-bg);border:1px solid var(--sand-border);border-radius:4px;padding:16px 18px;margin:22px 0;color:var(--sand-ink)}
+.key b{display:block;font-weight:600;margin-bottom:4px}
+dl{margin:0}dt{color:var(--term);font-weight:500;margin-top:14px}
+dt code{color:var(--term);background:var(--term-bg);border-color:transparent}
+dd{margin:2px 0 0}.avoid{display:block;color:var(--soft);font-size:14px}
+.q{border:1px solid var(--line);border-radius:4px;padding:16px;margin:0 0 14px}
+.q .ask{font-weight:500;color:var(--ink-strong);margin:0 0 4px}
+.q pre{margin:8px 0}
+.opt{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line-strong);border-radius:4px;padding:10px 12px;margin:8px 0 0;cursor:pointer}
+.opt:hover{background:var(--subtle)}
+.opt.right{border-color:var(--right);background:var(--right-bg);color:var(--right)}
+.opt.wrong{border-color:var(--wrong);background:var(--wrong-bg);color:var(--wrong)}
+.why{display:none;margin:10px 0 0;padding:10px 12px;background:var(--subtle);border:1px solid var(--line);border-radius:4px;font-size:15px}
+.q.done .why{display:block}
+.tag{font:500 12px "JetBrains Mono",ui-monospace,monospace;color:var(--sand-ink);background:var(--sand-bg);border:1px solid var(--sand-border);border-radius:4px;padding:1px 6px;margin-left:6px;white-space:nowrap}
+.sources li{margin-bottom:10px}
+.pager{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:56px;padding-top:16px;border-top:1px solid var(--line);font-weight:500}
+.cards{list-style:none;padding:0}.cards li{border:1px solid var(--line);border-radius:4px;padding:14px 16px;margin:0 0 12px}
+.cards a{font-weight:600;font-size:18px;letter-spacing:-0.02em}.cards p{margin:4px 0 0;color:var(--muted)}
+code,pre,td.m,th.m,svg .mono,.tag{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+@media print{main{padding:0;max-width:none}.why{display:block!important}.opt[data-right]{border-color:var(--right);color:var(--right)}
+pre{white-space:pre-wrap;break-inside:avoid}.fig,.q,table{break-inside:avoid}.pager{display:none}a{color:var(--ink)}}</style>
+</head>
+<body>
+<main>
+<h1>Laços de repetição: escrever uma vez, executar para cada aluno</h1>
+<p class="promise">Por que copiar o código 30 vezes quebra na primeira mudança de regra, e como um laço repete os passos sem cópia e sabe quando parar.</p>
+
+<div class="fig"><svg viewBox="0 0 720 206" role="img" aria-label="Mapa: lista de alunos, laço, corpo que volta ao laço, e resumo no fim">
+<defs><marker id="r0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+<marker id="r0b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahb" d="M0 0L10 5L0 10z"/></marker></defs>
+<rect class="bx" x="1" y="70" width="128" height="56" rx="4"/><text x="65" y="94" text-anchor="middle">Lista</text><text x="65" y="113" text-anchor="middle" class="sm">4 alunos</text>
+<path class="ar" d="M131 98 L167 98" marker-end="url(#r0)"/>
+<rect class="hl" x="171" y="70" width="148" height="56" rx="4"/><text x="245" y="94" text-anchor="middle" class="th">Laço</text><text x="245" y="113" text-anchor="middle" class="sm">para cada aluno</text>
+<path class="ar" d="M321 98 L377 98" marker-end="url(#r0)"/>
+<rect class="bx" x="381" y="70" width="168" height="56" rx="4"/><text x="465" y="94" text-anchor="middle">Corpo</text><text x="465" y="113" text-anchor="middle" class="sm">notas · média · if</text>
+<path class="ar" d="M465 68 L465 34 L245 34 L245 66" marker-end="url(#r0)"/><text x="355" y="26" text-anchor="middle" class="sm">próximo aluno</text>
+<path class="arb" d="M245 128 L245 173 L587 173" marker-end="url(#r0b)"/><text x="416" y="165" text-anchor="middle" class="sm">acabou a lista</text>
+<rect class="bx" x="591" y="150" width="128" height="46" rx="4"/><text x="655" y="170" text-anchor="middle">Resumo</text><text x="655" y="188" text-anchor="middle" class="sm">Aprovados: 2</text>
+</svg></div>
+
+<section>
+<h2 style="--c:var(--blue)"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>1 · Cenário</h2>
+<h3>Uma turma de verdade tem 30 alunos</h3>
+<p>Ao fim da aula 3, Ana tem nove linhas que resolvem <strong>um</strong> aluno: leem as notas, calculam a média e escrevem a situação.</p>
+<pre class="py">nota1 = <span class="b">float</span>(<span class="b">input</span>(<span class="s">"Nota 1: "</span>))
+nota2 = <span class="b">float</span>(<span class="b">input</span>(<span class="s">"Nota 2: "</span>))
+media = (nota1 + nota2) / 2
+<span class="k">if</span> media &gt;= 7:
+    <span class="b">print</span>(<span class="s">"aprovado"</span>)
+<span class="k">elif</span> media &gt;= 5:
+    <span class="b">print</span>(<span class="s">"recuperação"</span>)
+<span class="k">else</span>:
+    <span class="b">print</span>(<span class="s">"reprovado"</span>)</pre>
+<p>A turma tem 30 alunos. Ela quer rodar o programa uma vez só e ver a situação de todos, mais o total de aprovados.</p>
+</section>
+
+<section>
+<h2 style="--c:var(--amber)"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></span>2 · O que quebra</h2>
+<h3>Duas tentativas, dois defeitos</h3>
+<p><strong>Tentativa 1: copiar e colar.</strong> Ana cola as nove linhas 30 vezes. O programa funciona e fica com 270 linhas. Até que:</p>
+<ul>
+<li>a escola baixa a nota de aprovação para 6, e Ana tem que trocar <code>7</code> por <code>6</code> em 30 lugares. Se esquecer um, aquele aluno é avaliado pela regra antiga, sem nenhum aviso;</li>
+<li>chega um aluno novo, e são mais nove linhas coladas;</li>
+<li>a turma da tarde tem 27 alunos, e precisa de outro programa.</li>
+</ul>
+<p><strong>Tentativa 2: um <code>while</code>.</strong> Ana leu que <code>while</code> repete, e escreve:</p>
+<pre class="py">contador = 1
+<span class="k">while</span> contador &lt;= 30:
+    <span class="b">print</span>(<span class="s">"Aluno"</span>, contador)
+    <span class="c"># ... notas, média e situação</span></pre>
+<pre class="out">Aluno 1
+Aluno 1
+Aluno 1
+Aluno 1
+<span class="e">... (não para nunca, até Ana apertar Ctrl+C)</span></pre>
+<div class="tw"><table>
+<tr><th>Volta</th><th class="m">contador</th><th class="m">contador &lt;= 30</th><th>Imprime</th></tr>
+<tr><td class="m">1</td><td class="m">1</td><td class="m">True</td><td>Aluno 1</td></tr>
+<tr><td class="m">2</td><td class="m bad">1</td><td class="m">True</td><td>Aluno 1</td></tr>
+<tr><td class="m">3</td><td class="m bad">1</td><td class="m">True</td><td>Aluno 1</td></tr>
+<tr><td class="m">1000</td><td class="m bad">1</td><td class="m">True</td><td>Aluno 1</td></tr>
+</table></div>
+</section>
+
+<section>
+<h2 style="--c:var(--teal)"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>3 · Por que quebra</h2>
+<h3>A repetição estava no texto, ou a condição nunca mudava</h3>
+<p><strong>Na cópia</strong>, a repetição não é uma instrução, é texto duplicado. O programa não sabe que existem 30 alunos: ele só tem 30 blocos parecidos. Por isso cada mudança de regra vira 30 mudanças, e o tamanho da turma fica preso dentro do código.</p>
+<p><strong>No <code>while</code></strong>, a documentação é direta: o laço <q>executa enquanto a condição continuar verdadeira</q>. A condição é <code>contador &lt;= 30</code>, e nada dentro do corpo altera <code>contador</code>. Ele vale 1 para sempre, a condição é sempre <code>True</code> e o laço nunca termina. É a regra <q>finito</q> da aula 1 sendo violada.</p>
+</section>
+
+<section>
+<h2 style="--c:var(--purple)"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></svg></span>4 · O nome</h2>
+<h3>Laço de repetição</h3>
+<p>Um <strong>laço de repetição</strong> (em inglês, <em>loop</em>) executa o mesmo bloco de passos várias vezes. Cada execução é uma <strong>iteração</strong>. É a <q>repetição</q> da aula 1. O Python tem dois:</p>
+<div class="tw"><table>
+<tr><th></th><th class="m">for</th><th class="m">while</th></tr>
+<tr><td>Repete</td><td>uma vez para cada item de uma sequência, na ordem</td><td>enquanto uma condição for verdadeira</td></tr>
+<tr><td>Quando para</td><td>sozinho, ao acabar os itens</td><td>quando algo no corpo torna a condição falsa</td></tr>
+<tr><td>Bom para</td><td>uma lista conhecida: os 30 alunos</td><td>quando não se sabe quantas vezes: <q>até digitarem vazio</q></td></tr>
+</table></div>
+<p>A sequência mais comum é a <strong>lista</strong>: vários valores em ordem, entre colchetes, como <code>["Bia", "Caio", "Davi", "Eva"]</code>. A condição que encerra um <code>while</code> se chama <strong>condição de parada</strong>.</p>
+</section>
+
+<section>
+<h2 style="--c:var(--green)"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span>5 · Como resolver</h2>
+<h3>Escrever o corpo uma vez e deixar a lista dizer quantas vezes</h3>
+<p>Ana guarda os nomes numa lista e põe as nove linhas, uma única vez, dentro de um <code>for</code>:</p>
+<pre class="py">alunos = [<span class="s">"Bia"</span>, <span class="s">"Caio"</span>, <span class="s">"Davi"</span>, <span class="s">"Eva"</span>]
+aprovados = 0
+
+<span class="k">for</span> nome <span class="k">in</span> alunos:
+    nota1 = <span class="b">float</span>(<span class="b">input</span>(<span class="s">"Nota 1 de "</span> + nome + <span class="s">": "</span>))
+    nota2 = <span class="b">float</span>(<span class="b">input</span>(<span class="s">"Nota 2 de "</span> + nome + <span class="s">": "</span>))
+    media = (nota1 + nota2) / 2
+    <span class="k">if</span> media &gt;= 7:
+        <span class="b">print</span>(nome, <span class="s">"aprovado"</span>)
+        aprovados = aprovados + 1
+    <span class="k">elif</span> media &gt;= 5:
+        <span class="b">print</span>(nome, <span class="s">"recuperação"</span>)
+    <span class="k">else</span>:
+        <span class="b">print</span>(nome, <span class="s">"reprovado"</span>)
+
+<span class="b">print</span>(<span class="s">"Aprovados:"</span>, aprovados)</pre>
+<div class="tw"><table>
+<tr><th>Iteração</th><th class="m">nome</th><th class="m">media</th><th>Situação</th><th class="m">aprovados</th></tr>
+<tr><td class="m">1</td><td class="m">"Bia"</td><td class="m">7.0</td><td>aprovado</td><td class="m">1</td></tr>
+<tr><td class="m">2</td><td class="m">"Caio"</td><td class="m">4.5</td><td>reprovado</td><td class="m">1</td></tr>
+<tr><td class="m">3</td><td class="m">"Davi"</td><td class="m">9.5</td><td>aprovado</td><td class="m">2</td></tr>
+<tr><td class="m">4</td><td class="m">"Eva"</td><td class="m">5.5</td><td>recuperação</td><td class="m">2</td></tr>
+<tr><td colspan="4">a lista acabou, o <code>for</code> para sozinho</td><td class="m ok">Aprovados: 2</td></tr>
+</table></div>
+<p>Cada peça resolve uma parte do problema:</p>
+<div class="tw"><table>
+<tr><th>Peça</th><th>Parte do problema que ela remove</th></tr>
+<tr><td>O <strong>corpo escrito uma vez</strong></td><td>Mudar a nota de aprovação para 6 passa a ser uma edição, não 30.</td></tr>
+<tr><td>A <strong>lista</strong> <code>alunos</code></td><td>O tamanho da turma vira dado: 27 ou 31 alunos mudam a lista, não o código.</td></tr>
+<tr><td>O <strong><code>for</code></strong></td><td>Ele mesmo avança para o próximo item e para no último. Não existe contador para esquecer.</td></tr>
+<tr><td><code>aprovados</code> criada <strong>antes</strong> do laço</td><td>Ela acumula entre as voltas. Criada dentro do laço, voltaria a 0 a cada aluno.</td></tr>
+</table></div>
+<p><strong>E o <code>while</code>?</strong> Ele serve quando ninguém sabe quantos alunos virão. A condição de parada só funciona se o próprio corpo mudar o valor que ela testa:</p>
+<pre class="py">nome = <span class="b">input</span>(<span class="s">"Nome (vazio para parar): "</span>)
+<span class="k">while</span> nome != <span class="s">""</span>:
+    <span class="c"># ... notas, média e situação de nome</span>
+    nome = <span class="b">input</span>(<span class="s">"Nome (vazio para parar): "</span>)   <span class="c"># é esta linha que permite parar</span></pre>
+<p>O <code>while</code> da tentativa 2 fica certo com uma linha a mais, <code>contador = contador + 1</code>, no fim do corpo. Melhor ainda é usar <code>for contador in range(1, 31):</code>. O <code>range</code> nunca inclui o valor final, então gera de 1 a 30.</p>
+<div class="key"><b>A ideia central</b>Um laço transforma <q>faça isto 30 vezes</q> numa instrução, em vez de 30 cópias. Use <code>for</code> quando houver uma lista para percorrer, porque ele para sozinho. Use <code>while</code> quando o fim depender de algo que acontece durante as voltas, e garanta que o corpo mude a condição.</div>
+<p>Com isso a série se fecha. O programa final de Ana usa as três estruturas da aula 1 (sequência, decisão e repetição) sobre variáveis com o tipo certo (aula 2).</p>
+</section>
+
+<section>
+<h2 style="--c:var(--purple)"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg></span>Termos</h2>
+<dl>
+<dt>Laço de repetição</dt><dd>Estrutura que executa o mesmo bloco várias vezes. É a <q>repetição</q> da aula 1.<span class="avoid">Evite: “recursão” (é outra técnica) e “loop infinito” como sinônimo.</span></dd>
+<dt>Iteração</dt><dd>Uma execução do corpo do laço, ou seja, uma volta.<span class="avoid">Evite: “interação” (é outra palavra).</span></dd>
+<dt><code>for</code></dt><dd>Laço que percorre os itens de uma sequência, em ordem, e para ao chegar no último.</dd>
+<dt><code>while</code></dt><dd>Laço que repete enquanto uma condição for verdadeira.</dd>
+<dt>Condição de parada</dt><dd>A condição cuja mudança para falso encerra um <code>while</code>. Algo dentro do corpo precisa poder mudá-la.</dd>
+<dt>Laço infinito</dt><dd>Laço cuja condição de parada nunca fica falsa. É um defeito, não uma estrutura.<span class="avoid">Evite: “travou” (o programa não travou, ele continua executando).</span></dd>
+<dt>Lista</dt><dd>Vários valores em ordem, entre colchetes: <code>["Bia", "Caio"]</code>.<span class="avoid">Evite: “vetor” (em outras linguagens é parecido, mas não é o mesmo).</span></dd>
+<dt>Contador</dt><dd>Variável criada antes do laço e somada dentro dele, como <code>aprovados = aprovados + 1</code>.</dd>
+<dt><code>range()</code></dt><dd>Gera uma sequência de inteiros sem incluir o valor final: <code>range(5)</code> dá 0, 1, 2, 3, 4.</dd>
+</dl>
+</section>
+
+<section>
+<h2 style="--c:var(--blue)"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></span>Verifique</h2>
+<div class="q"><p class="ask">O que este laço imprime?</p>
+<pre class="py"><span class="k">for</span> i <span class="k">in</span> <span class="b">range</span>(3):
+    <span class="b">print</span>(i)</pre>
+<button class="opt" data-why="O range começa em 0, a não ser que você diga outro início.">1, 2, 3</button>
+<button class="opt" data-right data-why="range(3) gera 3 valores, começando em 0 e sem incluir o 3.">0, 1, 2</button>
+<button class="opt" data-why="O valor final nunca entra na sequência gerada por range.">0, 1, 2, 3</button>
+<div class="why" aria-live="polite"></div></div>
+
+<div class="q"><p class="ask">Este <code>while</code> termina?</p>
+<pre class="py">x = 3
+<span class="k">while</span> x &gt; 0:
+    <span class="b">print</span>(x)
+    x = x + 1</pre>
+<button class="opt" data-why="O corpo muda x, mas na direção errada: x sobe, e a condição x > 0 continua verdadeira.">Sim, depois de 3 voltas</button>
+<button class="opt" data-right data-why="x vale 3, 4, 5... e nunca fica ≤ 0. O corpo mexe na condição, mas a afasta do fim. Com x = x - 1, ele imprimiria 3, 2, 1 e pararia.">Não, é um laço infinito</button>
+<button class="opt" data-why="O laço começa normalmente, porque 3 > 0 é verdadeiro.">Não começa, porque a condição já é falsa</button>
+<div class="why" aria-live="polite"></div></div>
+
+<div class="q"><p class="ask">Um caixa de lanchonete registra itens até o atendente digitar <code>fim</code>. Ninguém sabe quantos itens virão. Qual laço usar?</p>
+<button class="opt" data-why="O for precisa de uma sequência pronta para percorrer, e aqui os itens chegam um a um, sem lista prévia.">for</button>
+<button class="opt" data-right data-why="O fim depende de algo que acontece durante as voltas. Use while item != &quot;fim&quot;, lendo um novo item no fim do corpo.">while</button>
+<button class="opt" data-why="Uma decisão escolhe um caminho uma vez só. Aqui o registro se repete.">Um if</button>
+<div class="why" aria-live="polite"></div></div>
+
+<div class="q"><p class="ask">Ana move a linha <code>aprovados = 0</code> para dentro do <code>for</code>, como primeira linha do corpo. O que o programa imprime no final, para os quatro alunos?</p>
+<button class="opt" data-why="Para chegar a 2, a contagem precisaria sobreviver de uma volta para a outra.">Aprovados: 2</button>
+<button class="opt" data-right data-why="A cada volta aprovados volta a 0. A última aluna, Eva, está de recuperação, então nada é somado depois do zero.">Aprovados: 0</button>
+<button class="opt" data-why="Ninguém passa de 1 porque o contador é zerado a cada volta. E a última volta, a da Eva, nem soma.">Aprovados: 1</button>
+<div class="why" aria-live="polite"></div></div>
+</section>
+
+<section class="sources">
+<h2 style="--c:var(--sand)"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></span>Fontes</h2>
+<ul>
+<li><a href="https://docs.python.org/3/tutorial/controlflow.html#for-statements">Tutorial do Python, 4.2 a 4.4: <code>for</code>, <code>range()</code>, <code>break</code> e <code>continue</code></a>. <span class="tag">próximo: leia</span></li>
+<li><a href="https://docs.python.org/3/tutorial/introduction.html#first-steps-towards-programming">Tutorial do Python, 3.2: primeiros passos para programar</a>. O exemplo de Fibonacci com <code>while</code> e a regra <q>executa enquanto a condição continuar verdadeira</q>.</li>
+<li><a href="https://en.wikipedia.org/wiki/Structured_program_theorem">Structured program theorem</a>, Wikipedia. A iteração como uma das três estruturas que bastam.</li>
+</ul>
+</section>
+<nav class="pager"><a href="../03-condicionais/lesson.html">← Aula 3: Condicionais</a><a href="../index.html">Voltar ao índice da série</a></nav>
+</main>
+<script>document.querySelectorAll('.q').forEach(function(q){
+  var why=q.querySelector('.why'),opts=q.querySelectorAll('.opt'),right=q.querySelector('.opt[data-right]');
+  why.textContent='Resposta: '+right.textContent+' — '+right.dataset.why;
+  opts.forEach(function(b){b.addEventListener('click',function(){
+    opts.forEach(function(o){o.classList.remove('right','wrong')});
+    var ok=b.hasAttribute('data-right');
+    b.classList.add(ok?'right':'wrong');
+    why.textContent=(ok?'Isso. ':'Ainda não. ')+b.dataset.why;
+    q.classList.add('done');
+  })});
+});</script>
+</body>
+</html>

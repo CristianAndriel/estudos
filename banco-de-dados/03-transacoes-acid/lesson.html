@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Transações e ACID — Banco de dados 3/3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FFFFFF;--subtle:#F5F7F9;
+  --ink:#1B2632;--body:#263444;--muted:#4A5D72;--faint:#677A8E;
+  --line:#E3E8ED;--line2:#CBD3DB;
+  --sand-bg:#FCFAF7;--sand-line:#E6D5C1;--sand-ink:#5B4630;
+  --term:#5A4BD1;--term-bg:#ECEAFB;
+  --ok:#2F8A5B;--ok-bg:#E3F3EA;--bad:#B83A31;--bad-bg:#FBE6E3;--focus:#3767A8;
+  --blue:#3767A8;--amber:#B87A12;--purple:#5A4BD1;--green:#2F8A5B;--teal:#0E7C86;--sand:#8A6A3F;
+  --out:#3767A8;--back:#C9A96E;--err:#B83A31;
+  --code-bg:#0F161E;--code-ink:#D9DFE5;
+  --sans:"Onest",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
+  --label:"Oxanium","Onest",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{color-scheme:light;background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--body);font:400 16.5px/1.65 var(--sans);-webkit-font-smoothing:antialiased}
+main{max-width:760px;margin:0 auto;padding:36px 16px 88px}
+h1{font-weight:700;font-size:clamp(24px,3.4vw,30px);line-height:1.2;letter-spacing:-0.03em;color:var(--ink);text-wrap:balance;margin:22px 0 10px}
+h2{font-weight:600;font-size:20px;line-height:1.3;letter-spacing:-0.03em;color:var(--ink);text-wrap:balance;margin:10px 0 12px}
+h3{font-weight:600;font-size:16.5px;color:var(--ink);margin:26px 0 8px;letter-spacing:-0.01em}
+p{margin:0 0 14px}
+ul,ol{margin:0 0 14px;padding-left:22px}
+li{margin:4px 0}
+strong{font-weight:600;color:var(--ink)}
+a{color:var(--blue)}
+.promise{color:var(--muted);font-size:17.5px;margin:0 0 22px}
+.series{font-size:14px;color:var(--faint);display:flex;flex-wrap:wrap;gap:6px 16px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.series a{color:var(--muted);text-decoration:none}
+.series a:hover{color:var(--ink)}
+.series a[aria-current]{color:var(--ink);font-weight:500}
+section{margin-top:56px}
+.sh{display:flex;align-items:center;gap:10px;font:600 12px/1 var(--label);text-transform:uppercase;letter-spacing:.08em;color:var(--c)}
+.sh .ic{width:26px;height:26px;border-radius:4px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 12%,transparent)}
+.sh svg{width:15px;height:15px;stroke:var(--c);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+code{font-variant-ligatures:none;font-family:var(--mono);font-size:.86em;background:var(--subtle);border:1px solid var(--line);border-radius:4px;padding:.05em .35em;color:var(--ink)}
+pre{font-variant-ligatures:none;margin:0 0 16px;background:var(--code-bg);color:var(--code-ink);border-radius:4px;padding:14px 16px;overflow-x:auto;font:400 13.5px/1.6 var(--mono);font-variant-numeric:tabular-nums}
+pre code{background:none;border:0;padding:0;color:inherit;font-size:inherit}
+pre .k{color:#7FA8E6} pre .s{color:#E6C998} pre .n{color:#E0A63C} pre .c{color:#8696A7}
+pre.out{background:var(--subtle);color:var(--body);border:1px solid var(--line)}
+pre.out::before{content:"resultado";display:block;font:600 11px/1 var(--label);letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-bottom:10px}
+pre.out .e{color:var(--bad)}
+.tbl{overflow-x:auto;margin:0 0 18px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--subtle);color:var(--ink);font-weight:500}
+td.m,th.m{font-family:var(--mono);font-size:13.5px;font-variant-numeric:tabular-nums}
+tr.hit td{background:var(--bad-bg)}
+.key{background:var(--sand-bg);border:1px solid var(--sand-line);border-radius:4px;padding:16px 18px;margin:22px 0}
+.key h3{color:var(--sand-ink);margin:0 0 6px;font-size:15.5px}
+.key p{margin:0;color:var(--sand-ink)}
+.causes{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:10px}
+.causes li{border:1px solid var(--line);border-radius:4px;padding:12px 14px;margin:0}
+.causes b{font:500 13px var(--mono);color:var(--teal);margin-right:6px}
+.fix{border:1px solid var(--line);border-radius:4px;padding:14px 16px 4px;margin:0 0 14px}
+.fix h3{margin:0 0 8px;display:flex;flex-wrap:wrap;gap:8px;align-items:baseline}
+.chip{font:500 12px/1.4 var(--mono);color:var(--ok);background:var(--ok-bg);border:1px solid color-mix(in srgb,var(--ok) 35%,transparent);border-radius:4px;padding:1px 7px}
+figure{margin:20px 0 26px}
+figure svg{width:100%;height:auto;display:block}
+figure.map{border:1px solid var(--line);border-radius:4px;padding:14px;margin-top:4px}
+svg text{font-family:var(--sans);font-size:13px;fill:var(--body)}
+svg .ti{fill:var(--ink);font-weight:500}
+svg .tm{font-family:var(--mono);font-size:12px}
+svg .tf{fill:var(--muted);font-size:11.5px}
+svg .tb{fill:var(--bad)}
+svg .to{fill:var(--ok)}
+svg .ts{fill:var(--sand-ink)}
+svg .box{fill:var(--subtle);stroke:var(--line2);stroke-width:1}
+svg .plain{fill:var(--bg);stroke:var(--line2);stroke-width:1}
+svg .hl{fill:var(--sand-bg);stroke:var(--sand-line);stroke-width:1.5}
+svg .bad{fill:var(--bad-bg);stroke:var(--bad);stroke-width:1.2}
+svg .ok{fill:var(--ok-bg);stroke:var(--ok);stroke-width:1.2}
+svg .a-out{stroke:var(--out);stroke-width:1.6;fill:none;marker-end:url(#m-out)}
+svg .a-back{stroke:var(--back);stroke-width:1.6;fill:none;marker-end:url(#m-back)}
+svg .a-err{stroke:var(--err);stroke-width:1.6;fill:none;marker-end:url(#m-err)}
+dl.terms{margin:0;border-top:1px solid var(--line)}
+.terms div{padding:12px 0;border-bottom:1px solid var(--line)}
+.terms dt{color:var(--term);font-weight:600}
+.terms dd{margin:2px 0 0}
+.terms .avoid{display:block;color:var(--faint);font-size:14.5px;margin-top:2px}
+.q{border:1px solid var(--line);border-radius:4px;padding:16px 18px;margin:0 0 14px}
+.q .ask{color:var(--ink);font-weight:500;margin:0 0 4px}
+.q button{display:block;width:100%;text-align:left;font:400 15.5px/1.45 var(--sans);color:var(--body);background:var(--bg);border:1px solid var(--line2);border-radius:4px;padding:10px 12px;margin:8px 0 0;cursor:pointer}
+.q button:hover{background:var(--subtle)}
+.q button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.q button.right{background:var(--ok-bg);border-color:var(--ok)}
+.q button.wrong{background:var(--bad-bg);border-color:var(--bad)}
+.q .why{margin:12px 0 2px;padding:10px 12px;background:var(--subtle);border:1px solid var(--line);border-radius:4px;font-size:15px}
+.src li{margin:8px 0}
+.next{background:var(--sand-bg);border:1px solid var(--sand-line);border-radius:4px;padding:12px 14px;list-style:none;margin-left:-22px}
+.next::before{content:"Próxima leitura";display:block;font:600 11px/1 var(--label);letter-spacing:.08em;text-transform:uppercase;color:var(--sand-ink);margin-bottom:6px}
+.foot{margin-top:40px;padding-top:14px;border-top:1px solid var(--line);font-size:14px;color:var(--faint)}
+.navnext{display:flex;justify-content:space-between;gap:12px;margin-top:28px;font-size:15px}
+.navnext a{border:1px solid var(--line2);border-radius:4px;padding:10px 14px;text-decoration:none;color:var(--ink)}
+.navnext a:hover{background:var(--subtle)}
+@media print{
+  body{font-size:11pt}
+  main{max-width:none;padding:0}
+  .q .why[hidden]{display:block!important}
+  .q button[data-ok]{background:var(--ok-bg);border-color:var(--ok)}
+  pre{white-space:pre-wrap}
+  figure,pre,.q,.fix,.key{break-inside:avoid}
+  .navnext{display:none}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="m-out" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3767A8"/></marker>
+    <marker id="m-back" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#C9A96E"/></marker>
+    <marker id="m-err" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B83A31"/></marker>
+  </defs>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/></symbol>
+  <symbol id="i-bag" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r="1"/></symbol>
+  <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.940-7.94l-3.76 3.76z"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+</svg>
+
+<main>
+<nav class="series" aria-label="Série Banco de dados">
+  <span>Banco de dados</span>
+  <a href="../01-crud/lesson.html">1 · CRUD em SQL</a>
+  <a href="../02-relacionamentos/lesson.html">2 · Relacionamentos</a>
+  <a href="lesson.html" aria-current="page">3 · Transações e ACID</a>
+</nav>
+
+<h1>Transações e ACID: vários comandos que acontecem por inteiro ou não acontecem</h1>
+<p class="promise">Ao terminar, você agrupa comandos com <code>BEGIN</code>, <code>COMMIT</code> e <code>ROLLBACK</code> e explica cada letra de ACID com um caso real da padaria.</p>
+
+<figure class="map" aria-label="Mapa: o checkout envia uma transação com quatro comandos ao PostgreSQL, que grava primeiro no WAL e depois nas tabelas; outra sessão só vê o que foi confirmado">
+<svg viewBox="0 0 760 220" role="img">
+  <rect class="box" x="16" y="74" width="134" height="60" rx="4"/>
+  <text class="ti" x="83" y="100" text-anchor="middle">App</text>
+  <text class="tf" x="83" y="118" text-anchor="middle">checkout</text>
+  <rect class="hl" x="196" y="14" width="252" height="192" rx="4"/>
+  <text class="ts" x="322" y="38" text-anchor="middle" style="font-weight:600;font-size:15px">Transação</text>
+  <text class="ts tm" x="214" y="64" style="font-weight:500">BEGIN;</text>
+  <text class="ts tm" x="214" y="88">UPDATE carteiras …</text>
+  <text class="ts tm" x="214" y="110">INSERT INTO pedidos …</text>
+  <text class="ts tm" x="214" y="132">INSERT INTO itens_pedido …</text>
+  <text class="ts tm" x="214" y="154">UPDATE produtos …</text>
+  <text class="ts tm" x="214" y="182" style="font-weight:500">COMMIT;</text>
+  <rect class="box" x="516" y="14" width="228" height="124" rx="4"/>
+  <text class="ti" x="630" y="38" text-anchor="middle">PostgreSQL</text>
+  <rect class="plain" x="530" y="52" width="88" height="70" rx="4"/>
+  <text class="ti" x="574" y="84" text-anchor="middle">WAL</text>
+  <text class="tf" x="574" y="102" text-anchor="middle">1º, no disco</text>
+  <rect class="plain" x="646" y="52" width="86" height="70" rx="4"/>
+  <text class="ti" x="689" y="84" text-anchor="middle">tabelas</text>
+  <text class="tf" x="689" y="102" text-anchor="middle">depois</text>
+  <path class="a-out" d="M618 87 L642 87"/>
+  <rect class="box" x="516" y="160" width="228" height="46" rx="4"/>
+  <text class="ti" x="630" y="188" text-anchor="middle">Outra sessão · relatório</text>
+  <path class="a-out" d="M150 104 L192 104"/>
+  <path class="a-out" d="M448 70 L512 70"/>
+  <path class="a-back" d="M514 112 L452 112"/>
+  <text class="tf" x="483" y="130" text-anchor="middle">COMMIT</text>
+  <path class="a-back" d="M600 138 L600 156"/>
+  <text class="tf" x="610" y="152">só o confirmado</text>
+</svg>
+</figure>
+
+<!-- 1 -->
+<section style="--c:var(--blue)">
+  <div class="sh"><span class="ic"><svg><use href="#i-bag"/></svg></span>1 · O cenário</div>
+  <h2>Pagar com o crédito da carteira</h2>
+  <p>A padaria das lições <a href="../01-crud/lesson.html">1</a> e <a href="../02-relacionamentos/lesson.html">2</a> agora tem uma carteira de crédito por cliente. O <code>CHECK</code> faz o banco recusar qualquer saldo negativo.</p>
+<pre class="sql"><code>CREATE TABLE carteiras (
+  cliente_id integer PRIMARY KEY REFERENCES clientes,
+  saldo      numeric(10,2) NOT NULL CHECK (saldo &gt;= 0)
+);
+INSERT INTO carteiras VALUES (2, 50.00), (3, 10.00);   -- Bruno, Carla</code></pre>
+  <p>Bruno (cliente 2) compra um Café 500g (produto 2, R$ 18,90) com o crédito dele. Para o checkout, isso são <strong>quatro comandos</strong>:</p>
+<pre class="sql"><code>-- 1 debitar a carteira
+UPDATE carteiras SET saldo = saldo - 18.90 WHERE cliente_id = 2;
+-- 2 criar o pedido (o banco devolve o id: 5)
+INSERT INTO pedidos (cliente_id) VALUES (2) RETURNING id;
+-- 3 registrar o item
+INSERT INTO itens_pedido (pedido_id, produto_id, quantidade) VALUES (5, 2, 1);
+-- 4 baixar o estoque
+UPDATE produtos SET estoque = estoque - 1 WHERE id = 2;</code></pre>
+  <p>Para Bruno, porém, “comprar um café” é <strong>uma coisa só</strong>.</p>
+</section>
+
+<!-- 2 -->
+<section style="--c:var(--amber)">
+  <div class="sh"><span class="ic"><svg><use href="#i-alert"/></svg></span>2 · O que quebra</div>
+  <h2>O terceiro passo falha e os outros três ficam valendo</h2>
+  <p>Um bug no site manda o produto errado no passo 3 (<code>produto_id</code> 99, que não existe). Os quatro comandos são enviados um depois do outro:</p>
+<pre class="out"><code>UPDATE 1
+ id
+----
+  5
+INSERT 0 1
+<span class="e">ERROR:  insert or update on table "itens_pedido" violates foreign key constraint "itens_pedido_produto_id_fkey"</span>
+DETAIL:  Key (produto_id)=(99) is not present in table "produtos".
+UPDATE 1</code></pre>
+  <figure aria-label="Linha do tempo: passos 1, 2 e 4 gravados; passo 3 falhou">
+  <svg viewBox="0 0 760 112" role="img">
+    <rect class="box" x="16" y="12" width="170" height="88" rx="4"/>
+    <text class="tm ti" x="101" y="38" text-anchor="middle" style="font-size:11px">1 · UPDATE carteiras</text>
+    <text class="tm" x="101" y="60" text-anchor="middle" style="font-size:11px">saldo 50.00 → 31.10</text>
+    <text class="tf" x="101" y="84" text-anchor="middle">✓ gravado</text>
+    <rect class="box" x="202" y="12" width="170" height="88" rx="4"/>
+    <text class="tm ti" x="287" y="38" text-anchor="middle" style="font-size:11px">2 · INSERT pedidos</text>
+    <text class="tm" x="287" y="60" text-anchor="middle" style="font-size:11px">pedido 5 criado</text>
+    <text class="tf" x="287" y="84" text-anchor="middle">✓ gravado</text>
+    <rect class="bad" x="388" y="12" width="170" height="88" rx="4"/>
+    <text class="tm ti" x="473" y="38" text-anchor="middle" style="font-size:11px">3 · INSERT itens_pedido</text>
+    <text class="tm" x="473" y="60" text-anchor="middle" style="font-size:11px">produto_id 99</text>
+    <text class="tb" x="473" y="84" text-anchor="middle" style="font-size:11.5px">✗ ERROR: FK</text>
+    <rect class="box" x="574" y="12" width="170" height="88" rx="4"/>
+    <text class="tm ti" x="659" y="38" text-anchor="middle" style="font-size:11px">4 · UPDATE produtos</text>
+    <text class="tm" x="659" y="60" text-anchor="middle" style="font-size:11px">estoque 30 → 29</text>
+    <text class="tf" x="659" y="84" text-anchor="middle">✓ gravado</text>
+    <path class="a-out" d="M186 56 L199 56"/>
+    <path class="a-out" d="M372 56 L385 56"/>
+    <path class="a-out" d="M558 56 L571 56"/>
+  </svg>
+  </figure>
+  <ol>
+    <li>O saldo de Bruno cai de 50,00 para 31,10. Gravado.</li>
+    <li>O pedido 5 é criado. Gravado.</li>
+    <li>O item é recusado pela chave estrangeira. Só esse comando falha.</li>
+    <li>O estoque do café cai de 30 para 29. Gravado.</li>
+  </ol>
+  <p>Resultado: Bruno pagou R$ 18,90, o pedido 5 está vazio e um café sumiu do estoque sem ter sido vendido. O mesmo aconteceria se o servidor do site caísse logo depois do passo 1: o dinheiro sai e o pedido nunca chega. E durante esses milissegundos, o relatório financeiro que rodasse em outra conexão já veria o saldo debitado sem pedido nenhum.</p>
+</section>
+
+<!-- 3 -->
+<section style="--c:var(--teal)">
+  <div class="sh"><span class="ic"><svg><use href="#i-search"/></svg></span>3 · Por que quebra</div>
+  <h2>O banco não sabe que os quatro comandos são uma compra</h2>
+  <ul class="causes">
+    <li><b>A</b>Sem instrução em contrário, o PostgreSQL trata <strong>cada comando como uma transação própria</strong>: <em>“each individual statement has an implicit BEGIN and (if successful) COMMIT wrapped around it”</em>. O passo 1 já está confirmado antes de o passo 2 começar.</li>
+    <li><b>B</b>Quem sabe que os passos formam uma compra é <strong>só o app</strong>. E o app pode falhar, perder a conexão ou ter um bug entre um comando e outro, sem que o banco possa desfazer o que já confirmou.</li>
+    <li><b>C</b>Cada passo confirmado fica <strong>visível na hora</strong> para as outras sessões. Quem lê no meio do checkout vê um estado que nunca deveria ter existido.</li>
+  </ul>
+</section>
+
+<!-- 4 -->
+<section style="--c:var(--sand)">
+  <div class="sh"><span class="ic"><svg><use href="#i-tag"/></svg></span>4 · O nome</div>
+  <h2>Transação, e as quatro garantias ACID</h2>
+  <p>Uma <strong>transação</strong> é um grupo de comandos que o banco trata como uma unidade. O tutorial do PostgreSQL resume: ela <em>“bundles multiple steps into a single, all-or-nothing operation”</em>. Você abre com <code>BEGIN</code>, confirma com <code>COMMIT</code> ou desiste de tudo com <code>ROLLBACK</code>.</p>
+  <p>O que uma transação garante tem uma sigla, <strong>ACID</strong>. No glossário do PostgreSQL, é o conjunto de propriedades <em>“intended to guarantee validity in concurrent operation and even in event of errors, power failures, etc.”</em>.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Letra</th><th>O que garante (glossário do PostgreSQL)</th><th>Na compra do Bruno</th></tr></thead>
+    <tbody>
+      <tr><td><strong>A</strong>tomicidade</td><td>Todas as operações terminam como uma unidade, ou nenhuma; depois de uma falha do sistema, nenhum resultado parcial fica visível.</td><td>Débito, pedido, item e estoque: os quatro ou nenhum.</td></tr>
+      <tr><td><strong>C</strong>onsistência</td><td>Os dados sempre obedecem às restrições de integridade; se uma violação não for resolvida até o commit, a transação é desfeita.</td><td><code>CHECK (saldo &gt;= 0)</code> e as chaves estrangeiras valem ao final.</td></tr>
+      <tr><td><strong>I</strong>solamento</td><td>Os efeitos de uma transação não são visíveis às concorrentes antes do commit.</td><td>O relatório não vê o saldo debitado sem pedido.</td></tr>
+      <tr><td><strong>D</strong>urabilidade</td><td>Depois do commit, as mudanças sobrevivem a falha do sistema ou queda do servidor.</td><td>Respondeu <code>COMMIT</code>? Uma queda de energia não apaga a compra.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="key">
+    <h3>A ideia central</h3>
+    <p>Quem sabe que vários comandos formam uma operação só é o app, e é ele quem precisa dizer isso ao banco com <code>BEGIN … COMMIT</code>. A partir daí, o banco garante que a operação acontece inteira ou não acontece (A), respeitando as regras (C), sem ser vista pela metade (I) e sem ser perdida depois de confirmada (D).</p>
+  </div>
+</section>
+
+<!-- 5 -->
+<section style="--c:var(--green)">
+  <div class="sh"><span class="ic"><svg><use href="#i-wrench"/></svg></span>5 · Como resolve</div>
+  <h2>A mesma compra, dentro de <code>BEGIN … COMMIT</code></h2>
+  <p>O saldo do Bruno voltou a 50,00 e o pedido vazio da seção 2 foi apagado. O estoque do café ficou em 29.</p>
+
+  <div class="fix">
+    <h3>Atomicidade: o erro desfaz tudo <span class="chip">remove as causas A e B</span></h3>
+<pre class="sql"><code>BEGIN;
+UPDATE carteiras SET saldo = saldo - 18.90 WHERE cliente_id = 2;
+INSERT INTO pedidos (cliente_id) VALUES (2) RETURNING id;
+INSERT INTO itens_pedido (pedido_id, produto_id, quantidade) VALUES (6, 99, 1);
+UPDATE produtos SET estoque = estoque - 1 WHERE id = 2;
+COMMIT;
+
+SELECT * FROM carteiras WHERE cliente_id = 2;</code></pre>
+<pre class="out"><code>BEGIN
+UPDATE 1
+ id
+----
+  6
+INSERT 0 1
+<span class="e">ERROR:  insert or update on table "itens_pedido" violates foreign key constraint "itens_pedido_produto_id_fkey"</span>
+DETAIL:  Key (produto_id)=(99) is not present in table "produtos".
+<span class="e">ERROR:  current transaction is aborted, commands ignored until end of transaction block</span>
+ROLLBACK
+ cliente_id | saldo
+------------+-------
+          2 | 50.00</code></pre>
+    <p>Veja o que aconteceu:</p>
+    <ol>
+      <li>Depois do erro, a transação entrou em <strong>estado abortado</strong>: o <code>UPDATE produtos</code> foi recusado sem nem ser executado.</li>
+      <li>O <code>COMMIT</code> foi respondido com <code>ROLLBACK</code>. Numa transação abortada, segundo o tutorial, <code>COMMIT</code> e <code>ROLLBACK</code> <em>“behave identically”</em>: os dois desfazem tudo.</li>
+      <li>O saldo continua 50,00, o pedido 6 não existe e o estoque não mudou.</li>
+    </ol>
+    <p>Com o produto certo, a mesma sequência confirma as quatro mudanças de uma vez:</p>
+<pre class="out"><code>BEGIN
+UPDATE 1
+ id
+----
+  7
+INSERT 0 1
+INSERT 0 1
+ estoque
+---------
+      28
+UPDATE 1
+COMMIT</code></pre>
+    <p>O pedido recebeu o id 7, não o 6. O número consumido pela tentativa desfeita não volta.</p>
+  </div>
+
+  <div class="fix">
+    <h3>Consistência: a regra derruba a transação</h3>
+    <p>Carla tem R$ 10,00 e tenta pagar o café:</p>
+<pre class="sql"><code>BEGIN;
+UPDATE carteiras SET saldo = saldo - 18.90 WHERE cliente_id = 3;
+ROLLBACK;</code></pre>
+<pre class="out"><code>BEGIN
+<span class="e">ERROR:  new row for relation "carteiras" violates check constraint "carteiras_saldo_check"</span>
+DETAIL:  Failing row contains (3, -8.90).
+ROLLBACK</code></pre>
+    <p>Quem impede o saldo negativo é o <code>CHECK</code>, e quem garante que nada da compra fique pela metade é a transação. Uma restrição violada que não for resolvida até o fim faz a transação inteira ser desfeita.</p>
+  </div>
+
+  <div class="fix">
+    <h3>Isolamento: ninguém vê o meio <span class="chip">remove a causa C</span></h3>
+    <p>Duas conexões ao mesmo tempo. A sessão A debita R$ 20 do Bruno e espera 3 segundos antes do <code>COMMIT</code>. No meio desse tempo, a sessão B lê o saldo.</p>
+    <figure aria-label="Linha do tempo de duas sessões: B lê 31.10 enquanto A não confirmou e 11.10 depois do COMMIT">
+    <svg viewBox="0 0 760 180" role="img">
+      <text class="ti" x="16" y="52">Sessão A</text>
+      <text class="tf" x="16" y="68">checkout</text>
+      <text class="ti" x="16" y="136">Sessão B</text>
+      <text class="tf" x="16" y="152">relatório</text>
+      <line x1="160" y1="56" x2="744" y2="56" stroke="var(--line2)"/>
+      <line x1="160" y1="140" x2="744" y2="140" stroke="var(--line2)"/>
+      <line x1="573" y1="76" x2="573" y2="170" stroke="var(--line2)" stroke-dasharray="4 3"/>
+      <rect class="box" x="170" y="40" width="72" height="32" rx="4"/>
+      <text class="tm ti" x="206" y="60" text-anchor="middle">BEGIN</text>
+      <rect class="hl" x="256" y="40" width="200" height="32" rx="4"/>
+      <text class="tm ts" x="356" y="60" text-anchor="middle" style="font-size:11px">UPDATE: 31.10 → 11.10</text>
+      <rect class="ok" x="530" y="40" width="86" height="32" rx="4"/>
+      <text class="tm ti" x="573" y="60" text-anchor="middle">COMMIT</text>
+      <rect class="box" x="296" y="124" width="180" height="32" rx="4"/>
+      <text class="tm ti" x="386" y="144" text-anchor="middle" style="font-size:11px">SELECT → 31.10</text>
+      <text class="tf" x="386" y="114" text-anchor="middle">durante: o valor confirmado</text>
+      <rect class="box" x="626" y="124" width="118" height="32" rx="4"/>
+      <text class="tm ti" x="685" y="144" text-anchor="middle" style="font-size:11px">SELECT → 11.10</text>
+      <text class="tf" x="685" y="114" text-anchor="middle">depois do COMMIT</text>
+    </svg>
+    </figure>
+    <p>Enquanto A não confirma, B enxerga o último valor <em>confirmado</em>. Esse é o nível de isolamento padrão do PostgreSQL, <strong>Read Committed</strong>: cada consulta <em>“sees only data committed before the query began”</em>. Existem níveis mais rígidos, e cada um impede mais fenômenos de concorrência:</p>
+    <div class="tbl"><table>
+      <thead><tr><th>Nível</th><th>Leitura suja</th><th>Leitura não repetível</th><th>Leitura fantasma</th><th>Anomalia de serialização</th></tr></thead>
+      <tbody>
+        <tr><td>Read uncommitted</td><td>permitida, mas não no PG</td><td>possível</td><td>possível</td><td>possível</td></tr>
+        <tr><td>Read committed (padrão)</td><td>impossível</td><td>possível</td><td>possível</td><td>possível</td></tr>
+        <tr><td>Repeatable read</td><td>impossível</td><td>impossível</td><td>permitida, mas não no PG</td><td>possível</td></tr>
+        <tr><td>Serializable</td><td>impossível</td><td>impossível</td><td>impossível</td><td>impossível</td></tr>
+      </tbody>
+    </table></div>
+    <ul>
+      <li><strong>Leitura suja</strong>: ler o que outra transação escreveu e ainda não confirmou. No PostgreSQL, nunca acontece (o <em>Read uncommitted</em> dele se comporta como <em>Read committed</em>).</li>
+      <li><strong>Leitura não repetível</strong>: ler a mesma linha duas vezes na transação e achar um valor diferente, porque outra transação confirmou uma mudança no meio.</li>
+      <li><strong>Leitura fantasma</strong>: repetir uma consulta por condição e receber um conjunto diferente de linhas, porque outra transação confirmou inserções ou remoções.</li>
+      <li><strong>Anomalia de serialização</strong>: o resultado de várias transações confirmadas não bate com nenhuma ordem em que elas pudessem ter rodado uma de cada vez.</li>
+    </ul>
+    <p>Nos níveis <em>Repeatable read</em> e <em>Serializable</em>, o banco pode recusar uma transação com um erro <code>could not serialize access …</code>. A orientação da documentação é refazer a transação inteira desde o início.</p>
+  </div>
+
+  <div class="fix">
+    <h3>Durabilidade: o log vem primeiro</h3>
+    <p>Quando o PostgreSQL responde <code>COMMIT</code>, a compra já está no <strong>WAL</strong> (<em>write-ahead log</em>), em disco. A regra central do WAL é que as mudanças nos arquivos de dados <em>“must be written only after those changes have been logged”</em>. Se o servidor cair antes de as tabelas serem atualizadas no disco, a recuperação refaz as mudanças a partir do log (<em>roll-forward</em>, ou REDO). Por isso, no commit, basta forçar o WAL para o disco, não cada arquivo de tabela que a transação mexeu.</p>
+  </div>
+
+  <div class="fix">
+    <h3>Desfazer só um trecho: <code>SAVEPOINT</code></h3>
+    <p>Um ponto de salvamento permite voltar parte da transação e confirmar o resto. Abaixo, o bônus de R$ 5 da Carla fica e o lançamento errado de R$ 1.000 sai:</p>
+<pre class="sql"><code>BEGIN;
+UPDATE carteiras SET saldo = saldo + 5 WHERE cliente_id = 3;
+SAVEPOINT bonus;
+UPDATE carteiras SET saldo = saldo + 1000 WHERE cliente_id = 3;   -- engano
+ROLLBACK TO bonus;
+COMMIT;</code></pre>
+<pre class="out"><code> cliente_id | saldo
+------------+-------
+          3 | 15.00</code></pre>
+    <p><code>ROLLBACK TO</code> também é o único jeito de recuperar uma transação abortada por erro sem desfazê-la inteira.</p>
+  </div>
+
+  <h3>No código do app</h3>
+  <p>O app abre a transação, executa os passos e confirma; em qualquer erro, manda <code>ROLLBACK</code> e informa o usuário. Algumas bibliotecas de acesso ao banco enviam <code>BEGIN</code> e <code>COMMIT</code> sozinhas, então vale conferir o que a sua faz antes de supor que cada comando é confirmado na hora.</p>
+</section>
+
+<!-- Termos -->
+<section style="--c:var(--purple)">
+  <div class="sh"><span class="ic"><svg><use href="#i-book"/></svg></span>Termos</div>
+  <h2>O vocabulário desta lição</h2>
+  <dl class="terms">
+    <div><dt>Transação</dt><dd>Grupo de comandos que o banco executa como uma unidade, do tipo tudo ou nada. <span class="avoid">Evite: “lote” ou “script” — um script pode ter vários comandos sem ser uma transação.</span></dd></div>
+    <div><dt>BEGIN / COMMIT / ROLLBACK</dt><dd>Abrem a transação / confirmam todas as mudanças dela / descartam todas as mudanças dela.</dd></div>
+    <div><dt>Transação implícita</dt><dd>A transação que o PostgreSQL cria em volta de cada comando enviado fora de um <code>BEGIN</code>.</dd></div>
+    <div><dt>Estado abortado</dt><dd>Situação de uma transação depois de um erro: tudo é recusado até o <code>ROLLBACK</code> (ou o <code>COMMIT</code>, que faz o mesmo).</dd></div>
+    <div><dt>SAVEPOINT / ROLLBACK TO</dt><dd>Marca um ponto dentro da transação / desfaz só o que veio depois dele.</dd></div>
+    <div><dt>ACID</dt><dd>Atomicidade, Consistência, Isolamento e Durabilidade: as garantias que uma transação oferece.</dd></div>
+    <div><dt>Atomicidade</dt><dd>Todas as operações da transação acontecem, ou nenhuma. <span class="avoid">Evite: “a transação é rápida” — atômico quer dizer indivisível, não veloz.</span></dd></div>
+    <div><dt>Consistência</dt><dd>Ao fim de cada transação, os dados obedecem às restrições de integridade declaradas.</dd></div>
+    <div><dt>Isolamento</dt><dd>Outras transações não veem os efeitos de uma transação antes do commit dela.</dd></div>
+    <div><dt>Durabilidade</dt><dd>O que foi confirmado sobrevive a queda do servidor ou falta de energia.</dd></div>
+    <div><dt>Nível de isolamento</dt><dd>Quanto uma transação fica protegida das concorrentes; no PostgreSQL vai de <em>Read committed</em> (padrão) a <em>Serializable</em>.</dd></div>
+    <div><dt>WAL</dt><dd>Write-ahead log: o registro em disco das mudanças, gravado antes dos arquivos de dados e usado para recuperá-los.</dd></div>
+  </dl>
+</section>
+
+<!-- Teste -->
+<section style="--c:var(--blue)">
+  <div class="sh"><span class="ic"><svg><use href="#i-help"/></svg></span>Teste</div>
+  <h2>Aplique em casos novos</h2>
+
+  <div class="q">
+    <p class="ask">1. Um app transfere 100 pontos de fidelidade da Ana para o Bruno com dois <code>UPDATE</code>, sem <code>BEGIN</code>. O servidor do app cai entre os dois. Como fica o banco?</p>
+    <button type="button">Nada mudou; o banco percebe que a operação ficou incompleta.</button>
+    <button type="button" data-ok>Ana perdeu 100 pontos e Bruno não recebeu nada.</button>
+    <button type="button">Bruno recebeu os pontos, mas Ana ainda não perdeu.</button>
+    <p class="why" hidden aria-live="polite">Sem <code>BEGIN</code>, cada <code>UPDATE</code> é uma transação própria e o primeiro já foi confirmado. O banco não tem como saber que havia um segundo comando. Com os dois dentro de <code>BEGIN … COMMIT</code>, a queda antes do <code>COMMIT</code> desfaria o primeiro.</p>
+  </div>
+
+  <div class="q">
+    <p class="ask">2. Dentro de um <code>BEGIN</code>, um <code>INSERT</code> falha por chave duplicada. O app ignora o erro e envia o próximo <code>UPDATE</code>. O que acontece?</p>
+    <button type="button">O <code>UPDATE</code> roda normalmente; só o <code>INSERT</code> é perdido.</button>
+    <button type="button" data-ok>O <code>UPDATE</code> é recusado com <code>current transaction is aborted</code>, e um <code>COMMIT</code> no fim vira <code>ROLLBACK</code>.</button>
+    <button type="button">O banco desfaz o <code>INSERT</code> e abre uma transação nova sozinho.</button>
+    <p class="why" hidden aria-live="polite">Um erro deixa a transação em estado abortado: o banco recusa todo comando até que ela seja encerrada, e encerrar significa desfazer. Se você quer seguir apesar de um erro, precisa de um <code>SAVEPOINT</code> antes do comando arriscado e de um <code>ROLLBACK TO</code> depois da falha.</p>
+  </div>
+
+  <div class="q">
+    <p class="ask">3. Uma transação baixou o estoque do pão de 120 para 100 e ainda não fez <code>COMMIT</code>. Nesse instante, o painel do gerente (outra conexão, nível padrão) consulta o estoque. Que valor ele vê?</p>
+    <button type="button" data-ok>120.</button>
+    <button type="button">100.</button>
+    <button type="button">Nenhum; a consulta dá erro até o <code>COMMIT</code>.</button>
+    <p class="why" hidden aria-live="polite">No <em>Read committed</em>, cada consulta vê só o que estava confirmado quando ela começou. Os 100 ainda não foram confirmados, então o painel vê 120, como a sessão B viu 31,10 no exemplo. Se a transação fizer <code>ROLLBACK</code>, o 100 nunca terá sido visível para ninguém.</p>
+  </div>
+
+  <div class="q">
+    <p class="ask">4. O PostgreSQL respondeu <code>COMMIT</code> e, um segundo depois, falta luz no servidor. A venda foi perdida?</p>
+    <button type="button">Talvez; depende de as tabelas já terem sido gravadas no disco.</button>
+    <button type="button" data-ok>Não. O commit só é confirmado depois que o WAL está no disco, e a recuperação refaz as mudanças a partir dele.</button>
+    <button type="button">Sim; o que estava na memória se perde.</button>
+    <p class="why" hidden aria-live="polite">É a durabilidade. Os arquivos das tabelas podem estar desatualizados no momento da queda, e tudo bem: o log de escrita antecipada já tem as mudanças e, ao religar, o PostgreSQL as reaplica (REDO).</p>
+  </div>
+
+  <div class="q">
+    <p class="ask">5. O <code>CHECK (estoque &gt;= 0)</code> impede vender mais pão do que há, e quando ele falha a compra toda é desfeita. Que letra de ACID descreve melhor esse comportamento?</p>
+    <button type="button">Isolamento.</button>
+    <button type="button">Durabilidade.</button>
+    <button type="button" data-ok>Consistência (com a atomicidade garantindo que nada fique pela metade).</button>
+    <p class="why" hidden aria-live="polite">Consistência é a garantia de que, ao fim da transação, os dados obedecem às restrições declaradas; uma violação não resolvida faz a transação ser desfeita. O “desfeita inteira” é a atomicidade trabalhando junto.</p>
+  </div>
+</section>
+
+<!-- Fontes -->
+<section style="--c:var(--sand)">
+  <div class="sh"><span class="ic"><svg><use href="#i-link"/></svg></span>Fontes</div>
+  <h2>De onde vem cada afirmação</h2>
+  <ul class="src">
+    <li class="next"><a href="https://www.postgresql.org/docs/current/tutorial-transactions.html">PostgreSQL — Tutorial 3.4, Transactions</a>: o exemplo da transferência bancária, transação implícita, <code>SAVEPOINT</code> e o estado abortado.</li>
+    <li><a href="https://www.postgresql.org/docs/current/glossary.html">PostgreSQL — Appendix M, Glossary</a>: definições de ACID, Atomicity, Consistency, Isolation, Durability e Commit.</li>
+    <li><a href="https://www.postgresql.org/docs/current/transaction-iso.html">PostgreSQL — 13.2 Transaction Isolation</a>: os níveis, a tabela de fenômenos e os erros de serialização.</li>
+    <li><a href="https://www.postgresql.org/docs/current/wal-intro.html">PostgreSQL — 28.3 Write-Ahead Logging (WAL)</a>: por que o log garante a durabilidade.</li>
+  </ul>
+  <p class="foot">Documentação consultada: PostgreSQL 19. Os exemplos foram executados no PostgreSQL 17.12, sobre as tabelas das lições 1 e 2, com mensagens em inglês (<code>lc_messages = 'C'</code>). O teste de isolamento usou duas conexões <code>psql</code> simultâneas.</p>
+  <nav class="navnext"><a href="../02-relacionamentos/lesson.html">← 2 · Relacionamentos</a><span></span></nav>
+</section>
+</main>
+
+<script>
+(function(){
+  var KW=new Set("SELECT FROM WHERE INSERT INTO VALUES UPDATE SET DELETE RETURNING CREATE TABLE INDEX PRIMARY KEY NOT NULL DEFAULT REFERENCES ON JOIN LEFT INNER ORDER BY GROUP AND OR AS BEGIN COMMIT ROLLBACK SAVEPOINT TO CHECK UNIQUE CASCADE RESTRICT DISTINCT SHOW".split(" "));
+  var esc=function(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");};
+  var re=/(--[^\n]*)|('(?:[^']|'')*')|\b(\d+(?:\.\d+)?)\b|\b([A-Za-z_]+)\b/g;
+  document.querySelectorAll("pre.sql code").forEach(function(el){
+    el.innerHTML=esc(el.textContent).replace(re,function(m,c,s,n,w){
+      if(c)return '<span class="c">'+c+'</span>';
+      if(s)return '<span class="s">'+s+'</span>';
+      if(n)return '<span class="n">'+n+'</span>';
+      return KW.has(w)?'<span class="k">'+w+'</span>':m;
+    });
+  });
+  document.querySelectorAll(".q").forEach(function(q){
+    var why=q.querySelector(".why"), btns=q.querySelectorAll("button");
+    btns.forEach(function(b){
+      b.addEventListener("click",function(){
+        btns.forEach(function(x){x.classList.remove("right","wrong");});
+        if(b.hasAttribute("data-ok")){b.classList.add("right");}
+        else{b.classList.add("wrong");q.querySelector("button[data-ok]").classList.add("right");}
+        why.hidden=false;
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>

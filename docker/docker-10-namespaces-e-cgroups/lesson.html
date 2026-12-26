@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>10. Namespaces e cgroups · Docker do zero ao avançado</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FFFFFF;--subtle:#F5F7F9;--ink:#1B2632;--body:#263444;--muted:#4A5D72;--faint:#677A8E;
+--line:#E3E8ED;--line2:#CBD3DB;--sand-bg:#FCFAF7;--sand-bd:#E6D5C1;--sand-ink:#5B4630;
+--term:#5A4BD1;--term-bg:#ECEAFB;--ok:#2F8A5B;--ok-bg:#E3F3EA;--no:#B83A31;--no-bg:#FBE6E3;--focus:#3767A8;
+--blue:#3767A8;--amber:#B87A12;--purple:#5A4BD1;--green:#2F8A5B;--teal:#0E7C86;--sand:#8A6A3F;
+--out:#3767A8;--back:#C9A96E;--err:#B83A31;color-scheme:light}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--body);font:400 16.5px/1.65 Onest,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:28px 16px 80px}
+a{color:var(--blue);text-underline-offset:2px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.top{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;font-size:14px;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:12px}
+.top a{color:var(--muted);text-decoration:none}.top a:hover{color:var(--ink)}
+.num{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}
+h1{font:700 clamp(24px,3.4vw,30px)/1.2 Onest,system-ui,sans-serif;letter-spacing:-0.03em;color:var(--ink);margin:28px 0 8px;text-wrap:balance}
+.promise{font-size:18px;color:var(--muted);margin:0 0 24px;text-wrap:pretty}
+h2{font:600 20px/1.3 Onest,system-ui,sans-serif;letter-spacing:-0.03em;color:var(--ink);margin:10px 0 12px;text-wrap:balance}
+h3{font:600 16.5px/1.4 Onest,system-ui,sans-serif;color:var(--ink);margin:22px 0 6px}
+section{margin-top:52px}
+.sh{--c:var(--blue);display:flex;align-items:center;gap:10px;font:600 12px/1 Oxanium,"JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--c)}
+.ic{width:26px;height:26px;border-radius:4px;background:color-mix(in srgb,var(--c) 12%,transparent);display:grid;place-items:center;flex:none}
+.ic svg{width:15px;height:15px;stroke:var(--c);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+p{margin:0 0 14px;text-wrap:pretty}
+ul,ol{padding-left:22px;margin:0 0 14px}li{margin:4px 0}
+strong{font-weight:600;color:var(--ink)}
+code{font:400 .88em "JetBrains Mono",ui-monospace,Consolas,monospace;background:var(--subtle);border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--ink)}
+pre{background:#0F161E;color:#D9DFE5;border-radius:4px;padding:14px 16px;overflow:auto;margin:14px 0 18px;font:400 13.5px/1.6 "JetBrains Mono",ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}
+pre code{background:none;border:0;padding:0;color:inherit;font-size:inherit}
+pre .c{color:#8A9BAD}pre .k{color:#F2C98B}pre .s{color:#9FD8B4}pre .r{color:#F0857B}
+.key{background:var(--sand-bg);border:1px solid var(--sand-bd);border-radius:4px;padding:16px 18px;margin:22px 0}
+.key .kt{color:var(--sand-ink);font-weight:600;margin-bottom:4px;display:block}
+.key p:last-child{margin:0}
+figure{margin:18px 0 22px;border:1px solid var(--line);border-radius:4px;padding:14px;background:var(--bg)}
+figure.map{margin-top:4px}
+svg.d{width:100%;height:auto;display:block}
+.d text{font-family:Onest,system-ui,sans-serif;font-size:13px;fill:var(--body)}
+.d .m{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:11.5px}
+.d .mu{fill:var(--muted)}.d .st{font-weight:600;fill:var(--ink)}
+.d .ht{font-weight:600;fill:var(--sand-ink)}
+.d .et{fill:var(--no)}.d .ot{fill:var(--ok)}.d .bt{fill:var(--blue)}
+.d .b{fill:var(--subtle);stroke:var(--line2)}
+.d .w{fill:var(--bg);stroke:var(--line2)}
+.d .h{fill:var(--sand-bg);stroke:var(--sand-bd)}
+.d .x{fill:var(--no-bg);stroke:var(--no)}
+.d .ok{fill:var(--ok-bg);stroke:var(--ok)}
+.d .g{fill:none;stroke:var(--line2);stroke-dasharray:5 4}
+.d .ao{fill:none;stroke:var(--out);stroke-width:1.6;marker-end:url(#mo)}
+.d .ab{fill:none;stroke:var(--back);stroke-width:1.6;marker-end:url(#mb)}
+.d .ar{fill:none;stroke:var(--err);stroke-width:1.6;marker-end:url(#mr)}
+.d .ln{fill:none;stroke:var(--line2);stroke-width:1.2}
+table{width:100%;border-collapse:collapse;margin:14px 0 18px;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--ink);background:var(--subtle)}
+.fix{list-style:none;padding:0}
+.fix li{border:1px solid var(--line);border-radius:4px;padding:10px 14px;margin:8px 0}
+.fix b{font-weight:600;color:var(--ok)}
+dl.terms{margin:0}
+dl.terms div{padding:10px 0;border-bottom:1px solid var(--line)}
+dl.terms dt{color:var(--term);font-weight:600;display:inline}
+dl.terms dt::after{content:" — ";color:var(--faint);font-weight:400}
+dl.terms dd{display:inline;margin:0}
+dl.terms .avoid{display:block;font-size:14px;color:var(--muted);margin-top:2px}
+.q{margin:0 0 26px}
+.qt{font-weight:500;color:var(--ink);margin-bottom:8px}
+.opt{display:block;width:100%;text-align:left;font:inherit;font-size:15.5px;color:var(--body);background:var(--bg);border:1px solid var(--line2);border-radius:4px;padding:10px 14px;margin:6px 0;cursor:pointer}
+.opt:hover{background:var(--subtle)}
+.q.done .opt{cursor:default}
+.opt.right{background:var(--ok-bg);border-color:var(--ok);color:#1F5E3E}
+.opt.wrong{background:var(--no-bg);border-color:var(--no);color:#8A2A23}
+.why{display:none;font-size:15px;border:1px solid var(--line);background:var(--subtle);border-radius:4px;padding:10px 14px;margin-top:8px}
+.q.done .why{display:block}
+ol.src li{margin:10px 0}
+.next{display:inline-block;font:500 12px/1.6 Onest,sans-serif;color:var(--sand-ink);background:var(--sand-bg);border:1px solid var(--sand-bd);border-radius:4px;padding:0 7px;margin-left:6px;vertical-align:1px}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:56px}
+.pager a{display:block;border:1px solid var(--line2);border-radius:4px;padding:12px 14px;text-decoration:none;color:var(--ink);font-weight:500}
+.pager a:hover{background:var(--subtle)}
+.pager span{display:block;font-size:13px;color:var(--muted);font-weight:400}
+.pager .nx{text-align:right;grid-column:2}
+.idx{list-style:none;padding:0}
+.idx li{margin:8px 0}
+.idx a{display:grid;grid-template-columns:40px 1fr;gap:2px 12px;border:1px solid var(--line2);border-radius:4px;padding:12px 14px;text-decoration:none;color:var(--body)}
+.idx a:hover{background:var(--subtle)}
+.idx .n{font-family:"JetBrains Mono",monospace;color:var(--muted);grid-row:span 2}
+.idx .t{font-weight:600;color:var(--ink)}
+.idx .p{font-size:15px;color:var(--muted)}
+@media (max-width:560px){body{font-size:16px}.pager{grid-template-columns:1fr}.pager .nx{grid-column:1}}
+@media print{.top,.pager{display:none}.why{display:block}.opt[data-ok]{background:var(--ok-bg);border-color:var(--ok)}
+section,figure,.q{break-inside:avoid}pre{white-space:pre-wrap}a{color:var(--ink)}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<marker id="mo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3767A8"/></marker>
+<marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#C9A96E"/></marker>
+<marker id="mr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B83A31"/></marker>
+</defs></svg>
+<main>
+<nav class="top"><a href="../docker-00-indice/lesson.html">Docker do zero ao avançado</a><span>Lição <span class="num">10</span> de <span class="num">10</span> · Avançado</span></nav>
+<h1>Por dentro do container: namespaces decidem o que o processo vê, cgroups decidem quanto ele usa</h1>
+<p class="promise">Você vai ver as duas peças do kernel Linux que fazem um processo virar container, e por que, sem limites, um container com vazamento de memória derruba o vizinho.</p>
+<figure class="map">
+<svg class="d" viewBox="0 0 720 214" role="img" aria-label="Os processos pedidos-api e relatórios rodam sobre namespaces, que definem o que cada um vê, e cgroups, que definem quanto cada um usa, ambos recursos do kernel Linux">
+  <rect class="b" x="24" y="20" width="300" height="44" rx="4"/><text class="st" x="174" y="47" text-anchor="middle">processo pedidos-api</text>
+  <rect class="b" x="396" y="20" width="300" height="44" rx="4"/><text class="st" x="546" y="47" text-anchor="middle">processo relatórios</text>
+  <rect class="h" x="24" y="84" width="300" height="58" rx="4"/><text class="ht" x="174" y="108" text-anchor="middle">namespaces</text><text class="m" x="174" y="128" text-anchor="middle">o que o processo vê</text>
+  <rect class="h" x="396" y="84" width="300" height="58" rx="4"/><text class="ht" x="546" y="108" text-anchor="middle">cgroups</text><text class="m" x="546" y="128" text-anchor="middle">quanto o processo usa</text>
+  <rect class="b" x="24" y="162" width="672" height="38" rx="4"/><text x="360" y="186" text-anchor="middle">Kernel Linux: o Docker pede os dois para cada container</text>
+</svg>
+</figure>
+
+<section>
+<div class="sh" style="--c:var(--blue)"><span class="ic"><svg viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></svg></span><span>Cenário</span></div>
+<h2>Dois containers num servidor de 8 GB</h2>
+<p>O servidor de produção tem <span class="num">8 GB</span> de RAM e <span class="num">4</span> CPUs. Ele roda dois containers, ambos sem nenhuma opção de recursos:</p>
+<ul>
+  <li><strong>pedidos-api</strong>, que usa cerca de <span class="num">1 GB</span> e precisa responder rápido o dia todo;</li>
+  <li><strong>relatórios</strong>, que gera os PDFs de faturamento no dia 1 de cada mês.</li>
+</ul>
+<p>Os dois estão isolados como a lição 1 descreveu: cada um com os próprios arquivos, os próprios processos e a própria rede.</p>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--amber)"><span class="ic"><svg viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></span><span>O que quebra</span></div>
+<h2>O relatório vaza memória, e quem cai são os pedidos</h2>
+<ol>
+  <li>No dia 1, uma versão nova do relatórios tem um vazamento de memória: <span class="num">2 GB</span>, <span class="num">5 GB</span>, <span class="num">7 GB</span>…</li>
+  <li>A RAM do servidor acaba. Pela documentação do Docker, o kernel lança um erro de falta de memória (OOM) e “começa a matar processos para liberar memória”.</li>
+  <li>O kernel não sabe qual container é o culpado. A pedidos-api, que não fez nada de errado, pode ser a vítima. Os pedidos param no meio do expediente.</li>
+  <li>No mesmo período, o relatórios ocupa as 4 CPUs, e as respostas da API que sobrevivem ficam lentas.</li>
+</ol>
+<figure>
+<svg class="d" viewBox="0 0 720 150" role="img" aria-label="A RAM de 8 GB tem 1 GB da pedidos-api e 7 GB do relatórios, que continua subindo; o kernel começa a matar processos">
+  <text class="st" x="24" y="24">RAM do servidor: 8 GB</text>
+  <rect class="ok" x="24" y="40" width="84" height="44" rx="4"/><text class="m ot" x="66" y="67" text-anchor="middle">pedidos</text>
+  <rect class="x" x="112" y="40" width="584" height="44" rx="4"/><text class="m et" x="404" y="67" text-anchor="middle">relatórios: 7 GB e subindo</text>
+  <text class="et" x="24" y="114">memória esgotada → o kernel mata processos para liberar memória</text>
+  <text class="mu" x="24" y="136">e a pedidos-api pode estar entre eles</text>
+</svg>
+</figure>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--teal)"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span><span>Por que quebra</span></div>
+<h2>Isolar o que se vê não limita o que se consome</h2>
+<p>Pela documentação, “por padrão, um container não tem restrições de recursos e pode usar tanto de um recurso quanto o escalonador do kernel do host permitir”. O isolamento das lições anteriores trata do que o processo <strong>vê</strong>: os próprios arquivos, processos e rede. Ele não diz nada sobre quanto o processo <strong>consome</strong> da memória e da CPU que todos dividem.</p>
+<p>Para entender o que falta, é preciso olhar como o Docker cria um container. Quando você roda <code>docker run</code>, o Docker pede ao kernel duas coisas para aquele processo: um conjunto de <strong>namespaces</strong> e um conjunto de <strong>control groups</strong>. Os namespaces já faziam o trabalho deles desde a lição 1. Os cgroups também existiam, mas sem nenhum limite definido.</p>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--sand)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r="1"/></svg></span><span>O nome</span></div>
+<h2>Namespaces e cgroups</h2>
+<p>Pelo manual do Linux, um <strong>namespace</strong> “envolve um recurso global do sistema numa abstração que faz os processos de dentro do namespace parecerem ter a própria instância isolada daquele recurso”. Cada tipo isola uma coisa:</p>
+<table>
+  <tr><th>Namespace</th><th>Isola</th><th>Na lição 1, era…</th></tr>
+  <tr><td>Mount</td><td>Pontos de montagem</td><td>o próprio sistema de arquivos</td></tr>
+  <tr><td>PID</td><td>IDs de processos</td><td>a própria lista de processos</td></tr>
+  <tr><td>Network</td><td>Interfaces, pilhas de rede e portas</td><td>a própria rede (lição 5)</td></tr>
+  <tr><td>UTS</td><td>Hostname e nome de domínio NIS</td><td>o próprio nome de máquina</td></tr>
+  <tr><td>IPC</td><td>IPC System V e filas de mensagens POSIX</td><td>a comunicação entre processos</td></tr>
+  <tr><td>User</td><td>IDs de usuários e grupos</td><td>o recurso que a lição 9 deixou desligado</td></tr>
+  <tr><td>Cgroup</td><td>A raiz de cgroups que o processo enxerga</td><td>—</td></tr>
+  <tr><td>Time</td><td>Relógios de boot e monotônico</td><td>—</td></tr>
+</table>
+<p>Os <strong>cgroups</strong> (control groups) são, também pelo manual, um recurso do kernel que organiza processos em grupos hierárquicos cujo uso de recursos “pode então ser limitado e monitorado”. Cada recurso tem um <strong>controlador</strong>:</p>
+<ul>
+  <li><strong>memory:</strong> mede e limita a memória usada pelo grupo.</li>
+  <li><strong>cpu:</strong> garante uma fatia mínima quando a máquina está ocupada e permite um teto de tempo de CPU.</li>
+  <li><strong>pids:</strong> limita quantos processos o grupo pode criar.</li>
+</ul>
+<p>Sem limites configurados, o cgroup do container só <em>conta</em> o consumo. Ninguém o impede de passar de nenhum valor.</p>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--green)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span><span>A solução</span></div>
+<h2>Dê um teto a cada container</h2>
+<pre><code>docker run -d --name relatorios --memory=1g --cpus=1.5 relatorios
+docker run -d --name api --memory=1500m --cpus=2 pedidos-api</code></pre>
+<figure>
+<svg class="d" viewBox="0 0 720 150" role="img" aria-label="Com limites, o relatórios fica restrito a 1 GB; ao passar disso, o kernel mata processos só dentro dele, e a memória restante segue livre">
+  <text class="st" x="24" y="24">RAM do servidor: 8 GB, com limites</text>
+  <rect class="ok" x="24" y="40" width="84" height="44" rx="4"/><text class="m ot" x="66" y="67" text-anchor="middle">pedidos</text>
+  <rect class="h" x="112" y="40" width="84" height="44" rx="4"/><text class="m ht" x="154" y="67" text-anchor="middle">≤ 1 GB</text>
+  <rect class="w" x="200" y="40" width="496" height="44" rx="4"/><text class="m mu" x="448" y="67" text-anchor="middle">livre</text>
+  <text x="24" y="114">o relatórios passou de 1 GB → o kernel mata processos só dentro dele</text>
+  <text class="mu" x="24" y="136">a pedidos-api continua respondendo</text>
+</svg>
+</figure>
+<ul class="fix">
+  <li><b><code>--memory=1g</code></b> põe um teto no controlador de memória do cgroup do relatórios. Quando ele passa do teto, a falta de memória acontece <em>dentro do container</em>, e o kernel mata processos ali. A pedidos-api não entra na conta.</li>
+  <li><b><code>--cpus=1.5</code></b> usa o controlador de CPU. Pela documentação, o container fica garantido a usar <em>no máximo</em> uma CPU e meia. Sobram duas e meia para o resto do servidor.</li>
+  <li><b>O controlador pids</b> limita quantos processos um container pode criar. Ele protege contra um programa que cria processos sem parar e esgota o sistema.</li>
+</ul>
+<p>Você pode ver os namespaces de qualquer processo no próprio Linux. Cada linha é um namespace do shell atual:</p>
+<pre><code>ls -l /proc/$$/ns</code></pre>
+<h3>O que cada peça não faz</h3>
+<p>As duas peças se complementam e nenhuma substitui a outra. A documentação de segurança do Docker observa que os cgroups protegem contra um container que esgota recursos e derruba o sistema, mas não impedem um container de acessar os dados de outro. Isso é trabalho dos namespaces. E, como a lição 1 avisou, todos dividem o mesmo kernel, por isso uma VM ainda isola mais.</p>
+<div class="key"><span class="kt">Ideia-chave</span><p>Um container é um processo comum com dois ajustes do kernel: namespaces, que decidem o que ele vê, e cgroups, que decidem quanto ele usa. O Docker liga os namespaces sozinho; os limites dos cgroups, você precisa pedir.</p></div>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--purple)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span><span>Termos</span></div>
+<dl class="terms">
+  <div><dt>Namespace</dt><dd>Recurso do kernel que dá a um grupo de processos a própria instância aparente de um recurso global, como a lista de processos ou a rede.<span class="avoid">Evite: confundir com o namespace de um registry (lição 7). São coisas sem relação.</span></dd></div>
+  <div><dt>cgroup (control group)</dt><dd>Grupo hierárquico de processos cujo uso de recursos o kernel mede e pode limitar.</dd></div>
+  <div><dt>Controlador</dt><dd>Parte dos cgroups responsável por um recurso, como memory, cpu ou pids.</dd></div>
+  <div><dt>OOM (out of memory)</dt><dd>Situação em que a memória acaba e o kernel mata processos para liberá-la.<span class="avoid">Evite: “o container travou”. Nesse caso, o processo foi encerrado pelo kernel.</span></dd></div>
+  <div><dt>--memory</dt><dd>Opção do <code>docker run</code> que define a memória máxima do container, como <code>1g</code> ou <code>1500m</code>.</dd></div>
+  <div><dt>--cpus</dt><dd>Opção do <code>docker run</code> que define quantas CPUs o container pode usar no máximo, como <code>1.5</code>.</dd></div>
+  <div><dt>Escalonador</dt><dd>Parte do kernel que decide qual processo usa a CPU em cada instante.</dd></div>
+</dl>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--blue)"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg></span><span>Teste você</span></div>
+<div class="q"><p class="qt">1. Um container com <code>--memory=512m</code> tenta usar 700 MB. O que acontece?</p>
+<button class="opt">O host inteiro fica sem memória.</button>
+<button class="opt" data-ok>A falta de memória acontece dentro do container, e o kernel mata processos dele; os outros containers não são afetados.</button>
+<button class="opt">O Docker aumenta o limite automaticamente.</button>
+<div class="why">O teto está no cgroup daquele container, então a falta de memória fica restrita a ele.</div></div>
+
+<div class="q"><p class="qt">2. Dentro do container A, <code>ps</code> não mostra os processos do container B. Que namespace faz isso?</p>
+<button class="opt">Mount</button>
+<button class="opt" data-ok>PID</button>
+<button class="opt">UTS</button>
+<div class="why">O namespace PID isola os IDs de processos: cada container enxerga só a própria lista.</div></div>
+
+<div class="q"><p class="qt">3. Você roda <code>hostname teste</code> dentro de um container, e o nome do host não muda. Que namespace isolou isso?</p>
+<button class="opt">Network</button>
+<button class="opt" data-ok>UTS</button>
+<button class="opt">IPC</button>
+<div class="why">O namespace UTS isola o hostname e o nome de domínio NIS.</div></div>
+
+<div class="q"><p class="qt">4. Numa máquina com 2 CPUs, um container roda com <code>--cpus=0.5</code>. Quanto de CPU ele pode usar?</p>
+<button class="opt">Metade de cada CPU, ou seja, uma CPU inteira.</button>
+<button class="opt" data-ok>No máximo meia CPU.</button>
+<button class="opt">Pelo menos meia CPU, sem teto.</button>
+<div class="why"><code>--cpus</code> é um teto. Com <code>1.5</code> em duas CPUs, a documentação diz que o container usa no máximo uma CPU e meia; com <code>0.5</code>, meia.</div></div>
+
+<div class="q"><p class="qt">5. Um bug faz um container criar processos sem parar. Que controlador dos cgroups contém o estrago?</p>
+<button class="opt">memory</button>
+<button class="opt">cpu</button>
+<button class="opt" data-ok>pids</button>
+<div class="why">O controlador pids limita quantos processos um grupo e seus descendentes podem criar.</div></div>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--sand)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></span><span>Fontes</span></div>
+<ol class="src">
+  <li><a href="https://docs.docker.com/engine/containers/resource_constraints/">Resource constraints</a>, Docker Docs: ausência de limites por padrão, <code>--memory</code>, <code>--cpus</code> e o comportamento em falta de memória. <span class="next">Leia a seguir</span></li>
+  <li><a href="https://man7.org/linux/man-pages/man7/namespaces.7.html">namespaces(7)</a>, manual do Linux: a definição e a tabela dos tipos de namespace.</li>
+  <li><a href="https://man7.org/linux/man-pages/man7/cgroups.7.html">cgroups(7)</a>, manual do Linux: a definição e os controladores memory, cpu e pids.</li>
+  <li><a href="https://docs.docker.com/engine/security/">Docker Engine security</a>, Docker Docs: o Docker cria namespaces e cgroups para cada container, e o que cada um protege.</li>
+</ol>
+</section>
+
+<nav class="pager"><a href="../docker-09-sem-root/lesson.html"><span>← Anterior</span>9. Container sem root</a></nav>
+</main>
+<script>
+document.querySelectorAll('.q').forEach(function(q){
+  q.querySelectorAll('.opt').forEach(function(b){
+    b.addEventListener('click',function(){
+      if(q.classList.contains('done'))return;
+      q.classList.add('done');
+      var ok=b.hasAttribute('data-ok');
+      b.classList.add(ok?'right':'wrong');
+      if(!ok){q.querySelector('.opt[data-ok]').classList.add('right');}
+    });
+  });
+});
+</script>
+</body>
+</html>

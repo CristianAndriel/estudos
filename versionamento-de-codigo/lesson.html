@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Versionamento de código com Git e GitHub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink-strong: #1B2632; --ink: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line-strong: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-border: #E6D5C1; --sand-ink: #5B4630;
+    --terms: #5A4BD1; --terms-bg: #ECEAFB;
+    --right: #2F8A5B; --right-bg: #E3F3EA; --wrong: #B83A31; --wrong-bg: #FBE6E3;
+    --focus: #3767A8;
+    --c-blue: #3767A8; --c-amber: #B87A12; --c-purple: #5A4BD1; --c-green: #2F8A5B; --c-teal: #0E7C86; --c-sand: #8A6A3F;
+    --r: 4px;
+    --sans: "Onest", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --head: "Oxanium", "Onest", system-ui, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16.5px/1.65 var(--sans); }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  h1, h2, h3 { color: var(--ink-strong); letter-spacing: -0.03em; text-wrap: balance; margin: 0; }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); line-height: 1.2; }
+  h2 { font-weight: 600; font-size: 20px; line-height: 1.3; margin: 6px 0 12px; }
+  h3 { font-weight: 600; font-size: 17px; margin: 28px 0 8px; }
+  p { margin: 0 0 14px; }
+  strong { font-weight: 600; }
+  .promise { color: var(--muted); font-size: 17.5px; margin: 10px 0 24px; }
+  section { margin-top: 52px; }
+  .sec-head { display: flex; align-items: center; gap: 10px; font: 600 12px/1 var(--head); text-transform: uppercase; letter-spacing: .08em; color: var(--sc); }
+  .sec-head .ico { width: 26px; height: 26px; border-radius: var(--r); display: grid; place-items: center; background: color-mix(in srgb, var(--sc) 12%, transparent); }
+  .sec-head svg { width: 16px; height: 16px; stroke: var(--sc); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  code, .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, th code, h2 code, button code { font-size: 0.88em; background: var(--subtle); border: 1px solid var(--line); border-radius: var(--r); padding: 1px 5px; color: var(--ink-strong); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: var(--r); padding: 14px 16px; overflow-x: auto; font: 400 13.5px/1.6 var(--mono); margin: 0 0 16px; }
+  pre .c { color: #8A9AAB; } pre .e { color: #F0857B; } pre .g { color: #5BC48C; } pre .y { color: #E0C08A; }
+  figure { margin: 18px 0 20px; }
+  figure svg { width: 100%; height: auto; display: block; }
+  svg text { font-family: var(--sans); fill: var(--ink); }
+  svg .mono { font-family: var(--mono); }
+  .frame { border: 1px solid var(--line); border-radius: var(--r); padding: 12px; background: var(--bg); }
+  ul.plain { padding-left: 20px; margin: 0 0 14px; } ul.plain li { margin-bottom: 6px; }
+  .causes { display: grid; gap: 10px; margin: 16px 0; }
+  .cause { border: 1px solid var(--line-strong); border-radius: var(--r); padding: 12px 14px; display: grid; grid-template-columns: 44px 1fr; gap: 12px; align-items: start; }
+  .cause .tag { font: 500 13px/1 var(--mono); color: var(--wrong); background: var(--wrong-bg); border-radius: var(--r); padding: 6px 0; text-align: center; }
+  .cause p { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-border); border-radius: var(--r); padding: 16px 18px; margin: 20px 0; }
+  .key h3 { margin: 0 0 6px; color: var(--sand-ink); font-size: 15px; }
+  .key p { margin: 0; color: var(--sand-ink); }
+  blockquote { margin: 0 0 16px; padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--r); background: var(--subtle); color: var(--muted); }
+  blockquote cite { display: block; font-style: normal; font-size: 13.5px; margin-top: 4px; color: var(--faint); }
+  .fix-label { display: inline-block; vertical-align: 2px; font: 500 12px/1 var(--mono); letter-spacing: 0; color: var(--right); background: var(--right-bg); border-radius: var(--r); padding: 5px 8px; margin-right: 8px; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0 16px; font-size: 15px; }
+  th, td { text-align: left; vertical-align: top; padding: 9px 10px; border: 1px solid var(--line); }
+  th { background: var(--subtle); color: var(--ink-strong); font-weight: 600; }
+  dl.terms { margin: 0; border: 1px solid var(--line); border-radius: var(--r); }
+  dl.terms > div { padding: 11px 14px; border-top: 1px solid var(--line); }
+  dl.terms > div:first-child { border-top: 0; }
+  dt { color: var(--terms); font-weight: 600; display: inline; }
+  dd { display: inline; margin: 0; }
+  dd .avoid { display: block; color: var(--faint); font-size: 14.5px; margin-top: 2px; }
+  .q { border: 1px solid var(--line); border-radius: var(--r); padding: 16px; margin-bottom: 14px; }
+  .q > p.ask { color: var(--ink-strong); font-weight: 500; }
+  .opts { display: grid; gap: 8px; }
+  .opts button { width: 100%; text-align: left; font: 400 15.5px/1.45 var(--sans); color: var(--ink); background: var(--bg); border: 1px solid var(--line-strong); border-radius: var(--r); padding: 10px 12px; cursor: pointer; }
+  .opts button:hover { background: var(--subtle); }
+  .opts button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .opts button.is-right { background: var(--right-bg); border-color: var(--right); color: #1E5C3C; }
+  .opts button.is-wrong { background: var(--wrong-bg); border-color: var(--wrong); color: #7E2620; }
+  .why { display: none; margin: 10px 0 0; padding: 10px 12px; border-radius: var(--r); background: var(--subtle); border: 1px solid var(--line); font-size: 15px; }
+  .q.answered .why { display: block; }
+  .sources li { margin-bottom: 10px; }
+  .sources .desc { color: var(--muted); font-size: 15px; }
+  .next { font: 500 11.5px/1 var(--mono); color: var(--sand-ink); background: var(--sand-bg); border: 1px solid var(--sand-border); border-radius: var(--r); padding: 3px 6px; margin-left: 6px; white-space: nowrap; }
+  .note { color: var(--faint); font-size: 14px; }
+  a { color: var(--c-blue); text-underline-offset: 2px; }
+  a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
+  @media (max-width: 560px) { body { font-size: 16px; } main { padding-top: 32px; } }
+  @media print {
+    main { padding: 0; max-width: none; }
+    figure, .q, .cause { break-inside: avoid; }
+    .why { display: block !important; }
+    .opts button[data-right] { background: var(--right-bg); border-color: var(--right); }
+    pre { white-space: pre-wrap; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Pontas de seta e logos compartilhados pelos diagramas -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <marker id="ah-out" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3767A8"/></marker>
+    <marker id="ah-back" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#C9A96E"/></marker>
+    <marker id="ah-err" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B83A31"/></marker>
+    <symbol id="logo-github" viewBox="0 0 24 24"><path fill="#1B2632" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></symbol>
+    <symbol id="logo-git" viewBox="0 0 24 24"><path fill="#F05032" d="M23.546 10.93L13.067.452c-.604-.603-1.582-.603-2.188 0L8.708 2.627l2.76 2.76c.645-.215 1.379-.07 1.889.441.516.515.658 1.258.438 1.9l2.658 2.66c.645-.223 1.387-.078 1.9.435.721.72.721 1.884 0 2.604-.719.719-1.881.719-2.6 0-.539-.541-.674-1.337-.404-1.996L12.86 8.955v6.525c.176.086.342.203.488.348.713.721.713 1.883 0 2.6-.719.721-1.889.721-2.609 0-.719-.719-.719-1.879 0-2.598.182-.18.387-.316.605-.406V8.835c-.217-.091-.424-.222-.6-.401-.545-.545-.676-1.342-.396-2.009L7.636 3.7.45 10.881c-.6.605-.6 1.584 0 2.189l10.48 10.477c.604.604 1.582.604 2.186 0l10.43-10.43c.605-.603.605-1.582 0-2.187"/></symbol>
+  </defs>
+</svg>
+
+<main>
+
+<header>
+  <h1>Versionamento de código com Git e GitHub</h1>
+  <p class="promise">Por que mandar o projeto em <code>.zip</code> apaga o trabalho de quem programa em dupla, e como um repositório no GitHub, com histórico de commits, impede isso.</p>
+
+  <!-- MAPA -->
+  <figure class="frame">
+    <svg viewBox="0 0 720 256" role="img" aria-labelledby="map-t">
+      <title id="map-t">Ana e Bruno trabalham em cópias locais e sincronizam, por push e pull, com o repositório loja no GitHub, que guarda o histórico de commits</title>
+      <rect x="200" y="16" width="320" height="106" rx="4" fill="#FCFAF7" stroke="#E6D5C1" stroke-width="2"/>
+      <use href="#logo-github" x="216" y="28" width="20" height="20"/>
+      <text x="244" y="43" font-size="14.5" font-weight="600" fill="#1B2632">Repositório loja no GitHub</text>
+      <text x="216" y="87" font-size="12.5" fill="#5B4630">histórico</text>
+      <line x1="300" y1="82" x2="460" y2="82" stroke="#CBD3DB" stroke-width="2"/>
+      <circle cx="300" cy="82" r="7" fill="#FFFFFF" stroke="#5B4630" stroke-width="2"/>
+      <circle cx="380" cy="82" r="7" fill="#FFFFFF" stroke="#5B4630" stroke-width="2"/>
+      <circle cx="460" cy="82" r="7" fill="#5B4630" stroke="#5B4630" stroke-width="2"/>
+      <text class="mono" x="300" y="108" font-size="11" text-anchor="middle" fill="#5B4630">f7c3d1f</text>
+      <text class="mono" x="380" y="108" font-size="11" text-anchor="middle" fill="#5B4630">90ee5fb</text>
+      <text class="mono" x="460" y="108" font-size="11" text-anchor="middle" fill="#5B4630">269d5c7</text>
+      <rect x="40" y="172" width="220" height="68" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+      <use href="#logo-git" x="54" y="186" width="16" height="16"/>
+      <text x="158" y="200" font-size="14.5" font-weight="600" text-anchor="middle" fill="#1B2632">Computador da Ana</text>
+      <text x="150" y="222" font-size="12.5" text-anchor="middle" fill="#4A5D72">cópia local + histórico</text>
+      <rect x="460" y="172" width="220" height="68" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+      <use href="#logo-git" x="474" y="186" width="16" height="16"/>
+      <text x="580" y="200" font-size="14.5" font-weight="600" text-anchor="middle" fill="#1B2632">Computador do Bruno</text>
+      <text x="570" y="222" font-size="12.5" text-anchor="middle" fill="#4A5D72">cópia local + histórico</text>
+      <line x1="215" y1="170" x2="215" y2="126" stroke="#3767A8" stroke-width="2" marker-end="url(#ah-out)"/>
+      <line x1="245" y1="124" x2="245" y2="168" stroke="#C9A96E" stroke-width="2" marker-end="url(#ah-back)"/>
+      <text x="207" y="152" font-size="12.5" text-anchor="end" fill="#3767A8" font-weight="500">push</text>
+      <text x="253" y="152" font-size="12.5" fill="#8A6A3F" font-weight="500">pull</text>
+      <line x1="475" y1="170" x2="475" y2="126" stroke="#3767A8" stroke-width="2" marker-end="url(#ah-out)"/>
+      <line x1="505" y1="124" x2="505" y2="168" stroke="#C9A96E" stroke-width="2" marker-end="url(#ah-back)"/>
+      <text x="467" y="152" font-size="12.5" text-anchor="end" fill="#3767A8" font-weight="500">push</text>
+      <text x="513" y="152" font-size="12.5" fill="#8A6A3F" font-weight="500">pull</text>
+    </svg>
+  </figure>
+</header>
+
+<!-- 1. CENÁRIO -->
+<section style="--sc: var(--c-blue)">
+  <div class="sec-head"><span class="ico"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>O cenário</div>
+  <h2>Duas pessoas, uma lojinha online e o arquivo <code>carrinho.js</code></h2>
+  <p>Ana e Bruno mantêm juntos o site de uma pequena loja. O coração dele é o <code>carrinho.js</code>, que calcula o total da compra:</p>
+<pre><span class="c">// carrinho.js — versão de sexta-feira</span>
+function frete(peso) {
+  return 10;
+}
+
+function total(itens, peso) {
+  return soma(itens) + frete(peso);
+}</pre>
+  <p>Para trabalhar ao mesmo tempo, eles fazem o que quase todo mundo faz no começo: cada um tem a pasta <code>loja/</code> no próprio computador e, quando termina algo, compacta a pasta e manda o <code>.zip</code> para o outro.</p>
+</section>
+
+<!-- 2. O QUE QUEBRA -->
+<section style="--sc: var(--c-amber)">
+  <div class="sec-head"><span class="ico"><svg viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></span>O que quebra</div>
+  <h2>A correção da Ana some sem ninguém perceber</h2>
+  <p>Na segunda-feira, os dois partem do mesmo <code>loja_v2.zip</code> de sexta:</p>
+  <ul class="plain">
+    <li><strong>Ana</strong> corrige o frete, que estava fixo: troca <code>return 10;</code> por <code>return peso * 2;</code>.</li>
+    <li><strong>Bruno</strong>, na cópia dele, aplica um cupom de 10%: troca a linha do total por <code>return soma(itens) * 0.9 + frete(peso);</code>. A cópia dele ainda tem <code>return 10;</code>.</li>
+    <li>Bruno termina e manda <code>loja_v3.zip</code>. Ana descompacta por cima da pasta dela.</li>
+  </ul>
+  <figure class="frame">
+    <svg viewBox="0 0 720 290" role="img" aria-labelledby="zip-t">
+      <title id="zip-t">As duas cópias partem do loja_v2.zip; o loja_v3.zip do Bruno é descompactado por cima da pasta da Ana e o frete volta a return 10</title>
+      <rect x="12" y="110" width="150" height="72" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+      <text class="mono" x="87" y="140" font-size="12.5" text-anchor="middle" fill="#1B2632">loja_v2.zip</text>
+      <text x="87" y="162" font-size="12" text-anchor="middle" fill="#4A5D72">sexta-feira</text>
+      <rect x="206" y="16" width="200" height="78" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+      <text x="306" y="40" font-size="13.5" font-weight="600" text-anchor="middle" fill="#1B2632">Cópia da Ana</text>
+      <text class="mono" x="306" y="62" font-size="11.5" text-anchor="middle" fill="#2F8A5B">frete: peso * 2 ✓</text>
+      <text class="mono" x="306" y="80" font-size="11.5" text-anchor="middle" fill="#4A5D72">cupom: não</text>
+      <rect x="206" y="196" width="200" height="78" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+      <text x="306" y="220" font-size="13.5" font-weight="600" text-anchor="middle" fill="#1B2632">Cópia do Bruno</text>
+      <text class="mono" x="306" y="242" font-size="11.5" text-anchor="middle" fill="#4A5D72">frete: return 10</text>
+      <text class="mono" x="306" y="260" font-size="11.5" text-anchor="middle" fill="#2F8A5B">cupom: 10% ✓</text>
+      <rect x="452" y="196" width="256" height="78" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+      <text class="mono" x="580" y="226" font-size="12.5" text-anchor="middle" fill="#1B2632">loja_v3.zip</text>
+      <text x="580" y="250" font-size="12" text-anchor="middle" fill="#4A5D72">a pasta inteira do Bruno</text>
+      <rect x="452" y="16" width="256" height="78" rx="4" fill="#FBE6E3" stroke="#B83A31"/>
+      <text x="580" y="40" font-size="13.5" font-weight="600" text-anchor="middle" fill="#7E2620">Pasta da Ana depois</text>
+      <text class="mono" x="580" y="62" font-size="11.5" text-anchor="middle" fill="#7E2620">frete: return 10 ✗</text>
+      <text x="580" y="80" font-size="12" text-anchor="middle" fill="#7E2620">correção perdida, sem aviso</text>
+      <path d="M164 136 L204 64" stroke="#3767A8" stroke-width="2" fill="none" marker-end="url(#ah-out)"/>
+      <path d="M164 156 L204 226" stroke="#3767A8" stroke-width="2" fill="none" marker-end="url(#ah-out)"/>
+      <line x1="408" y1="235" x2="449" y2="235" stroke="#3767A8" stroke-width="2" marker-end="url(#ah-out)"/>
+      <line x1="580" y1="194" x2="580" y2="98" stroke="#B83A31" stroke-width="2" marker-end="url(#ah-err)"/>
+      <text x="570" y="150" font-size="12.5" text-anchor="end" fill="#B83A31" font-weight="500">descompacta por cima</text>
+    </svg>
+  </figure>
+  <p>Na quarta, um cliente compra 8 kg e paga R$ 10 de frete em vez de R$ 16. Ana jura que corrigiu. A pasta de trocas está assim:</p>
+<pre>loja_v1.zip
+loja_v2.zip
+loja_v3.zip
+loja_final.zip
+loja_final_AGORA_VAI.zip</pre>
+  <p>Ninguém consegue responder três perguntas simples: <em>qual</em> desses arquivos tinha o frete certo, <em>quem</em> mudou a linha de volta e <em>por quê</em>.</p>
+</section>
+
+<!-- 3. POR QUE QUEBRA -->
+<section style="--sc: var(--c-teal)">
+  <div class="sec-head"><span class="ico"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>Por que quebra</div>
+  <h2>Uma cópia da pasta guarda o estado, não a mudança</h2>
+  <p>O problema não é descuido da Ana nem do Bruno. É o método. Ele tem três falhas, e cada uma aparece na história acima:</p>
+  <div class="causes">
+    <div class="cause"><span class="tag">C1</span><p><strong>Não há registro da mudança.</strong> Um <code>.zip</code> é uma foto da pasta inteira. Não diz o que mudou em relação ao anterior, quem mudou nem por quê. Por isso ninguém sabe qual versão tinha o frete certo.</p></div>
+    <div class="cause"><span class="tag">C2</span><p><strong>Não existe uma versão oficial.</strong> Cada um tem "a última versão" no próprio computador. O nome <code>final_AGORA_VAI</code> é a tentativa de criar, na mão, um lugar que diga qual cópia vale.</p></div>
+    <div class="cause"><span class="tag">C3</span><p><strong>Copiar por cima não confere nada.</strong> Ao descompactar, o sistema de arquivos troca o arquivo da Ana pelo do Bruno. Nada verifica se os dois mexeram no mesmo arquivo. O trabalho de um apaga o do outro em silêncio.</p></div>
+  </div>
+  <blockquote>“Many people’s version-control method of choice is to copy files into another directory.” O livro chama esse método de “incredibly error prone”: é fácil esquecer em que pasta você está e gravar no arquivo errado.<cite>Pro Git, cap. 1.1 “About Version Control”</cite></blockquote>
+</section>
+
+<!-- 4. O NOME -->
+<section style="--sc: var(--c-sand)">
+  <div class="sec-head"><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 2H2v10l9.29 9.29a1 1 0 0 0 1.42 0l8.58-8.58a1 1 0 0 0 0-1.42z"/><circle cx="7" cy="7" r="1.5"/></svg></span>O nome</div>
+  <h2>Controle de versão, com Git e GitHub</h2>
+  <p>O que falta à Ana e ao Bruno tem nome: <strong>controle de versão</strong>. O livro oficial do Git o define como <em>um sistema que registra as mudanças em um arquivo ou conjunto de arquivos ao longo do tempo, para que você possa recuperar versões específicas depois</em>.</p>
+  <p>Duas ferramentas dividem esse trabalho:</p>
+  <ul class="plain">
+    <li><strong>Git</strong> é o sistema de controle de versão. Ele roda no seu computador e guarda o histórico do projeto numa pasta oculta, <code>.git</code>. Ele é <em>distribuído</em>: cada cópia (clone) do projeto tem o histórico completo, não só os arquivos.</li>
+    <li><strong>GitHub</strong> é um serviço que hospeda repositórios Git na internet. Ele dá à equipe um lugar comum para o histórico e ferramentas de colaboração, como <em>pull requests</em> e revisão de código.</li>
+  </ul>
+  <div class="key">
+    <h3>Ideia central</h3>
+    <p>O Git guarda cada mudança como um registro com autor, data e motivo. O GitHub guarda a cópia desse histórico que a equipe toda compartilha. E nenhuma mudança entra nessa cópia sem antes ser combinada com as dos outros.</p>
+  </div>
+</section>
+
+<!-- 5. COMO RESOLVE -->
+<section style="--sc: var(--c-green)">
+  <div class="sec-head"><span class="ico"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span>Como resolve</div>
+  <h2>Três peças, cada uma remove uma falha</h2>
+  <p>Ana cria o repositório <code>loja</code> no GitHub e os dois o <strong>clonam</strong> (<code>git clone</code>) em vez de trocar <code>.zip</code>. A partir daí, o trabalho se apoia em três peças.</p>
+
+  <h3><span class="fix-label">remove C1</span>Commit: cada mudança vira um registro</h3>
+  <p>Um <strong>commit</strong> é um snapshot do projeto gravado no histórico, com autor, data e uma mensagem que explica a mudança. Antes de gravar, você escolhe o que entra nele. O Git descreve isso como três estados de um arquivo: <em>modificado</em>, <em>preparado</em> (na <em>staging area</em>) e <em>commitado</em>.</p>
+  <figure class="frame">
+    <svg viewBox="0 0 720 124" role="img" aria-labelledby="st-t">
+      <title id="st-t">git add leva a mudança para a staging area, git commit grava no repositório local e git push envia ao GitHub</title>
+      <rect x="8" y="14" width="140" height="66" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+      <text x="78" y="42" font-size="13.5" font-weight="600" text-anchor="middle" fill="#1B2632">Seus arquivos</text>
+      <text x="78" y="62" font-size="12" text-anchor="middle" fill="#4A5D72">modificado</text>
+      <rect x="193" y="14" width="140" height="66" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+      <text x="263" y="42" font-size="13.5" font-weight="600" text-anchor="middle" fill="#1B2632">Staging area</text>
+      <text x="263" y="62" font-size="12" text-anchor="middle" fill="#4A5D72">preparado</text>
+      <rect x="378" y="14" width="140" height="66" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+      <text x="448" y="42" font-size="13.5" font-weight="600" text-anchor="middle" fill="#1B2632">Repositório .git</text>
+      <text x="448" y="62" font-size="12" text-anchor="middle" fill="#4A5D72">commitado</text>
+      <rect x="563" y="14" width="140" height="66" rx="4" fill="#FCFAF7" stroke="#E6D5C1" stroke-width="2"/>
+      <use href="#logo-github" x="590" y="27" width="15" height="15"/>
+      <text x="645" y="40" font-size="13.5" font-weight="600" text-anchor="middle" fill="#1B2632">origin</text>
+      <text x="633" y="62" font-size="12" text-anchor="middle" fill="#5B4630">compartilhado</text>
+      <line x1="150" y1="47" x2="190" y2="47" stroke="#3767A8" stroke-width="2" marker-end="url(#ah-out)"/>
+      <line x1="335" y1="47" x2="375" y2="47" stroke="#3767A8" stroke-width="2" marker-end="url(#ah-out)"/>
+      <line x1="520" y1="47" x2="560" y2="47" stroke="#3767A8" stroke-width="2" marker-end="url(#ah-out)"/>
+      <text class="mono" x="170" y="106" font-size="12" text-anchor="middle" fill="#3767A8">git add</text>
+      <text class="mono" x="355" y="106" font-size="12" text-anchor="middle" fill="#3767A8">git commit</text>
+      <text class="mono" x="540" y="106" font-size="12" text-anchor="middle" fill="#3767A8">git push</text>
+    </svg>
+  </figure>
+  <p>A correção da Ana fica assim:</p>
+<pre><span class="c"># Ana, no computador dela</span>
+git add carrinho.js
+git commit -m "corrige frete: cobra por peso"</pre>
+  <p>Cada commit recebe um identificador calculado a partir do seu conteúdo: um hash SHA-1 de 40 caracteres, que costuma aparecer abreviado. Com <code>git log</code>, a pergunta "quem mudou e por quê" passa a ter resposta:</p>
+<pre><span class="c">$ git log --oneline</span>
+<span class="y">90ee5fb</span> corrige frete: cobra por peso
+<span class="y">f7c3d1f</span> cria carrinho com frete fixo</pre>
+  <p>Se o frete quebrar de novo, a equipe vê em qual commit a linha mudou e pode voltar àquela versão. A pasta de <code>.zip</code> com nomes inventados deixa de ser necessária.</p>
+
+  <h3><span class="fix-label">remove C2 e C3</span>Repositório remoto: um lugar oficial que recusa sobrescrever</h3>
+  <p>O repositório no GitHub é o <strong>remoto</strong> dos dois. Quando você clona, o Git dá a ele o nome <code>origin</code>. Com <code>git push</code> você envia seus commits para ele. Com <code>git pull</code> você traz os commits dos outros e os combina com os seus. Agora existe <em>uma</em> versão oficial (C2).</p>
+  <p>A falha C3 também some, porque o remoto <strong>não aceita</strong> o push de quem ainda não tem os commits mais recentes. Veja a mesma segunda-feira, agora com Git:</p>
+  <figure class="frame">
+    <svg viewBox="0 0 720 330" role="img" aria-labelledby="seq-t">
+      <title id="seq-t">O push da Ana é aceito; o do Bruno é recusado; Bruno faz pull, o Git faz o merge automático e o novo push é aceito</title>
+      <rect x="50" y="10" width="120" height="34" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+      <text x="110" y="32" font-size="13.5" font-weight="600" text-anchor="middle" fill="#1B2632">Ana</text>
+      <rect x="280" y="10" width="160" height="34" rx="4" fill="#FCFAF7" stroke="#E6D5C1" stroke-width="2"/>
+      <text x="360" y="32" font-size="13.5" font-weight="600" text-anchor="middle" fill="#1B2632">GitHub (origin)</text>
+      <rect x="550" y="10" width="120" height="34" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+      <text x="610" y="32" font-size="13.5" font-weight="600" text-anchor="middle" fill="#1B2632">Bruno</text>
+      <line x1="110" y1="44" x2="110" y2="320" stroke="#CBD3DB" stroke-dasharray="4 4"/>
+      <line x1="360" y1="44" x2="360" y2="320" stroke="#CBD3DB" stroke-dasharray="4 4"/>
+      <line x1="610" y1="44" x2="610" y2="320" stroke="#CBD3DB" stroke-dasharray="4 4"/>
+      <line x1="112" y1="88" x2="356" y2="88" stroke="#3767A8" stroke-width="2" marker-end="url(#ah-out)"/>
+      <text x="235" y="78" font-size="12.5" text-anchor="middle" fill="#3767A8">1 · push <tspan class="mono">90ee5fb</tspan> · aceito</text>
+      <line x1="608" y1="138" x2="364" y2="138" stroke="#B83A31" stroke-width="2" marker-end="url(#ah-err)"/>
+      <text x="487" y="128" font-size="12.5" text-anchor="middle" fill="#B83A31">2 · push <tspan class="mono">6071e69</tspan> · recusado</text>
+      <line x1="362" y1="188" x2="606" y2="188" stroke="#C9A96E" stroke-width="2" marker-end="url(#ah-back)"/>
+      <text x="487" y="178" font-size="12.5" text-anchor="middle" fill="#8A6A3F">3 · pull traz <tspan class="mono">90ee5fb</tspan></text>
+      <rect x="505" y="206" width="210" height="54" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+      <text x="610" y="228" font-size="12.5" font-weight="600" text-anchor="middle" fill="#1E5C3C">4 · merge automático</text>
+      <text x="610" y="247" font-size="12" text-anchor="middle" fill="#1E5C3C">linhas diferentes → <tspan class="mono">269d5c7</tspan></text>
+      <line x1="608" y1="296" x2="364" y2="296" stroke="#3767A8" stroke-width="2" marker-end="url(#ah-out)"/>
+      <text x="487" y="286" font-size="12.5" text-anchor="middle" fill="#3767A8">5 · push <tspan class="mono">269d5c7</tspan> · aceito</text>
+    </svg>
+  </figure>
+  <p>O passo 2 é a diferença em relação ao <code>.zip</code>. Esta é a resposta real do Git quando o Bruno tenta enviar sem ter o commit da Ana:</p>
+<pre><span class="c">$ git push origin main</span>
+To https://github.com/ana/loja.git
+ <span class="e">! [rejected]        main -> main (fetch first)</span>
+<span class="e">error: failed to push some refs to 'https://github.com/ana/loja.git'</span>
+hint: Updates were rejected because the remote contains work that you do not
+hint: have locally. This is usually caused by another repository pushing to
+hint: the same ref. If you want to integrate the remote changes, use
+hint: 'git pull' before pushing again.</pre>
+  <p>O Bruno faz <code>git pull</code>. Como ele e a Ana mudaram linhas diferentes, o Git combina as duas mudanças sozinho. Essa combinação se chama <strong>merge</strong>:</p>
+<pre><span class="c">$ git pull origin main</span>
+Auto-merging carrinho.js
+<span class="g">Merge made by the 'ort' strategy.</span>
+ carrinho.js | 2 +-
+
+<span class="c">// carrinho.js — agora com as duas mudanças</span>
+function frete(peso) {
+  return peso * 2;                           <span class="c">// da Ana</span>
+}
+function total(itens, peso) {
+  return soma(itens) * 0.9 + frete(peso);    <span class="c">// do Bruno</span>
+}</pre>
+  <p>E se os dois tivessem mudado <em>a mesma linha</em>? O Git não escolhe uma versão por conta própria. Ele para, avisa que há um <strong>conflito de merge</strong> e marca as duas versões no arquivo para que uma pessoa decida:</p>
+<pre><span class="c">$ git pull origin main</span>
+Auto-merging carrinho.js
+<span class="e">CONFLICT (content): Merge conflict in carrinho.js</span>
+<span class="e">Automatic merge failed; fix conflicts and then commit the result.</span>
+
+function frete(peso) {
+<span class="y">&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</span>
+  return peso * 2.5;     <span class="c">// versão do Bruno</span>
+<span class="y">=======</span>
+  return peso * 3;       <span class="c">// versão que já está no GitHub</span>
+<span class="y">&gt;&gt;&gt;&gt;&gt;&gt;&gt; 02a31b0</span>
+}</pre>
+  <p>O conflito parece um problema, mas é a proteção funcionando. A perda silenciosa do <code>.zip</code> vira uma pergunta explícita.</p>
+
+  <h3><span class="fix-label">protege a main</span>Branch e pull request: propor antes de entrar</h3>
+  <p>Com o remoto, nada mais se perde. Mas qualquer um ainda pode mandar um erro direto para a versão oficial, a <code>main</code>. O GitHub resolve isso com o <em>GitHub flow</em>: você cria um <strong>branch</strong> (uma linha de desenvolvimento separada), faz commits nele, abre um <strong>pull request</strong> para propor e discutir a mudança e faz o merge na <code>main</code> quando todos concordam.</p>
+  <figure class="frame">
+    <svg viewBox="0 0 720 176" role="img" aria-labelledby="br-t">
+      <title id="br-t">O branch cupom-10 sai da main, recebe o commit do cupom e volta para a main por um pull request revisado pela Ana</title>
+      <text class="mono" x="24" y="30" font-size="12" fill="#4A5D72">main</text>
+      <line x1="24" y1="50" x2="696" y2="50" stroke="#CBD3DB" stroke-width="2"/>
+      <path d="M240 50 C 290 50, 290 125, 352 125" stroke="#CBD3DB" stroke-width="2" fill="none"/>
+      <path d="M368 125 C 470 125, 480 50, 568 50" stroke="#3767A8" stroke-width="2" fill="none" marker-end="url(#ah-out)"/>
+      <circle cx="100" cy="50" r="7" fill="#FFFFFF" stroke="#263444" stroke-width="2"/>
+      <circle cx="240" cy="50" r="7" fill="#FFFFFF" stroke="#263444" stroke-width="2"/>
+      <circle cx="360" cy="125" r="7" fill="#FFFFFF" stroke="#3767A8" stroke-width="2"/>
+      <circle cx="580" cy="50" r="7" fill="#263444" stroke="#263444" stroke-width="2"/>
+      <text class="mono" x="100" y="78" font-size="11" text-anchor="middle" fill="#4A5D72">f7c3d1f</text>
+      <text class="mono" x="240" y="78" font-size="11" text-anchor="middle" fill="#4A5D72">90ee5fb</text>
+      <text class="mono" x="580" y="30" font-size="11" text-anchor="middle" fill="#4A5D72">merge</text>
+      <text class="mono" x="262" y="122" font-size="12" text-anchor="end" fill="#3767A8">cupom-10</text>
+      <text x="360" y="153" font-size="12" text-anchor="middle" fill="#4A5D72">aplica cupom de 10%</text>
+      <rect x="520" y="96" width="186" height="52" rx="4" fill="#FCFAF7" stroke="#E6D5C1"/>
+      <text x="613" y="117" font-size="12.5" font-weight="600" text-anchor="middle" fill="#5B4630">pull request #1</text>
+      <text x="613" y="136" font-size="12" text-anchor="middle" fill="#5B4630">Ana revisa e aprova</text>
+    </svg>
+  </figure>
+<pre><span class="c"># Bruno trabalha no próprio branch e o publica</span>
+git switch -c cupom-10
+git commit -am "aplica cupom de 10%"
+git push --set-upstream origin cupom-10
+<span class="c"># depois, no GitHub: abrir um pull request de cupom-10 para main</span></pre>
+  <p>No pull request, a Ana vê a diferença linha a linha (aba <em>Files changed</em>), comenta e aprova. Se houver conflito com a <code>main</code>, o botão de merge fica desativado até alguém resolvê-lo.</p>
+
+  <h3>Resumo: cada peça e a falha que ela remove</h3>
+  <table>
+    <thead><tr><th>Falha do <code>.zip</code></th><th>Peça</th><th>Como remove</th></tr></thead>
+    <tbody>
+      <tr><td>C1 · sem registro da mudança</td><td>commit + <code>git log</code></td><td>toda mudança tem autor, data, mensagem e hash, e qualquer versão pode ser recuperada</td></tr>
+      <tr><td>C2 · sem versão oficial</td><td>remoto no GitHub (<code>origin</code>)</td><td>um só repositório que todos clonam e sincronizam com <code>push</code> e <code>pull</code></td></tr>
+      <tr><td>C3 · cópia por cima apaga</td><td>push recusado + merge</td><td>ninguém envia sem integrar o que já está lá, e conflitos viram uma decisão humana</td></tr>
+      <tr><td>erro entra direto na main</td><td>branch + pull request</td><td>a mudança é revisada antes do merge</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- TERMOS -->
+<section style="--sc: var(--c-purple)">
+  <div class="sec-head"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5v15z"/><path d="M6.5 17A2.5 2.5 0 0 0 4 19.5 2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></span>Termos</div>
+  <h2>O vocabulário da lição</h2>
+  <dl class="terms">
+    <div><dt>Controle de versão</dt> <dd>: sistema que registra as mudanças em arquivos ao longo do tempo para recuperar versões específicas depois.<span class="avoid">Evite: “backup” (um backup guarda cópias, não as mudanças entre elas).</span></dd></div>
+    <div><dt>Git</dt> <dd>: sistema de controle de versão distribuído que roda na sua máquina e guarda o histórico na pasta <code>.git</code>.<span class="avoid">Evite: usar “Git” e “GitHub” como sinônimos.</span></dd></div>
+    <div><dt>GitHub</dt> <dd>: serviço que hospeda repositórios Git e acrescenta colaboração, como pull requests, revisão e issues.</dd></div>
+    <div><dt>Distribuído</dt> <dd>: cada clone tem o histórico completo do projeto, não só a versão atual dos arquivos.</dd></div>
+    <div><dt>Repositório</dt> <dd>: os arquivos e pastas de um projeto junto com o histórico de revisões de cada arquivo.<span class="avoid">Evite: “pasta do projeto” (a pasta não tem histórico).</span></dd></div>
+    <div><dt>Commit</dt> <dd>: snapshot do projeto gravado no histórico, com autor, data, mensagem e hash.<span class="avoid">Evite: “salvar” (salvar grava o arquivo no disco; o commit grava uma versão no histórico).</span></dd></div>
+    <div><dt>Hash</dt> <dd>: identificador de 40 caracteres hexadecimais (SHA-1) calculado a partir do conteúdo, como <code>90ee5fb…</code>.</dd></div>
+    <div><dt>Staging area</dt> <dd>: área onde ficam as mudanças escolhidas com <code>git add</code> para o próximo commit. Também chamada de <em>index</em>.</dd></div>
+    <div><dt>Remoto (origin)</dt> <dd>: versão do repositório hospedada em outro lugar. <code>origin</code> é o nome padrão do remoto de onde você clonou.<span class="avoid">Evite: “servidor” (o remoto é um repositório, não a máquina).</span></dd></div>
+    <div><dt>Clone</dt> <dd>: cópia local de um repositório remoto, com todo o histórico.<span class="avoid">Evite: “download” (um download traz só os arquivos).</span></dd></div>
+    <div><dt>Push</dt> <dd>: envio dos commits locais de um branch para o remoto. É recusado se o remoto tiver commits que você ainda não tem.</dd></div>
+    <div><dt>Pull</dt> <dd>: busca dos commits do remoto (<code>fetch</code>) seguida da combinação com os seus (<code>merge</code>).<span class="avoid">Evite: “baixar” (só baixar, sem combinar, é <code>git fetch</code>).</span></dd></div>
+    <div><dt>Merge</dt> <dd>: combinação das mudanças de duas linhas de desenvolvimento num só resultado.</dd></div>
+    <div><dt>Conflito de merge</dt> <dd>: situação em que o Git não consegue combinar sozinho, como duas mudanças diferentes na mesma linha, e pede uma decisão humana.<span class="avoid">Evite: “erro do Git” (é a proteção contra a perda silenciosa).</span></dd></div>
+    <div><dt>Branch</dt> <dd>: linha de desenvolvimento separada, cujos commits não afetam a <code>main</code> até o merge.</dd></div>
+    <div><dt>main</dt> <dd>: nome usual do branch principal, a versão oficial do projeto.</dd></div>
+    <div><dt>Pull request</dt> <dd>: proposta, no GitHub, de fazer o merge das mudanças de um branch em outro, com espaço para discussão e revisão.<span class="avoid">Evite: confundir com <code>git pull</code> (um é um comando local, o outro é uma proposta no GitHub).</span></dd></div>
+  </dl>
+</section>
+
+<!-- CHECK -->
+<section style="--sc: var(--c-blue)">
+  <div class="sec-head"><span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></span>Teste</div>
+  <h2>Aplique a casos novos</h2>
+
+  <div class="q">
+    <p class="ask">1. Carla edita o <code>README.md</code> e Diego edita o <code>carrinho.js</code>, os dois a partir do mesmo commit. Diego faz push primeiro. O que acontece quando Carla faz push?</p>
+    <div class="opts">
+      <button type="button">O push dela substitui o do Diego, porque foi o último.</button>
+      <button type="button" data-right>O push é recusado. Ela faz <code>git pull</code>, o Git combina tudo sozinho e o próximo push é aceito.</button>
+      <button type="button">O GitHub abre um conflito de merge que ela precisa resolver à mão.</button>
+    </div>
+    <p class="why">O remoto recusa porque tem um commit que ela não tem (o do Diego). Como os dois mexeram em arquivos diferentes, o merge do <code>pull</code> é automático. Conflito só aparece quando a mesma linha muda de jeitos diferentes, ou quando alguém apaga um arquivo que outra pessoa editou.</p>
+  </div>
+
+  <div class="q">
+    <p class="ask">2. O desconto parou de funcionar e ninguém sabe desde quando. Qual é o jeito mais direto de descobrir quem mudou a linha e por quê?</p>
+    <div class="opts">
+      <button type="button">Ver a data de modificação do <code>carrinho.js</code> no explorador de arquivos.</button>
+      <button type="button" data-right>Ler o histórico de commits do arquivo (<code>git log</code>), onde cada commit mostra autor, data e mensagem.</button>
+      <button type="button">Fazer <code>git pull</code> para pegar a versão mais nova.</button>
+    </div>
+    <p class="why">A data do arquivo diz só quando ele foi gravado no seu disco pela última vez. O histórico de commits é o registro de cada mudança (a falha C1 resolvida). Com o hash do commit culpado, dá até para voltar àquela versão.</p>
+  </div>
+
+  <div class="q">
+    <p class="ask">3. Ana muda <code>return peso * 2</code> para <code>peso * 3</code>. Bruno, na cópia dele, muda a mesma linha para <code>peso * 2.5</code>. Ana faz push primeiro e Bruno faz pull. O que o Git faz?</p>
+    <div class="opts">
+      <button type="button">Fica com <code>peso * 3</code>, porque esse push chegou primeiro.</button>
+      <button type="button">Fica com <code>peso * 2.5</code>, porque é a versão local do Bruno.</button>
+      <button type="button" data-right>Para com um conflito de merge e marca as duas versões no arquivo para o Bruno decidir.</button>
+    </div>
+    <p class="why">Com duas mudanças diferentes na mesma linha, o Git não consegue escolher com segurança qual manter. Ele interrompe o merge e insere os marcadores <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code>, <code>=======</code> e <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code>. Bruno edita o arquivo, faz o commit e só então pode dar push.</p>
+  </div>
+
+  <div class="q">
+    <p class="ask">4. O notebook da Ana para de funcionar de vez. O que a equipe perde?</p>
+    <div class="opts">
+      <button type="button">Todo o histórico do projeto, porque foi a Ana que criou o repositório.</button>
+      <button type="button" data-right>Só o trabalho que a Ana ainda não tinha enviado com push.</button>
+      <button type="button">Nada, porque o GitHub salva o notebook dela automaticamente.</button>
+    </div>
+    <p class="why">O Git é distribuído: o GitHub e o clone do Bruno têm o histórico completo até o último push. O que estava só no computador da Ana (mudanças sem commit, ou commits sem push) se perde. Por isso vale fazer push com frequência.</p>
+  </div>
+
+  <div class="q">
+    <p class="ask">5. A equipe cresceu para seis pessoas e quer que nenhuma mudança chegue à versão oficial sem outra pessoa olhar. O que usar?</p>
+    <div class="opts">
+      <button type="button">Pedir que todos façam <code>git pull</code> antes de cada push.</button>
+      <button type="button" data-right>Trabalhar em branches e levar cada mudança para a <code>main</code> por um pull request com revisão.</button>
+      <button type="button">Criar um repositório separado para cada pessoa e juntar tudo no fim do mês.</button>
+    </div>
+    <p class="why">O <code>pull</code> evita sobrescrever, mas não garante revisão. O pull request é a proposta de merge: mostra a diferença, permite comentar e aprovar, e só depois a mudança entra na <code>main</code>. Juntar tudo no fim do mês recria o problema do <code>.zip</code>, só que maior.</p>
+  </div>
+</section>
+
+<!-- FONTES -->
+<section style="--sc: var(--c-sand)">
+  <div class="sec-head"><span class="ico"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></span>Fontes</div>
+  <h2>Onde isto foi verificado</h2>
+  <ul class="plain sources">
+    <li><a href="https://git-scm.com/book/en/v2/Getting-Started-About-Version-Control">Pro Git, 1.1: About Version Control</a><span class="next">leia a seguir</span><br><span class="desc">A definição de controle de versão, por que copiar pastas falha e a diferença entre sistemas locais, centralizados e distribuídos.</span></li>
+    <li><a href="https://git-scm.com/book/en/v2/Getting-Started-What-is-Git%3F">Pro Git, 1.3: What is Git?</a><br><span class="desc">Snapshots, hash SHA-1 e os três estados: modificado, preparado e commitado.</span></li>
+    <li><a href="https://git-scm.com/book/en/v2/Git-Basics-Working-with-Remotes">Pro Git, 2.5: Working with Remotes</a><br><span class="desc"><code>origin</code>, <code>fetch</code>, <code>pull</code>, <code>push</code> e por que um push é recusado.</span></li>
+    <li><a href="https://docs.github.com/en/get-started/using-git/about-git">GitHub Docs: About Git</a><br><span class="desc">Repositório, commit, branch e o GitHub flow.</span></li>
+    <li><a href="https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-pull-requests">GitHub Docs: About pull requests</a> e <a href="https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/addressing-merge-conflicts/about-merge-conflicts">About merge conflicts</a><br><span class="desc">O que é um pull request e quando acontece um conflito de merge.</span></li>
+  </ul>
+  <p class="note">As saídas dos comandos vêm do Git 2.56, reproduzindo o cenário da Ana e do Bruno. Só o endereço do remoto foi trocado por um endereço do GitHub.</p>
+</section>
+
+</main>
+
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var buttons = q.querySelectorAll('.opts button');
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        buttons.forEach(function (b) { b.classList.remove('is-right', 'is-wrong'); });
+        var right = q.querySelector('button[data-right]');
+        right.classList.add('is-right');
+        if (btn !== right) { btn.classList.add('is-wrong'); }
+        q.classList.add('answered');
+      });
+    });
+  });
+</script>
+</body>
+</html>

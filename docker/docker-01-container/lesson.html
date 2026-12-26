@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>1. Container · Docker do zero ao avançado</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FFFFFF;--subtle:#F5F7F9;--ink:#1B2632;--body:#263444;--muted:#4A5D72;--faint:#677A8E;
+--line:#E3E8ED;--line2:#CBD3DB;--sand-bg:#FCFAF7;--sand-bd:#E6D5C1;--sand-ink:#5B4630;
+--term:#5A4BD1;--term-bg:#ECEAFB;--ok:#2F8A5B;--ok-bg:#E3F3EA;--no:#B83A31;--no-bg:#FBE6E3;--focus:#3767A8;
+--blue:#3767A8;--amber:#B87A12;--purple:#5A4BD1;--green:#2F8A5B;--teal:#0E7C86;--sand:#8A6A3F;
+--out:#3767A8;--back:#C9A96E;--err:#B83A31;color-scheme:light}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--body);font:400 16.5px/1.65 Onest,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:28px 16px 80px}
+a{color:var(--blue);text-underline-offset:2px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.top{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;font-size:14px;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:12px}
+.top a{color:var(--muted);text-decoration:none}.top a:hover{color:var(--ink)}
+.num{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}
+h1{font:700 clamp(24px,3.4vw,30px)/1.2 Onest,system-ui,sans-serif;letter-spacing:-0.03em;color:var(--ink);margin:28px 0 8px;text-wrap:balance}
+.promise{font-size:18px;color:var(--muted);margin:0 0 24px;text-wrap:pretty}
+h2{font:600 20px/1.3 Onest,system-ui,sans-serif;letter-spacing:-0.03em;color:var(--ink);margin:10px 0 12px;text-wrap:balance}
+h3{font:600 16.5px/1.4 Onest,system-ui,sans-serif;color:var(--ink);margin:22px 0 6px}
+section{margin-top:52px}
+.sh{--c:var(--blue);display:flex;align-items:center;gap:10px;font:600 12px/1 Oxanium,"JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--c)}
+.ic{width:26px;height:26px;border-radius:4px;background:color-mix(in srgb,var(--c) 12%,transparent);display:grid;place-items:center;flex:none}
+.ic svg{width:15px;height:15px;stroke:var(--c);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+p{margin:0 0 14px;text-wrap:pretty}
+ul,ol{padding-left:22px;margin:0 0 14px}li{margin:4px 0}
+strong{font-weight:600;color:var(--ink)}
+code{font:400 .88em "JetBrains Mono",ui-monospace,Consolas,monospace;background:var(--subtle);border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--ink)}
+pre{background:#0F161E;color:#D9DFE5;border-radius:4px;padding:14px 16px;overflow:auto;margin:14px 0 18px;font:400 13.5px/1.6 "JetBrains Mono",ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}
+pre code{background:none;border:0;padding:0;color:inherit;font-size:inherit}
+pre .c{color:#8A9BAD}pre .k{color:#F2C98B}pre .s{color:#9FD8B4}pre .r{color:#F0857B}
+.key{background:var(--sand-bg);border:1px solid var(--sand-bd);border-radius:4px;padding:16px 18px;margin:22px 0}
+.key .kt{color:var(--sand-ink);font-weight:600;margin-bottom:4px;display:block}
+.key p:last-child{margin:0}
+figure{margin:18px 0 22px;border:1px solid var(--line);border-radius:4px;padding:14px;background:var(--bg)}
+figure.map{margin-top:4px}
+svg.d{width:100%;height:auto;display:block}
+.d text{font-family:Onest,system-ui,sans-serif;font-size:13px;fill:var(--body)}
+.d .m{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:11.5px}
+.d .mu{fill:var(--muted)}.d .st{font-weight:600;fill:var(--ink)}
+.d .ht{font-weight:600;fill:var(--sand-ink)}
+.d .et{fill:var(--no)}.d .ot{fill:var(--ok)}.d .bt{fill:var(--blue)}
+.d .b{fill:var(--subtle);stroke:var(--line2)}
+.d .w{fill:var(--bg);stroke:var(--line2)}
+.d .h{fill:var(--sand-bg);stroke:var(--sand-bd)}
+.d .x{fill:var(--no-bg);stroke:var(--no)}
+.d .ok{fill:var(--ok-bg);stroke:var(--ok)}
+.d .g{fill:none;stroke:var(--line2);stroke-dasharray:5 4}
+.d .ao{fill:none;stroke:var(--out);stroke-width:1.6;marker-end:url(#mo)}
+.d .ab{fill:none;stroke:var(--back);stroke-width:1.6;marker-end:url(#mb)}
+.d .ar{fill:none;stroke:var(--err);stroke-width:1.6;marker-end:url(#mr)}
+.d .ln{fill:none;stroke:var(--line2);stroke-width:1.2}
+table{width:100%;border-collapse:collapse;margin:14px 0 18px;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--ink);background:var(--subtle)}
+.fix{list-style:none;padding:0}
+.fix li{border:1px solid var(--line);border-radius:4px;padding:10px 14px;margin:8px 0}
+.fix b{font-weight:600;color:var(--ok)}
+dl.terms{margin:0}
+dl.terms div{padding:10px 0;border-bottom:1px solid var(--line)}
+dl.terms dt{color:var(--term);font-weight:600;display:inline}
+dl.terms dt::after{content:" — ";color:var(--faint);font-weight:400}
+dl.terms dd{display:inline;margin:0}
+dl.terms .avoid{display:block;font-size:14px;color:var(--muted);margin-top:2px}
+.q{margin:0 0 26px}
+.qt{font-weight:500;color:var(--ink);margin-bottom:8px}
+.opt{display:block;width:100%;text-align:left;font:inherit;font-size:15.5px;color:var(--body);background:var(--bg);border:1px solid var(--line2);border-radius:4px;padding:10px 14px;margin:6px 0;cursor:pointer}
+.opt:hover{background:var(--subtle)}
+.q.done .opt{cursor:default}
+.opt.right{background:var(--ok-bg);border-color:var(--ok);color:#1F5E3E}
+.opt.wrong{background:var(--no-bg);border-color:var(--no);color:#8A2A23}
+.why{display:none;font-size:15px;border:1px solid var(--line);background:var(--subtle);border-radius:4px;padding:10px 14px;margin-top:8px}
+.q.done .why{display:block}
+ol.src li{margin:10px 0}
+.next{display:inline-block;font:500 12px/1.6 Onest,sans-serif;color:var(--sand-ink);background:var(--sand-bg);border:1px solid var(--sand-bd);border-radius:4px;padding:0 7px;margin-left:6px;vertical-align:1px}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:56px}
+.pager a{display:block;border:1px solid var(--line2);border-radius:4px;padding:12px 14px;text-decoration:none;color:var(--ink);font-weight:500}
+.pager a:hover{background:var(--subtle)}
+.pager span{display:block;font-size:13px;color:var(--muted);font-weight:400}
+.pager .nx{text-align:right;grid-column:2}
+.idx{list-style:none;padding:0}
+.idx li{margin:8px 0}
+.idx a{display:grid;grid-template-columns:40px 1fr;gap:2px 12px;border:1px solid var(--line2);border-radius:4px;padding:12px 14px;text-decoration:none;color:var(--body)}
+.idx a:hover{background:var(--subtle)}
+.idx .n{font-family:"JetBrains Mono",monospace;color:var(--muted);grid-row:span 2}
+.idx .t{font-weight:600;color:var(--ink)}
+.idx .p{font-size:15px;color:var(--muted)}
+@media (max-width:560px){body{font-size:16px}.pager{grid-template-columns:1fr}.pager .nx{grid-column:1}}
+@media print{.top,.pager{display:none}.why{display:block}.opt[data-ok]{background:var(--ok-bg);border-color:var(--ok)}
+section,figure,.q{break-inside:avoid}pre{white-space:pre-wrap}a{color:var(--ink)}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<marker id="mo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3767A8"/></marker>
+<marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#C9A96E"/></marker>
+<marker id="mr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B83A31"/></marker>
+</defs></svg>
+<main>
+<nav class="top"><a href="../docker-00-indice/lesson.html">Docker do zero ao avançado</a><span>Lição <span class="num">1</span> de <span class="num">10</span> · Iniciante</span></nav>
+<h1>Container: por que “na minha máquina funciona” deixa de ser desculpa</h1>
+<p class="promise">Você vai entender o que é um container, que problema ele resolve e por que ele não é uma máquina virtual pequena.</p>
+<figure class="map">
+<svg class="d" viewBox="0 0 720 250" role="img" aria-label="Um servidor com dois containers, pedidos-api com Node 22 e faturamento com Node 18, sobre o Docker Engine e um kernel Linux compartilhado">
+  <rect class="w" x="1" y="1" width="718" height="248" rx="4"/>
+  <text class="st" x="24" y="27">Servidor (host)</text>
+  <rect class="h" x="24" y="42" width="320" height="86" rx="4"/>
+  <text class="ht" x="44" y="70">Container: pedidos-api</text>
+  <text class="m" x="44" y="93">Node 22 · libs da API</text>
+  <text class="m mu" x="44" y="113">processo isolado</text>
+  <rect class="h" x="376" y="42" width="320" height="86" rx="4"/>
+  <text class="ht" x="396" y="70">Container: faturamento</text>
+  <text class="m" x="396" y="93">Node 18 · libs do faturamento</text>
+  <text class="m mu" x="396" y="113">processo isolado</text>
+  <rect class="b" x="24" y="144" width="672" height="36" rx="4"/>
+  <text x="360" y="167" text-anchor="middle">Docker Engine: cria e gerencia os containers</text>
+  <rect class="b" x="24" y="192" width="672" height="40" rx="4"/>
+  <text x="360" y="217" text-anchor="middle">Kernel Linux, compartilhado por todos os containers</text>
+</svg>
+</figure>
+
+<section>
+<div class="sh" style="--c:var(--blue)"><span class="ic"><svg viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></svg></span><span>Cenário</span></div>
+<h2>Uma API pronta e um servidor que já tem dono</h2>
+<p>Você escreveu a <strong>pedidos-api</strong>, uma API em Node.js que grava pedidos de uma loja. No seu notebook ela roda com o <strong>Node 22</strong> e passa em todos os testes.</p>
+<p>Chegou a hora de colocá-la no servidor da empresa. Esse servidor já roda outro sistema, o <strong>faturamento</strong>, que só funciona com o <strong>Node 18</strong>. O plano parece simples:</p>
+<pre><code><span class="c"># no servidor</span>
+git clone .../pedidos-api && cd pedidos-api
+npm ci
+node src/index.js</code></pre>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--amber)"><span class="ic"><svg viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></span><span>O que quebra</span></div>
+<h2>O código é o mesmo, mas a máquina não é</h2>
+<ol>
+  <li>Você roda <code>node --version</code> no servidor e vê <code>v18</code>. A API foi testada com o 22. Ela sobe, mas agora roda numa versão que nunca foi testada. Qualquer diferença entre as versões vira bug em produção.</li>
+  <li>Você atualiza o Node do servidor para o 22. A pedidos-api funciona, e quem passa a rodar numa versão nunca testada é o <strong>faturamento</strong>.</li>
+  <li>Você volta para o 18 e liga para o time do faturamento. Agora há duas equipes disputando um único programa instalado.</li>
+</ol>
+<figure>
+<svg class="d" viewBox="0 0 720 210" role="img" aria-label="As duas aplicações dependem do único Node instalado no servidor, versão 18; a pedidos-api precisa do 22">
+  <rect class="w" x="1" y="1" width="718" height="208" rx="4"/>
+  <text class="st" x="24" y="27">Servidor, sem containers</text>
+  <rect class="b" x="40" y="42" width="260" height="56" rx="4"/>
+  <text class="st" x="60" y="66">pedidos-api</text>
+  <text class="m mu" x="60" y="86">testada com Node 22</text>
+  <rect class="b" x="420" y="42" width="260" height="56" rx="4"/>
+  <text class="st" x="440" y="66">faturamento</text>
+  <text class="m mu" x="440" y="86">exige Node 18</text>
+  <rect class="x" x="200" y="142" width="320" height="52" rx="4"/>
+  <text class="m" x="360" y="164" text-anchor="middle">/usr/local/bin/node → v18</text>
+  <text class="et" x="360" y="184" text-anchor="middle">um só para a máquina inteira</text>
+  <path class="ar" d="M170 98 L282 140"/>
+  <text class="et" x="60" y="128">precisa do 22</text>
+  <path class="ao" d="M550 98 L438 140"/>
+</svg>
+</figure>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--teal)"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span><span>Por que quebra</span></div>
+<h2>Todos os programas da máquina dividem as mesmas coisas</h2>
+<p>Sem isolamento, todos os programas de uma máquina enxergam <strong>o mesmo sistema de arquivos</strong>: um único <code>/usr/local/bin/node</code> e um único conjunto de bibliotecas do sistema. O último programa instalado prevalece. Os programas também dividem a mesma lista de processos e a mesma rede.</p>
+<p>Por isso existem dois problemas:</p>
+<ul>
+  <li><strong>Conflito:</strong> duas aplicações que precisam de versões diferentes da mesma coisa não cabem na mesma máquina.</li>
+  <li><strong>Diferença entre ambientes:</strong> o que você testou (notebook com Node 22) não é o que roda (servidor com Node 18). “Na minha máquina funciona” é verdade, só que a máquina não é a mesma.</li>
+</ul>
+<p>Para resolver, cada aplicação precisa levar junto os arquivos de que depende e não enxergar os arquivos das outras.</p>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--sand)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r="1"/></svg></span><span>O nome</span></div>
+<h2>Container: um processo comum, rodando isolado</h2>
+<p>Pela documentação do Docker, um <strong>container</strong> é “um processo comum do seu computador, como um servidor Node.js, que roda isolado”. Ele recebe três coisas:</p>
+<table>
+  <tr><th>O container recebe</th><th>O que isso significa</th></tr>
+  <tr><td>O próprio sistema de arquivos</td><td>Enxerga só os arquivos com que foi iniciado: os arquivos do sistema operacional, o Node.js e as bibliotecas dele. Os seus arquivos e os de outros projetos ficam invisíveis.</td></tr>
+  <tr><td>A própria visão do sistema</td><td>Tem a própria lista de processos, as próprias interfaces de rede e o próprio nome de máquina (hostname).</td></tr>
+  <tr><td>Limites</td><td>Você pode limitar quanta memória e CPU ele usa.</td></tr>
+</table>
+<h3>Não é uma máquina virtual</h3>
+<p>Uma máquina virtual (VM) também isola software, mas faz isso fingindo ser um computador inteiro: cada VM dá boot no próprio sistema operacional, com o próprio kernel. O container continua sendo um processo, então <strong>todos os containers de uma máquina compartilham o kernel dela</strong>. Como não há sistema operacional para dar boot, um container sobe em cerca de um segundo.</p>
+<figure>
+<svg class="d" viewBox="0 0 720 262" role="img" aria-label="À esquerda, containers sobre o Docker Engine e um kernel compartilhado; à direita, máquinas virtuais, cada uma com SO e kernel, sobre um hypervisor">
+  <text class="st" x="40" y="24">Containers</text>
+  <rect class="h" x="40" y="40" width="96" height="48" rx="4"/><text class="ht" x="88" y="69" text-anchor="middle">pedidos</text>
+  <rect class="h" x="146" y="40" width="96" height="48" rx="4"/><text class="ht" x="194" y="69" text-anchor="middle">faturamento</text>
+  <rect class="h" x="252" y="40" width="96" height="48" rx="4"/><text class="ht" x="300" y="69" text-anchor="middle">relatórios</text>
+  <rect class="b" x="40" y="96" width="308" height="32" rx="4"/><text x="194" y="117" text-anchor="middle">Docker Engine</text>
+  <rect class="b" x="40" y="136" width="308" height="32" rx="4"/><text x="194" y="157" text-anchor="middle">Kernel do host (compartilhado)</text>
+  <rect class="b" x="40" y="176" width="308" height="32" rx="4"/><text x="194" y="197" text-anchor="middle">Hardware</text>
+  <text class="mu" x="40" y="238">sobe em ~1 s: não há SO para dar boot</text>
+  <text class="st" x="380" y="24">Máquinas virtuais</text>
+  <rect class="b" x="380" y="40" width="96" height="88" rx="4"/><text class="st" x="428" y="64" text-anchor="middle">pedidos</text><text class="m mu" x="428" y="88" text-anchor="middle">SO + kernel</text>
+  <rect class="b" x="486" y="40" width="96" height="88" rx="4"/><text class="st" x="534" y="64" text-anchor="middle">faturamento</text><text class="m mu" x="534" y="88" text-anchor="middle">SO + kernel</text>
+  <rect class="b" x="592" y="40" width="96" height="88" rx="4"/><text class="st" x="640" y="64" text-anchor="middle">relatórios</text><text class="m mu" x="640" y="88" text-anchor="middle">SO + kernel</text>
+  <rect class="b" x="380" y="136" width="308" height="32" rx="4"/><text x="534" y="157" text-anchor="middle">Hypervisor</text>
+  <rect class="b" x="380" y="176" width="308" height="32" rx="4"/><text x="534" y="197" text-anchor="middle">Hardware</text>
+  <text class="mu" x="380" y="238">isolamento mais forte: fronteira do hardware</text>
+</svg>
+</figure>
+<p>A troca existe: o isolamento de uma VM é mais forte. Containers são separados por um kernel compartilhado, e VMs pela fronteira de hardware que o hypervisor cria. Na prática os dois se combinam: servidores na nuvem costumam ser VMs que rodam muitos containers.</p>
+<p>No macOS e no Windows, o Docker Desktop roda os containers Linux dentro de uma pequena VM Linux que ele mesmo gerencia, porque containers Linux precisam de um kernel Linux para compartilhar.</p>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--green)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span><span>A solução</span></div>
+<h2>Cada aplicação no próprio container</h2>
+<p>Você coloca a pedidos-api num container que leva o Node 22 e as bibliotecas dela, e o faturamento num container que leva o Node 18. Os dois rodam no mesmo servidor, sobre o mesmo kernel, sem se enxergar:</p>
+<pre><code>docker run -d --name pedidos -p 3000:3000 pedidos-api
+docker run -d --name faturamento faturamento</code></pre>
+<p>Cada <code>docker run</code> inicia um container a partir de uma <em>imagem</em>, o pacote com os arquivos que ele vai enxergar. A próxima lição explica o que é uma imagem. Por enquanto, veja que parte do problema cada propriedade do container elimina:</p>
+<ul class="fix">
+  <li><b>Sistema de arquivos próprio</b> elimina o conflito de versões: cada container tem o próprio <code>/usr/local/bin/node</code>. Elimina também a diferença entre ambientes, porque os mesmos arquivos rodam no notebook e no servidor.</li>
+  <li><b>Visão própria do sistema</b> elimina a interferência: um container não vê nem mexe nos processos de outro.</li>
+  <li><b>Limites</b> impedem que uma aplicação consuma a memória e a CPU de que a outra precisa. A lição 10 mostra como isso funciona.</li>
+</ul>
+<div class="key"><span class="kt">Ideia-chave</span><p>Um container não é um computador pequeno. É um processo do seu computador que enxerga apenas os arquivos e o pedaço do sistema que você entregou a ele.</p></div>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--purple)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span><span>Termos</span></div>
+<dl class="terms">
+  <div><dt>Container</dt><dd>Processo comum que roda isolado, com o próprio sistema de arquivos, a própria visão do sistema e limites de recursos.<span class="avoid">Evite: “máquina virtual leve”. Um container não tem kernel próprio.</span></dd></div>
+  <div><dt>Host</dt><dd>A máquina, física ou virtual, onde os containers rodam e cujo kernel eles compartilham.</dd></div>
+  <div><dt>Kernel</dt><dd>Núcleo do sistema operacional que gerencia processos, memória, arquivos e rede. Todos os containers de um host usam o mesmo.</dd></div>
+  <div><dt>Máquina virtual (VM)</dt><dd>Computador simulado por um hypervisor, que dá boot no próprio sistema operacional e no próprio kernel.</dd></div>
+  <div><dt>Hypervisor</dt><dd>Software que cria e separa máquinas virtuais sobre o hardware.</dd></div>
+  <div><dt>Docker Engine</dt><dd>Serviço que roda no host e cria, inicia e gerencia os containers a pedido do comando <code>docker</code>.<span class="avoid">Evite: “o Docker” para se referir ao container. O Docker é a ferramenta; o container é o processo.</span></dd></div>
+  <div><dt>Imagem</dt><dd>Pacote com tudo de que um container precisa para iniciar. É o assunto da lição 2.</dd></div>
+</dl>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--blue)"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg></span><span>Teste você</span></div>
+<div class="q"><p class="qt">1. Um servidor precisa rodar um script em Python 3.9 e outro em Python 3.12. O que o container resolve?</p>
+<button class="opt">Instala as duas versões no mesmo <code>/usr/bin</code> e escolhe a certa na hora de rodar.</button>
+<button class="opt" data-ok>Cada script roda no próprio container, com o próprio sistema de arquivos e a própria versão do Python.</button>
+<button class="opt">Cria uma máquina virtual para cada script.</button>
+<div class="why">Cada container enxerga só os arquivos com que foi iniciado. Assim, dois Pythons diferentes nunca disputam o mesmo caminho.</div></div>
+
+<div class="q"><p class="qt">2. Containers compartilham o kernel do host. Como, então, um container Linux roda num Mac?</p>
+<button class="opt">O macOS tem um kernel Linux escondido.</button>
+<button class="opt">O container leva um kernel próprio.</button>
+<button class="opt" data-ok>O Docker Desktop roda uma pequena VM Linux, e os containers compartilham o kernel dela.</button>
+<div class="why">Containers Linux precisam de um kernel Linux para compartilhar. No macOS e no Windows, o Docker Desktop fornece esse kernel por meio de uma VM que ele mesmo gerencia.</div></div>
+
+<div class="q"><p class="qt">3. Você vai executar código enviado por clientes desconhecidos e quer o isolamento mais forte possível entre um cliente e outro. O que usa?</p>
+<button class="opt">Containers, porque são mais rápidos.</button>
+<button class="opt" data-ok>Máquinas virtuais, porque a fronteira é o hardware, e não um kernel compartilhado.</button>
+<button class="opt">Tanto faz: o isolamento é o mesmo.</button>
+<div class="why">O isolamento de uma VM é mais forte. Containers de um mesmo host dividem o kernel, então uma falha no kernel afeta todos. Muitas plataformas combinam os dois e rodam containers dentro de VMs.</div></div>
+
+<div class="q"><p class="qt">4. Por que um container sobe em cerca de um segundo e uma VM demora mais?</p>
+<button class="opt" data-ok>Porque o container é um processo: não há sistema operacional para dar boot.</button>
+<button class="opt">Porque o container guarda o estado da memória entre uma execução e outra.</button>
+<button class="opt">Porque o container não tem sistema de arquivos.</button>
+<div class="why">A VM precisa dar boot num sistema operacional inteiro. O container só inicia um processo isolado sobre um kernel que já está rodando.</div></div>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--sand)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></span><span>Fontes</span></div>
+<ol class="src">
+  <li><a href="https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-container/">What is a container?</a>, Docker Docs. É a definição usada nesta lição, a comparação com VMs e o Docker Desktop no macOS e no Windows. <span class="next">Leia a seguir</span></li>
+  <li><a href="https://docs.docker.com/engine/security/">Docker Engine security</a>, Docker Docs. Mostra como o Docker isola cada container, assunto que a lição 10 aprofunda.</li>
+</ol>
+</section>
+
+<nav class="pager"><a class="nx" href="../docker-02-imagem/lesson.html"><span>Próxima →</span>2. Imagem e camadas</a></nav>
+</main>
+<script>
+document.querySelectorAll('.q').forEach(function(q){
+  q.querySelectorAll('.opt').forEach(function(b){
+    b.addEventListener('click',function(){
+      if(q.classList.contains('done'))return;
+      q.classList.add('done');
+      var ok=b.hasAttribute('data-ok');
+      b.classList.add(ok?'right':'wrong');
+      if(!ok){q.querySelector('.opt[data-ok]').classList.add('right');}
+    });
+  });
+});
+</script>
+</body>
+</html>

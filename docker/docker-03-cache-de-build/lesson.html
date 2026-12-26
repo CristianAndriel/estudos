@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>3. Dockerfile e cache de build · Docker do zero ao avançado</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FFFFFF;--subtle:#F5F7F9;--ink:#1B2632;--body:#263444;--muted:#4A5D72;--faint:#677A8E;
+--line:#E3E8ED;--line2:#CBD3DB;--sand-bg:#FCFAF7;--sand-bd:#E6D5C1;--sand-ink:#5B4630;
+--term:#5A4BD1;--term-bg:#ECEAFB;--ok:#2F8A5B;--ok-bg:#E3F3EA;--no:#B83A31;--no-bg:#FBE6E3;--focus:#3767A8;
+--blue:#3767A8;--amber:#B87A12;--purple:#5A4BD1;--green:#2F8A5B;--teal:#0E7C86;--sand:#8A6A3F;
+--out:#3767A8;--back:#C9A96E;--err:#B83A31;color-scheme:light}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--body);font:400 16.5px/1.65 Onest,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:28px 16px 80px}
+a{color:var(--blue);text-underline-offset:2px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.top{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;font-size:14px;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:12px}
+.top a{color:var(--muted);text-decoration:none}.top a:hover{color:var(--ink)}
+.num{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}
+h1{font:700 clamp(24px,3.4vw,30px)/1.2 Onest,system-ui,sans-serif;letter-spacing:-0.03em;color:var(--ink);margin:28px 0 8px;text-wrap:balance}
+.promise{font-size:18px;color:var(--muted);margin:0 0 24px;text-wrap:pretty}
+h2{font:600 20px/1.3 Onest,system-ui,sans-serif;letter-spacing:-0.03em;color:var(--ink);margin:10px 0 12px;text-wrap:balance}
+h3{font:600 16.5px/1.4 Onest,system-ui,sans-serif;color:var(--ink);margin:22px 0 6px}
+section{margin-top:52px}
+.sh{--c:var(--blue);display:flex;align-items:center;gap:10px;font:600 12px/1 Oxanium,"JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--c)}
+.ic{width:26px;height:26px;border-radius:4px;background:color-mix(in srgb,var(--c) 12%,transparent);display:grid;place-items:center;flex:none}
+.ic svg{width:15px;height:15px;stroke:var(--c);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+p{margin:0 0 14px;text-wrap:pretty}
+ul,ol{padding-left:22px;margin:0 0 14px}li{margin:4px 0}
+strong{font-weight:600;color:var(--ink)}
+code{font:400 .88em "JetBrains Mono",ui-monospace,Consolas,monospace;background:var(--subtle);border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--ink)}
+pre{background:#0F161E;color:#D9DFE5;border-radius:4px;padding:14px 16px;overflow:auto;margin:14px 0 18px;font:400 13.5px/1.6 "JetBrains Mono",ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}
+pre code{background:none;border:0;padding:0;color:inherit;font-size:inherit}
+pre .c{color:#8A9BAD}pre .k{color:#F2C98B}pre .s{color:#9FD8B4}pre .r{color:#F0857B}
+.key{background:var(--sand-bg);border:1px solid var(--sand-bd);border-radius:4px;padding:16px 18px;margin:22px 0}
+.key .kt{color:var(--sand-ink);font-weight:600;margin-bottom:4px;display:block}
+.key p:last-child{margin:0}
+figure{margin:18px 0 22px;border:1px solid var(--line);border-radius:4px;padding:14px;background:var(--bg)}
+figure.map{margin-top:4px}
+svg.d{width:100%;height:auto;display:block}
+.d text{font-family:Onest,system-ui,sans-serif;font-size:13px;fill:var(--body)}
+.d .m{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:11.5px}
+.d .mu{fill:var(--muted)}.d .st{font-weight:600;fill:var(--ink)}
+.d .ht{font-weight:600;fill:var(--sand-ink)}
+.d .et{fill:var(--no)}.d .ot{fill:var(--ok)}.d .bt{fill:var(--blue)}
+.d .b{fill:var(--subtle);stroke:var(--line2)}
+.d .w{fill:var(--bg);stroke:var(--line2)}
+.d .h{fill:var(--sand-bg);stroke:var(--sand-bd)}
+.d .x{fill:var(--no-bg);stroke:var(--no)}
+.d .ok{fill:var(--ok-bg);stroke:var(--ok)}
+.d .g{fill:none;stroke:var(--line2);stroke-dasharray:5 4}
+.d .ao{fill:none;stroke:var(--out);stroke-width:1.6;marker-end:url(#mo)}
+.d .ab{fill:none;stroke:var(--back);stroke-width:1.6;marker-end:url(#mb)}
+.d .ar{fill:none;stroke:var(--err);stroke-width:1.6;marker-end:url(#mr)}
+.d .ln{fill:none;stroke:var(--line2);stroke-width:1.2}
+table{width:100%;border-collapse:collapse;margin:14px 0 18px;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--ink);background:var(--subtle)}
+.fix{list-style:none;padding:0}
+.fix li{border:1px solid var(--line);border-radius:4px;padding:10px 14px;margin:8px 0}
+.fix b{font-weight:600;color:var(--ok)}
+dl.terms{margin:0}
+dl.terms div{padding:10px 0;border-bottom:1px solid var(--line)}
+dl.terms dt{color:var(--term);font-weight:600;display:inline}
+dl.terms dt::after{content:" — ";color:var(--faint);font-weight:400}
+dl.terms dd{display:inline;margin:0}
+dl.terms .avoid{display:block;font-size:14px;color:var(--muted);margin-top:2px}
+.q{margin:0 0 26px}
+.qt{font-weight:500;color:var(--ink);margin-bottom:8px}
+.opt{display:block;width:100%;text-align:left;font:inherit;font-size:15.5px;color:var(--body);background:var(--bg);border:1px solid var(--line2);border-radius:4px;padding:10px 14px;margin:6px 0;cursor:pointer}
+.opt:hover{background:var(--subtle)}
+.q.done .opt{cursor:default}
+.opt.right{background:var(--ok-bg);border-color:var(--ok);color:#1F5E3E}
+.opt.wrong{background:var(--no-bg);border-color:var(--no);color:#8A2A23}
+.why{display:none;font-size:15px;border:1px solid var(--line);background:var(--subtle);border-radius:4px;padding:10px 14px;margin-top:8px}
+.q.done .why{display:block}
+ol.src li{margin:10px 0}
+.next{display:inline-block;font:500 12px/1.6 Onest,sans-serif;color:var(--sand-ink);background:var(--sand-bg);border:1px solid var(--sand-bd);border-radius:4px;padding:0 7px;margin-left:6px;vertical-align:1px}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:56px}
+.pager a{display:block;border:1px solid var(--line2);border-radius:4px;padding:12px 14px;text-decoration:none;color:var(--ink);font-weight:500}
+.pager a:hover{background:var(--subtle)}
+.pager span{display:block;font-size:13px;color:var(--muted);font-weight:400}
+.pager .nx{text-align:right;grid-column:2}
+.idx{list-style:none;padding:0}
+.idx li{margin:8px 0}
+.idx a{display:grid;grid-template-columns:40px 1fr;gap:2px 12px;border:1px solid var(--line2);border-radius:4px;padding:12px 14px;text-decoration:none;color:var(--body)}
+.idx a:hover{background:var(--subtle)}
+.idx .n{font-family:"JetBrains Mono",monospace;color:var(--muted);grid-row:span 2}
+.idx .t{font-weight:600;color:var(--ink)}
+.idx .p{font-size:15px;color:var(--muted)}
+@media (max-width:560px){body{font-size:16px}.pager{grid-template-columns:1fr}.pager .nx{grid-column:1}}
+@media print{.top,.pager{display:none}.why{display:block}.opt[data-ok]{background:var(--ok-bg);border-color:var(--ok)}
+section,figure,.q{break-inside:avoid}pre{white-space:pre-wrap}a{color:var(--ink)}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<marker id="mo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3767A8"/></marker>
+<marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#C9A96E"/></marker>
+<marker id="mr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B83A31"/></marker>
+</defs></svg>
+<main>
+<nav class="top"><a href="../docker-00-indice/lesson.html">Docker do zero ao avançado</a><span>Lição <span class="num">3</span> de <span class="num">10</span> · Iniciante</span></nav>
+<h1>Dockerfile e cache de build: por que a ordem das linhas decide se o build leva 40 segundos ou menos de um</h1>
+<p class="promise">Você vai escrever o Dockerfile da pedidos-api e entender quando o Docker reaproveita uma camada e quando é obrigado a refazer tudo o que vem depois.</p>
+<figure class="map">
+<svg class="d" viewBox="0 0 720 152" role="img" aria-label="O Dockerfile e o código entram no docker build, que consulta o cache de camadas e produz a imagem pedidos-api">
+  <rect class="b" x="24" y="20" width="150" height="44" rx="4"/><text class="st" x="99" y="47" text-anchor="middle">Dockerfile</text>
+  <rect class="b" x="24" y="88" width="150" height="44" rx="4"/><text class="m" x="99" y="114" text-anchor="middle">código (src/)</text>
+  <rect class="b" x="262" y="20" width="170" height="44" rx="4"/><text class="m" x="347" y="47" text-anchor="middle">docker build</text>
+  <rect class="h" x="262" y="94" width="170" height="44" rx="4"/><text class="ht" x="347" y="121" text-anchor="middle">cache de camadas</text>
+  <rect class="b" x="520" y="20" width="176" height="44" rx="4"/><text class="st" x="608" y="47" text-anchor="middle">imagem pedidos-api</text>
+  <path class="ao" d="M174 42 L258 42"/>
+  <path class="ao" d="M174 106 L258 56"/>
+  <path class="ao" d="M332 64 L332 90"/>
+  <path class="ab" d="M362 94 L362 68"/>
+  <path class="ao" d="M432 42 L516 42"/>
+</svg>
+</figure>
+
+<section>
+<div class="sh" style="--c:var(--blue)"><span class="ic"><svg viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></svg></span><span>Cenário</span></div>
+<h2>A receita da imagem</h2>
+<p>Na lição 2 você viu que um container parte de uma imagem. A imagem da pedidos-api se constrói a partir de um <strong>Dockerfile</strong>: um arquivo de texto chamado exatamente <code>Dockerfile</code>, sem extensão, com uma instrução por linha. O Docker executa as instruções de cima para baixo, e o resultado é uma imagem.</p>
+<p>O projeto tem <code>package.json</code>, <code>package-lock.json</code> e a pasta <code>src/</code>. O primeiro Dockerfile fica assim:</p>
+<pre><code><span class="k">FROM</span> node:22
+<span class="k">WORKDIR</span> /usr/local/app
+<span class="k">COPY</span> . ./
+<span class="k">RUN</span> npm ci
+<span class="k">EXPOSE</span> 3000
+<span class="k">CMD</span> [<span class="s">"node"</span>, <span class="s">"src/index.js"</span>]</code></pre>
+<table>
+  <tr><th>Instrução</th><th>O que faz</th></tr>
+  <tr><td><code>FROM</code></td><td>Escolhe a imagem base. Todo Dockerfile começa com uma.</td></tr>
+  <tr><td><code>WORKDIR</code></td><td>Define a pasta onde as instruções seguintes trabalham e a cria se ela não existir.</td></tr>
+  <tr><td><code>COPY</code></td><td>Copia arquivos do projeto para dentro da imagem.</td></tr>
+  <tr><td><code>RUN</code></td><td>Executa um comando <em>durante o build</em>. O resultado fica gravado na imagem.</td></tr>
+  <tr><td><code>EXPOSE</code></td><td>Registra a porta em que a aplicação escuta. É só documentação: não publica a porta.</td></tr>
+  <tr><td><code>CMD</code></td><td>Comando padrão que o container roda <em>toda vez que inicia</em>. Na forma com colchetes, o Docker roda o <code>node</code> diretamente, sem shell, e a aplicação recebe os sinais de parada.</td></tr>
+</table>
+<p>Você constrói com <code>docker build -t pedidos-api .</code> e começa a trabalhar.</p>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--amber)"><span class="ic"><svg viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></span><span>O que quebra</span></div>
+<h2>Uma linha editada, quarenta segundos de espera</h2>
+<p>Você muda uma única linha em <code>src/rotas/pedidos.js</code> e roda o build de novo. O Docker refaz o <code>npm ci</code> inteiro, mesmo que nenhuma dependência tenha mudado. No exemplo da documentação do Docker, que usa exatamente esse Dockerfile, essa reconstrução levou cerca de <span class="num">40 s</span>. Com vinte ajustes por dia, são mais de <span class="num">13</span> minutos parado olhando o terminal.</p>
+<figure>
+<svg class="d" viewBox="0 0 720 286" role="img" aria-label="Depois de editar o código, FROM e WORKDIR vêm do cache; COPY muda e tudo depois dele é refeito, inclusive o npm ci">
+  <text class="st" x="24" y="22">docker build depois de editar src/rotas/pedidos.js</text>
+  <rect class="ok" x="24" y="38" width="440" height="32" rx="4"/><text class="m" x="40" y="58">FROM node:22</text><text class="ot" x="484" y="58">CACHED</text>
+  <rect class="ok" x="24" y="78" width="440" height="32" rx="4"/><text class="m" x="40" y="98">WORKDIR /usr/local/app</text><text class="ot" x="484" y="98">CACHED</text>
+  <rect class="x" x="24" y="118" width="440" height="32" rx="4"/><text class="m" x="40" y="138">COPY . ./</text><text class="et" x="484" y="138">entrada mudou</text>
+  <rect class="x" x="24" y="158" width="440" height="32" rx="4"/><text class="m" x="40" y="178">RUN npm ci</text><text class="et" x="484" y="178">refeito: ~40 s</text>
+  <rect class="x" x="24" y="198" width="440" height="32" rx="4"/><text class="m" x="40" y="218">EXPOSE 3000</text><text class="et" x="484" y="218">refeito</text>
+  <rect class="x" x="24" y="238" width="440" height="32" rx="4"/><text class="m" x="40" y="258">CMD ["node", "src/index.js"]</text><text class="et" x="484" y="258">refeito</text>
+</svg>
+</figure>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--teal)"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span><span>Por que quebra</span></div>
+<h2>Uma mudança derruba tudo o que vem depois dela</h2>
+<p>Cada instrução que altera arquivos vira uma camada, e cada camada é construída sobre a anterior. Para decidir se pode reaproveitar uma camada, o Docker compara as <strong>entradas</strong> do passo:</p>
+<ul>
+  <li>No <code>COPY</code>, as entradas são os arquivos copiados, verificados pelo conteúdo e por metadados como permissões.</li>
+  <li>No <code>RUN</code>, a entrada é o <strong>texto do comando</strong>.</li>
+</ul>
+<p>Se nada mudou, o passo sai do cache. Se algo mudou, a regra é dura: “quando um passo é refeito, todos os passos depois dele são refeitos também”. Eles são refeitos mesmo que fossem produzir exatamente o mesmo resultado.</p>
+<p>O <code>COPY . ./</code> copia o projeto inteiro, inclusive o <code>src/</code>. Ao editar o código, a entrada desse passo muda. O <code>npm ci</code> vem logo depois, então é refeito, embora o <code>package.json</code> seja o mesmo. O problema não está no <code>npm ci</code>: está em ele <em>depender</em> de arquivos que não usa.</p>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--sand)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r="1"/></svg></span><span>O nome</span></div>
+<h2>Cache de build</h2>
+<p>O <strong>cache de build</strong> é o conjunto de camadas de builds anteriores que o Docker reaproveita quando as entradas de um passo não mudaram. A ordem das instruções no Dockerfile decide quanto dele você aproveita.</p>
+<p>Há uma pegadinha no sentido contrário. Como o Docker compara só o texto de um <code>RUN</code>, um passo em cache não percebe mudanças externas. Um <code>RUN apt-get update</code> que não mudou de texto continua vindo do cache, mesmo que existam pacotes novos no repositório. Para forçar a reconstrução, use <code>docker build --no-cache</code>.</p>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--green)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span><span>A solução</span></div>
+<h2>Ordene do que muda menos para o que muda mais</h2>
+<p>A documentação recomenda esta ordem: primeiro a imagem base e as ferramentas do sistema, depois os manifestos de dependências e a instalação, e por último o código-fonte.</p>
+<pre><code><span class="k">FROM</span> node:22
+<span class="k">WORKDIR</span> /usr/local/app
+<span class="k">COPY</span> package.json package-lock.json ./
+<span class="k">RUN</span> npm ci
+<span class="k">COPY</span> src ./src
+<span class="k">EXPOSE</span> 3000
+<span class="k">CMD</span> [<span class="s">"node"</span>, <span class="s">"src/index.js"</span>]</code></pre>
+<figure>
+<svg class="d" viewBox="0 0 720 326" role="img" aria-label="Com a nova ordem, só o COPY do src e os passos seguintes são refeitos; o npm ci vem do cache">
+  <text class="st" x="24" y="22">o mesmo build, com a nova ordem</text>
+  <rect class="ok" x="24" y="38" width="440" height="32" rx="4"/><text class="m" x="40" y="58">FROM node:22</text><text class="ot" x="484" y="58">CACHED</text>
+  <rect class="ok" x="24" y="78" width="440" height="32" rx="4"/><text class="m" x="40" y="98">WORKDIR /usr/local/app</text><text class="ot" x="484" y="98">CACHED</text>
+  <rect class="ok" x="24" y="118" width="440" height="32" rx="4"/><text class="m" x="40" y="138">COPY package.json package-lock.json ./</text><text class="ot" x="484" y="138">CACHED</text>
+  <rect class="ok" x="24" y="158" width="440" height="32" rx="4"/><text class="m" x="40" y="178">RUN npm ci</text><text class="ot" x="484" y="178">CACHED</text>
+  <rect class="x" x="24" y="198" width="440" height="32" rx="4"/><text class="m" x="40" y="218">COPY src ./src</text><text class="et" x="484" y="218">entrada mudou</text>
+  <rect class="x" x="24" y="238" width="440" height="32" rx="4"/><text class="m" x="40" y="258">EXPOSE 3000</text><text class="et" x="484" y="258">refeito</text>
+  <rect class="x" x="24" y="278" width="440" height="32" rx="4"/><text class="m" x="40" y="298">CMD ["node", "src/index.js"]</text><text class="et" x="484" y="298">refeito</text>
+</svg>
+</figure>
+<ul class="fix">
+  <li><b>Copiar só os manifestos antes do <code>npm ci</code></b> elimina a dependência falsa: o <code>npm ci</code> agora depende apenas do <code>package.json</code> e do <code>package-lock.json</code>.</li>
+  <li><b>Copiar o código por último</b> limita o estrago: uma edição só refaz os passos baratos do fim. No exemplo da documentação, o build caiu de cerca de <span class="num">40 s</span> para <span class="num">menos de 1 s</span>.</li>
+  <li><b>Um arquivo <code>.dockerignore</code></b> com <code>node_modules</code> funciona como o <code>.gitignore</code>. Ele impede que arquivos da sua máquina entrem no build e invalidem camadas sem motivo.</li>
+</ul>
+<div class="key"><span class="kt">Ideia-chave</span><p>Um passo é refeito quando suas entradas mudam, e todo passo depois dele é refeito junto. Coloque no topo o que muda pouco e no fim o que muda sempre.</p></div>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--purple)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span><span>Termos</span></div>
+<dl class="terms">
+  <div><dt>Dockerfile</dt><dd>Arquivo de texto com as instruções, executadas de cima para baixo, que constroem uma imagem.</dd></div>
+  <div><dt>Instrução</dt><dd>Cada linha do Dockerfile (<code>FROM</code>, <code>COPY</code>, <code>RUN</code>…), escrita em maiúsculas.</dd></div>
+  <div><dt>Build</dt><dd>Processo de executar um Dockerfile e produzir uma imagem, disparado por <code>docker build</code>.</dd></div>
+  <div><dt>Cache de build</dt><dd>Camadas de builds anteriores que o Docker reaproveita quando as entradas de um passo não mudaram.</dd></div>
+  <div><dt>Invalidação</dt><dd>Quando o cache de um passo deixa de valer porque suas entradas mudaram, o que obriga a refazer esse passo e todos os seguintes.<span class="avoid">Evite: “o cache quebrou”. O cache está fazendo o que deve; quem mudou foi a entrada.</span></dd></div>
+  <div><dt>Contexto de build</dt><dd>Conjunto de arquivos que o build pode copiar, normalmente a pasta indicada no fim de <code>docker build</code> (o <code>.</code>).</dd></div>
+  <div><dt>.dockerignore</dt><dd>Lista de arquivos que ficam fora do contexto de build, no mesmo formato do <code>.gitignore</code>.</dd></div>
+</dl>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--blue)"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg></span><span>Teste você</span></div>
+<div class="q"><p class="qt">1. Uma API em Python tem <code>COPY . .</code> seguido de <code>RUN pip install -r requirements.txt</code>. Toda edição no código reinstala as dependências. Como corrigir?</p>
+<button class="opt">Trocar <code>COPY</code> por <code>ADD</code>.</button>
+<button class="opt" data-ok>Copiar só o <code>requirements.txt</code>, rodar o <code>pip install</code> e só então copiar o resto do código.</button>
+<button class="opt">Rodar sempre com <code>--no-cache</code>.</button>
+<div class="why">É o mesmo problema da pedidos-api em outra linguagem. A instalação precisa depender só do manifesto de dependências, e o código vem depois.</div></div>
+
+<div class="q"><p class="qt">2. No Dockerfile corrigido, você adiciona um pacote novo ao <code>package.json</code>. Quais passos são refeitos?</p>
+<button class="opt">Só o <code>RUN npm ci</code>.</button>
+<button class="opt" data-ok>O <code>COPY</code> dos manifestos e tudo depois dele: <code>npm ci</code>, <code>COPY src</code>, <code>EXPOSE</code> e <code>CMD</code>.</button>
+<button class="opt">Todos, inclusive o <code>FROM</code>.</button>
+<div class="why">A entrada do <code>COPY package.json…</code> mudou, então esse passo e todos os seguintes são refeitos. O que vem antes dele continua no cache.</div></div>
+
+<div class="q"><p class="qt">3. Um Dockerfile tem <code>RUN apt-get update &amp;&amp; apt-get install -y curl</code>, em cache há meses. Saiu uma correção de segurança do <code>curl</code>. Um build comum a instala?</p>
+<button class="opt">Sim, o <code>apt-get update</code> sempre busca a versão nova.</button>
+<button class="opt" data-ok>Não. O texto do comando não mudou, então o passo vem do cache. É preciso <code>--no-cache</code> ou mudar o passo.</button>
+<div class="why">O Docker compara o texto do <code>RUN</code>, não o que o comando baixaria hoje.</div></div>
+
+<div class="q"><p class="qt">4. O Dockerfile tem <code>EXPOSE 3000</code>. Você roda <code>docker run pedidos-api</code> e não consegue abrir <code>localhost:3000</code>. Por quê?</p>
+<button class="opt">A aplicação não está escutando na porta 3000.</button>
+<button class="opt" data-ok><code>EXPOSE</code> é só documentação. Para publicar a porta, é preciso <code>-p 3000:3000</code>.</button>
+<button class="opt">Falta um <code>RUN</code> para abrir a porta.</button>
+<div class="why"><code>EXPOSE</code> registra a porta, mas não a publica. A lição 5 mostra o que <code>-p</code> faz.</div></div>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--sand)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></span><span>Fontes</span></div>
+<ol class="src">
+  <li><a href="https://docs.docker.com/get-started/docker-concepts/building-images/using-the-build-cache/">How image layers and the build cache work</a>, Docker Docs: regras do cache, a ordem recomendada e o exemplo em Node.js com as medidas de tempo. <span class="next">Leia a seguir</span></li>
+  <li><a href="https://docs.docker.com/get-started/docker-concepts/building-images/writing-a-dockerfile/">Write your first Dockerfile</a>, Docker Docs: as instruções, a forma com colchetes do <code>CMD</code> e o <code>.dockerignore</code>.</li>
+  <li><a href="https://docs.docker.com/build/cache/">Docker build cache</a>, Docker Docs: a regra de invalidação em cascata.</li>
+</ol>
+</section>
+
+<nav class="pager"><a href="../docker-02-imagem/lesson.html"><span>← Anterior</span>2. Imagem e camadas</a><a class="nx" href="../docker-04-volumes/lesson.html"><span>Próxima →</span>4. Volumes</a></nav>
+</main>
+<script>
+document.querySelectorAll('.q').forEach(function(q){
+  q.querySelectorAll('.opt').forEach(function(b){
+    b.addEventListener('click',function(){
+      if(q.classList.contains('done'))return;
+      q.classList.add('done');
+      var ok=b.hasAttribute('data-ok');
+      b.classList.add(ok?'right':'wrong');
+      if(!ok){q.querySelector('.opt[data-ok]').classList.add('right');}
+    });
+  });
+});
+</script>
+</body>
+</html>

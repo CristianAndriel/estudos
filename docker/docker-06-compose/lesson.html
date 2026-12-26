@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>6. Docker Compose · Docker do zero ao avançado</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FFFFFF;--subtle:#F5F7F9;--ink:#1B2632;--body:#263444;--muted:#4A5D72;--faint:#677A8E;
+--line:#E3E8ED;--line2:#CBD3DB;--sand-bg:#FCFAF7;--sand-bd:#E6D5C1;--sand-ink:#5B4630;
+--term:#5A4BD1;--term-bg:#ECEAFB;--ok:#2F8A5B;--ok-bg:#E3F3EA;--no:#B83A31;--no-bg:#FBE6E3;--focus:#3767A8;
+--blue:#3767A8;--amber:#B87A12;--purple:#5A4BD1;--green:#2F8A5B;--teal:#0E7C86;--sand:#8A6A3F;
+--out:#3767A8;--back:#C9A96E;--err:#B83A31;color-scheme:light}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--body);font:400 16.5px/1.65 Onest,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:28px 16px 80px}
+a{color:var(--blue);text-underline-offset:2px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.top{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;font-size:14px;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:12px}
+.top a{color:var(--muted);text-decoration:none}.top a:hover{color:var(--ink)}
+.num{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}
+h1{font:700 clamp(24px,3.4vw,30px)/1.2 Onest,system-ui,sans-serif;letter-spacing:-0.03em;color:var(--ink);margin:28px 0 8px;text-wrap:balance}
+.promise{font-size:18px;color:var(--muted);margin:0 0 24px;text-wrap:pretty}
+h2{font:600 20px/1.3 Onest,system-ui,sans-serif;letter-spacing:-0.03em;color:var(--ink);margin:10px 0 12px;text-wrap:balance}
+h3{font:600 16.5px/1.4 Onest,system-ui,sans-serif;color:var(--ink);margin:22px 0 6px}
+section{margin-top:52px}
+.sh{--c:var(--blue);display:flex;align-items:center;gap:10px;font:600 12px/1 Oxanium,"JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--c)}
+.ic{width:26px;height:26px;border-radius:4px;background:color-mix(in srgb,var(--c) 12%,transparent);display:grid;place-items:center;flex:none}
+.ic svg{width:15px;height:15px;stroke:var(--c);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+p{margin:0 0 14px;text-wrap:pretty}
+ul,ol{padding-left:22px;margin:0 0 14px}li{margin:4px 0}
+strong{font-weight:600;color:var(--ink)}
+code{font:400 .88em "JetBrains Mono",ui-monospace,Consolas,monospace;background:var(--subtle);border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--ink)}
+pre{background:#0F161E;color:#D9DFE5;border-radius:4px;padding:14px 16px;overflow:auto;margin:14px 0 18px;font:400 13.5px/1.6 "JetBrains Mono",ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}
+pre code{background:none;border:0;padding:0;color:inherit;font-size:inherit}
+pre .c{color:#8A9BAD}pre .k{color:#F2C98B}pre .s{color:#9FD8B4}pre .r{color:#F0857B}
+.key{background:var(--sand-bg);border:1px solid var(--sand-bd);border-radius:4px;padding:16px 18px;margin:22px 0}
+.key .kt{color:var(--sand-ink);font-weight:600;margin-bottom:4px;display:block}
+.key p:last-child{margin:0}
+figure{margin:18px 0 22px;border:1px solid var(--line);border-radius:4px;padding:14px;background:var(--bg)}
+figure.map{margin-top:4px}
+svg.d{width:100%;height:auto;display:block}
+.d text{font-family:Onest,system-ui,sans-serif;font-size:13px;fill:var(--body)}
+.d .m{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:11.5px}
+.d .mu{fill:var(--muted)}.d .st{font-weight:600;fill:var(--ink)}
+.d .ht{font-weight:600;fill:var(--sand-ink)}
+.d .et{fill:var(--no)}.d .ot{fill:var(--ok)}.d .bt{fill:var(--blue)}
+.d .b{fill:var(--subtle);stroke:var(--line2)}
+.d .w{fill:var(--bg);stroke:var(--line2)}
+.d .h{fill:var(--sand-bg);stroke:var(--sand-bd)}
+.d .x{fill:var(--no-bg);stroke:var(--no)}
+.d .ok{fill:var(--ok-bg);stroke:var(--ok)}
+.d .g{fill:none;stroke:var(--line2);stroke-dasharray:5 4}
+.d .ao{fill:none;stroke:var(--out);stroke-width:1.6;marker-end:url(#mo)}
+.d .ab{fill:none;stroke:var(--back);stroke-width:1.6;marker-end:url(#mb)}
+.d .ar{fill:none;stroke:var(--err);stroke-width:1.6;marker-end:url(#mr)}
+.d .ln{fill:none;stroke:var(--line2);stroke-width:1.2}
+table{width:100%;border-collapse:collapse;margin:14px 0 18px;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--ink);background:var(--subtle)}
+.fix{list-style:none;padding:0}
+.fix li{border:1px solid var(--line);border-radius:4px;padding:10px 14px;margin:8px 0}
+.fix b{font-weight:600;color:var(--ok)}
+dl.terms{margin:0}
+dl.terms div{padding:10px 0;border-bottom:1px solid var(--line)}
+dl.terms dt{color:var(--term);font-weight:600;display:inline}
+dl.terms dt::after{content:" — ";color:var(--faint);font-weight:400}
+dl.terms dd{display:inline;margin:0}
+dl.terms .avoid{display:block;font-size:14px;color:var(--muted);margin-top:2px}
+.q{margin:0 0 26px}
+.qt{font-weight:500;color:var(--ink);margin-bottom:8px}
+.opt{display:block;width:100%;text-align:left;font:inherit;font-size:15.5px;color:var(--body);background:var(--bg);border:1px solid var(--line2);border-radius:4px;padding:10px 14px;margin:6px 0;cursor:pointer}
+.opt:hover{background:var(--subtle)}
+.q.done .opt{cursor:default}
+.opt.right{background:var(--ok-bg);border-color:var(--ok);color:#1F5E3E}
+.opt.wrong{background:var(--no-bg);border-color:var(--no);color:#8A2A23}
+.why{display:none;font-size:15px;border:1px solid var(--line);background:var(--subtle);border-radius:4px;padding:10px 14px;margin-top:8px}
+.q.done .why{display:block}
+ol.src li{margin:10px 0}
+.next{display:inline-block;font:500 12px/1.6 Onest,sans-serif;color:var(--sand-ink);background:var(--sand-bg);border:1px solid var(--sand-bd);border-radius:4px;padding:0 7px;margin-left:6px;vertical-align:1px}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:56px}
+.pager a{display:block;border:1px solid var(--line2);border-radius:4px;padding:12px 14px;text-decoration:none;color:var(--ink);font-weight:500}
+.pager a:hover{background:var(--subtle)}
+.pager span{display:block;font-size:13px;color:var(--muted);font-weight:400}
+.pager .nx{text-align:right;grid-column:2}
+.idx{list-style:none;padding:0}
+.idx li{margin:8px 0}
+.idx a{display:grid;grid-template-columns:40px 1fr;gap:2px 12px;border:1px solid var(--line2);border-radius:4px;padding:12px 14px;text-decoration:none;color:var(--body)}
+.idx a:hover{background:var(--subtle)}
+.idx .n{font-family:"JetBrains Mono",monospace;color:var(--muted);grid-row:span 2}
+.idx .t{font-weight:600;color:var(--ink)}
+.idx .p{font-size:15px;color:var(--muted)}
+@media (max-width:560px){body{font-size:16px}.pager{grid-template-columns:1fr}.pager .nx{grid-column:1}}
+@media print{.top,.pager{display:none}.why{display:block}.opt[data-ok]{background:var(--ok-bg);border-color:var(--ok)}
+section,figure,.q{break-inside:avoid}pre{white-space:pre-wrap}a{color:var(--ink)}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<marker id="mo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3767A8"/></marker>
+<marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#C9A96E"/></marker>
+<marker id="mr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B83A31"/></marker>
+</defs></svg>
+<main>
+<nav class="top"><a href="../docker-00-indice/lesson.html">Docker do zero ao avançado</a><span>Lição <span class="num">6</span> de <span class="num">10</span> · Intermediário</span></nav>
+<h1>Docker Compose: a aplicação inteira descrita num arquivo, e não espalhada em comandos</h1>
+<p class="promise">Você vai trocar quatro comandos longos, que precisam ser digitados na ordem certa, por um compose.yaml e um único docker compose up que espera o banco ficar pronto.</p>
+<figure class="map">
+<svg class="d" viewBox="0 0 720 214" role="img" aria-label="O compose.yaml é lido pelo docker compose up, que cria a rede pedidos_default, o volume dados-pedidos e os serviços api e db">
+  <rect class="h" x="24" y="82" width="150" height="50" rx="4"/><text class="ht" x="99" y="112" text-anchor="middle">compose.yaml</text>
+  <rect class="b" x="236" y="82" width="174" height="50" rx="4"/><text class="m" x="323" y="112" text-anchor="middle">docker compose up</text>
+  <rect class="b" x="478" y="12" width="218" height="40" rx="4"/><text class="m" x="494" y="37">rede pedidos_default</text>
+  <rect class="b" x="478" y="62" width="218" height="40" rx="4"/><text class="m" x="494" y="87">volume dados-pedidos</text>
+  <rect class="b" x="478" y="112" width="218" height="40" rx="4"/><text class="m" x="494" y="137">serviço api</text>
+  <rect class="b" x="478" y="162" width="218" height="40" rx="4"/><text class="m" x="494" y="187">serviço db</text>
+  <path class="ao" d="M174 107 L232 107"/>
+  <path class="ao" d="M410 107 L474 34"/>
+  <path class="ao" d="M410 107 L474 84"/>
+  <path class="ao" d="M410 107 L474 130"/>
+  <path class="ao" d="M410 107 L474 180"/>
+</svg>
+</figure>
+
+<section>
+<div class="sh" style="--c:var(--blue)"><span class="ic"><svg viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></svg></span><span>Cenário</span></div>
+<h2>Uma pessoa nova no time precisa subir a aplicação</h2>
+<p>Juntando as lições 3 a 5, subir a pedidos-api na sua máquina exige estes comandos, nesta ordem:</p>
+<pre><code>docker network create pedidos-net
+docker volume create dados-pedidos
+docker run -d --name db --network pedidos-net \
+  -e POSTGRES_PASSWORD=segredo \
+  --mount type=volume,src=dados-pedidos,dst=/var/lib/postgresql postgres:18
+docker build -t pedidos-api .
+docker run -d --name api --network pedidos-net -p 3000:3000 \
+  -e DATABASE_URL=postgres://postgres:segredo@db:5432/postgres pedidos-api</code></pre>
+<p>Eles estão num README. Uma pessoa recém-chegada ao time vai segui-lo pela primeira vez.</p>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--amber)"><span class="ic"><svg viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></span><span>O que quebra</span></div>
+<h2>Um esquecimento, uma corrida e um README desatualizado</h2>
+<ol>
+  <li>Ela copia o último comando sem o <code>--network pedidos-net</code>. A API entra na bridge padrão e não acha <code>db</code> pelo nome (lição 5).</li>
+  <li>Ela corrige e roda tudo de novo, de uma vez. Agora a API sobe enquanto o Postgres ainda está se inicializando, recebe <strong>conexão recusada</strong> na primeira consulta e cai.</li>
+  <li>Na semana anterior, você tinha mudado a porta da API para 3001, mas só no seu terminal. O README ainda diz 3000.</li>
+</ol>
+<figure>
+<svg class="d" viewBox="0 0 720 150" role="img" aria-label="O container db já está rodando, mas ainda se inicializa; a api conecta nesse intervalo e recebe conexão recusada">
+  <text class="st" x="24" y="51">db</text>
+  <rect class="b" x="90" y="30" width="300" height="32" rx="4"/><text class="m" x="106" y="51">rodando, inicializando o banco</text>
+  <rect class="ok" x="390" y="30" width="306" height="32" rx="4"/><text class="m ot" x="406" y="51">pronto para conexões</text>
+  <text class="st" x="24" y="101">api</text>
+  <rect class="x" x="140" y="80" width="200" height="32" rx="4"/><text class="m et" x="156" y="101">conecta → recusada</text>
+  <path class="ln" d="M90 132 L696 132"/><text class="mu" x="696" y="148" text-anchor="end">tempo →</text>
+</svg>
+</figure>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--teal)"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span><span>Por que quebra</span></div>
+<h2>A aplicação só existe na cabeça de quem digita os comandos</h2>
+<p>Que containers existem, em que rede ficam, que volume usam, que porta publicam e em que ordem sobem: nada disso está escrito num lugar que o Docker leia. Está espalhado em comandos <em>imperativos</em>, que mandam fazer um passo de cada vez. Cada pessoa precisa repetir os passos certos, na ordem certa, sem errar uma opção.</p>
+<p>Há ainda um ponto mais sutil: <strong>rodando não é o mesmo que pronto</strong>. O container do Postgres está rodando assim que o processo inicia, mas o banco só aceita conexões depois de se inicializar. Esperar pelo container não basta.</p>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--sand)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r="1"/></svg></span><span>O nome</span></div>
+<h2>Docker Compose</h2>
+<p>O <strong>Docker Compose</strong> lê um arquivo, por padrão <code>compose.yaml</code> na pasta de trabalho, que <em>declara</em> a aplicação: como ela deve ficar, e não os passos para chegar lá. O arquivo descreve três coisas:</p>
+<ul>
+  <li><strong>Serviços:</strong> as partes da aplicação. Um serviço é uma imagem com uma configuração, rodada uma ou mais vezes como container.</li>
+  <li><strong>Redes:</strong> por onde os serviços se falam. Se você não declarar nenhuma, o Compose cria uma rede chamada <code>&lt;projeto&gt;_default</code>, e cada serviço entra nela com o próprio nome. O projeto leva o nome da pasta.</li>
+  <li><strong>Volumes:</strong> onde os serviços guardam dados persistentes.</li>
+</ul>
+<p>Para a ordem de inicialização, o Compose oferece <code>depends_on</code>. A documentação avisa que, por padrão, o Compose “não espera o container ficar pronto, só que ele esteja rodando”. Para esperar de verdade, o serviço do banco declara um <code>healthcheck</code>, um comando que diz se ele está saudável, e a API depende dele com <code>condition: service_healthy</code>.</p>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--green)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span><span>A solução</span></div>
+<h2>Um arquivo no repositório e um comando</h2>
+<p>Na pasta <code>pedidos/</code>, junto do Dockerfile:</p>
+<pre><code><span class="k">services:</span>
+  <span class="k">api:</span>
+    <span class="k">build:</span> .
+    <span class="k">ports:</span>
+      - <span class="s">"3000:3000"</span>
+    <span class="k">environment:</span>
+      <span class="k">DATABASE_URL:</span> postgres://postgres:segredo@db:5432/pedidos
+    <span class="k">depends_on:</span>
+      <span class="k">db:</span>
+        <span class="k">condition:</span> service_healthy
+  <span class="k">db:</span>
+    <span class="k">image:</span> postgres:18
+    <span class="k">environment:</span>
+      <span class="k">POSTGRES_USER:</span> postgres
+      <span class="k">POSTGRES_PASSWORD:</span> segredo
+      <span class="k">POSTGRES_DB:</span> pedidos
+    <span class="k">volumes:</span>
+      - dados-pedidos:/var/lib/postgresql
+    <span class="k">healthcheck:</span>
+      <span class="k">test:</span> [<span class="s">"CMD-SHELL"</span>, <span class="s">"pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"</span>]
+      <span class="k">interval:</span> 10s
+      <span class="k">retries:</span> 5
+      <span class="k">start_period:</span> 30s
+      <span class="k">timeout:</span> 10s
+
+<span class="k">volumes:</span>
+  <span class="k">dados-pedidos:</span></code></pre>
+<pre><code>docker compose up -d     <span class="c"># constrói, cria rede e volume, sobe db, espera, sobe api</span>
+docker compose ps        <span class="c"># estado dos serviços</span>
+docker compose logs api  <span class="c"># logs de um serviço</span>
+docker compose down      <span class="c"># para e remove containers e a rede; o volume fica</span></code></pre>
+<ul class="fix">
+  <li><b>Arquivo versionado com o código</b> elimina o README desatualizado: mudar a porta é mudar o <code>compose.yaml</code>, que todo mundo recebe pelo git.</li>
+  <li><b>Rede padrão do projeto</b> elimina o <code>--network</code> esquecido: o Compose cria <code>pedidos_default</code> e liga os dois serviços. A API alcança <code>db:5432</code> pelo nome do serviço.</li>
+  <li><b><code>healthcheck</code> com <code>service_healthy</code></b> elimina a corrida: a API só sobe depois que o <code>pg_isready</code> confirma que o banco aceita conexões.</li>
+  <li><b><code>docker compose down</code> mantém o volume</b> <code>dados-pedidos</code>. Só a opção <code>-v</code> remove os volumes declarados.</li>
+</ul>
+<p>Lembre a diferença entre as duas portas de <code>"3000:3000"</code>. Os serviços se falam pela porta do <em>container</em>: a API usa <code>db:5432</code> mesmo que o banco fosse publicado como <code>"8001:5432"</code>. A porta do <em>host</em> só vale para quem vem de fora da rede, como o seu navegador.</p>
+<p>A senha está em texto puro aqui para simplificar. O Compose tem um mecanismo próprio para segredos, os <code>secrets</code>, e a imagem do Postgres aceita <code>POSTGRES_PASSWORD_FILE</code> para ler a senha de um arquivo.</p>
+<div class="key"><span class="kt">Ideia-chave</span><p>O Compose troca “os passos para subir a aplicação” por “como a aplicação é”. O arquivo vira a fonte da verdade, e <code>depends_on</code> com <code>healthcheck</code> garante que pronto signifique pronto.</p></div>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--purple)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span><span>Termos</span></div>
+<dl class="terms">
+  <div><dt>Docker Compose</dt><dd>Ferramenta que cria e gerencia uma aplicação de vários containers a partir de um arquivo declarativo.</dd></div>
+  <div><dt>compose.yaml</dt><dd>Arquivo, na pasta de trabalho, que declara os serviços, as redes e os volumes da aplicação.</dd></div>
+  <div><dt>Serviço</dt><dd>Uma parte da aplicação: uma imagem com uma configuração, rodada uma ou mais vezes como container.<span class="avoid">Evite: tratar serviço e container como a mesma coisa. Um serviço pode ter vários containers.</span></dd></div>
+  <div><dt>Projeto</dt><dd>O conjunto de recursos de um <code>compose.yaml</code>. O nome vem da pasta e aparece nos recursos criados, como <code>pedidos_default</code>.</dd></div>
+  <div><dt>Declarativo</dt><dd>Que descreve o estado desejado e deixa a ferramenta descobrir os passos.<span class="avoid">Evite: “automatizado”. Um script também automatiza, mas continua listando passos.</span></dd></div>
+  <div><dt>depends_on</dt><dd>Atributo que define a ordem em que os serviços sobem e descem.</dd></div>
+  <div><dt>Healthcheck</dt><dd>Comando que o Docker roda periodicamente para saber se o container está saudável, e não apenas rodando.</dd></div>
+</dl>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--blue)"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg></span><span>Teste você</span></div>
+<div class="q"><p class="qt">1. O <code>compose.yaml</code> está numa pasta chamada <code>loja</code> e não declara redes. Qual é o nome da rede criada?</p>
+<button class="opt"><code>default</code></button>
+<button class="opt" data-ok><code>loja_default</code></button>
+<button class="opt"><code>bridge</code></button>
+<div class="why">O Compose cria <code>&lt;projeto&gt;_default</code>, e o projeto leva o nome da pasta, a menos que você o mude com <code>--project-name</code>.</div></div>
+
+<div class="q"><p class="qt">2. O serviço <code>db</code> publica <code>"8001:5432"</code>. Como a API (no mesmo projeto) e o seu cliente SQL (no host) chegam ao banco?</p>
+<button class="opt">Os dois por <code>localhost:8001</code>.</button>
+<button class="opt" data-ok>A API por <code>db:5432</code>; o cliente SQL por <code>localhost:8001</code>.</button>
+<button class="opt">Os dois por <code>db:8001</code>.</button>
+<div class="why">Dentro da rede vale a porta do container (5432). A porta do host (8001) serve só para quem vem de fora da rede.</div></div>
+
+<div class="q"><p class="qt">3. Você tem <code>depends_on: [db]</code>, sem <code>condition</code>, e a API ainda cai no primeiro <code>up</code>. Por quê?</p>
+<button class="opt">O <code>depends_on</code> não funciona com Postgres.</button>
+<button class="opt" data-ok>Sem condição, o Compose espera o <code>db</code> estar rodando, não pronto. Faltam o <code>healthcheck</code> e <code>condition: service_healthy</code>.</button>
+<button class="opt">Falta publicar a porta do banco.</button>
+<div class="why">Rodando não é o mesmo que pronto. O <code>healthcheck</code> define o que é pronto, e o <code>service_healthy</code> faz o Compose esperar por isso.</div></div>
+
+<div class="q"><p class="qt">4. Você roda <code>docker compose down</code> e depois <code>docker compose up -d</code>. Os pedidos continuam lá?</p>
+<button class="opt" data-ok>Sim. O <code>down</code> remove containers e redes, mas mantém o volume nomeado.</button>
+<button class="opt">Não, o <code>down</code> apaga tudo o que o <code>up</code> criou.</button>
+<div class="why">Os volumes nomeados só são removidos com <code>docker compose down -v</code>.</div></div>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--sand)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></span><span>Fontes</span></div>
+<ol class="src">
+  <li><a href="https://docs.docker.com/compose/how-tos/startup-order/">Control startup and shutdown order</a>, Docker Docs: <code>depends_on</code>, as condições e o exemplo de <code>healthcheck</code> com <code>pg_isready</code>. <span class="next">Leia a seguir</span></li>
+  <li><a href="https://docs.docker.com/compose/how-tos/networking/">Networking in Compose</a>, Docker Docs: a rede <code>&lt;projeto&gt;_default</code>, o nome do serviço como endereço e a porta do host versus a do container.</li>
+  <li><a href="https://docs.docker.com/compose/intro/compose-application-model/">How Compose works</a>, Docker Docs: o arquivo <code>compose.yaml</code>, serviços, redes, volumes e segredos.</li>
+  <li><a href="https://docs.docker.com/reference/cli/docker/compose/down/">docker compose down</a>, Docker Docs: o que é removido e a opção <code>-v</code>.</li>
+</ol>
+</section>
+
+<nav class="pager"><a href="../docker-05-redes-e-portas/lesson.html"><span>← Anterior</span>5. Redes e portas</a><a class="nx" href="../docker-07-registry-e-tags/lesson.html"><span>Próxima →</span>7. Registry, tag e digest</a></nav>
+</main>
+<script>
+document.querySelectorAll('.q').forEach(function(q){
+  q.querySelectorAll('.opt').forEach(function(b){
+    b.addEventListener('click',function(){
+      if(q.classList.contains('done'))return;
+      q.classList.add('done');
+      var ok=b.hasAttribute('data-ok');
+      b.classList.add(ok?'right':'wrong');
+      if(!ok){q.querySelector('.opt[data-ok]').classList.add('right');}
+    });
+  });
+});
+</script>
+</body>
+</html>

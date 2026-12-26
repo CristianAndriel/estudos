@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Herança em C# · POO 4/7</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FFFFFF;--subtle:#F5F7F9;
+  --ink:#1B2632;--body:#263444;--muted:#4A5D72;--faint:#677A8E;
+  --line:#E3E8ED;--line2:#CBD3DB;
+  --sand-bg:#FCFAF7;--sand-bd:#E6D5C1;--sand-ink:#5B4630;
+  --acc:#5A4BD1;--acc-bg:#ECEAFB;
+  --ok:#2F8A5B;--ok-bg:#E3F3EA;--bad:#B83A31;--bad-bg:#FBE6E3;
+  --focus:#3767A8;
+  --blue:#3767A8;--amber:#B87A12;--purple:#5A4BD1;--green:#2F8A5B;--teal:#0E7C86;--sandc:#8A6A3F;
+  --out:#3767A8;--back:#C9A96E;--err:#B83A31;
+  --code-bg:#0F161E;--code-ink:#D9DFE5;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--body);font:16px/1.65 Onest,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:48px 16px 80px}
+h1{font-weight:700;font-size:clamp(24px,3.4vw,30px);line-height:1.2;letter-spacing:-0.03em;color:var(--ink);text-wrap:balance;margin:0 0 10px}
+.promise{color:var(--muted);font-size:17px;margin:0 0 24px}
+section{margin:52px 0 0}
+.sh{display:flex;align-items:center;gap:10px;margin:0 0 8px}
+.sh .ic{width:26px;height:26px;flex:none;border-radius:4px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 12%,transparent);color:var(--c)}
+.sh .ic svg{width:16px;height:16px}
+.sh .lbl{font:600 12px/1 Oxanium,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--c)}
+h2{font-weight:600;font-size:20px;letter-spacing:-0.03em;line-height:1.3;color:var(--ink);text-wrap:balance;margin:0 0 12px}
+h3{font-weight:600;font-size:16px;color:var(--ink);margin:24px 0 8px}
+p{margin:0 0 14px}
+ul,ol{margin:0 0 14px;padding-left:22px}
+li{margin:4px 0}
+a{color:var(--focus)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+strong{font-weight:600;color:var(--ink)}
+code{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:.88em;background:var(--subtle);border:1px solid var(--line);border-radius:4px;padding:0 4px;font-variant-numeric:tabular-nums}
+pre{background:var(--code-bg);color:var(--code-ink);border-radius:4px;padding:16px 18px;margin:0 0 16px;overflow-x:auto;font:13.5px/1.6 "JetBrains Mono",ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}
+pre code{background:none;border:0;padding:0;font-size:inherit;color:inherit}
+pre .c{color:#8C9DB0}
+pre .e{color:#F0857B}
+pre .o{color:#7FD3A6}
+figure{margin:18px 0 22px}
+figure svg{display:block;width:100%;height:auto}
+.dia text{font-family:Onest,system-ui,sans-serif;font-size:13px;fill:var(--body)}
+.dia .m{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px}
+.dia .t{font-weight:600;fill:var(--ink)}
+.dia .s{fill:var(--muted);font-size:12px}
+.box{fill:var(--subtle);stroke:var(--line2);stroke-width:1}
+.hi{fill:var(--acc-bg);stroke:var(--acc);stroke-width:1.5}
+.dia .hi-t{fill:var(--acc);font-weight:600}
+.bad-box{fill:var(--bad-bg);stroke:var(--err);stroke-width:1}
+.ok-box{fill:var(--ok-bg);stroke:var(--ok);stroke-width:1}
+.dia .bad-t{fill:var(--bad)}
+.dia .ok-t{fill:var(--ok)}
+.zone{fill:none;stroke:var(--line2);stroke-dasharray:4 4}
+.a-out{stroke:var(--out);stroke-width:1.6;fill:none;marker-end:url(#mk-out)}
+.a-back{stroke:var(--back);stroke-width:1.6;fill:none;marker-end:url(#mk-back)}
+.a-err{stroke:var(--err);stroke-width:1.6;fill:none;marker-end:url(#mk-err)}
+.a-dim{stroke:var(--faint);stroke-width:1.2;fill:none;stroke-dasharray:4 3;marker-end:url(#mk-dim)}
+table{border-collapse:collapse;width:100%;margin:0 0 18px;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--subtle);font-weight:500;color:var(--ink)}
+td.m,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13px;font-variant-numeric:tabular-nums}
+td.bad{color:var(--bad);background:var(--bad-bg)}
+td.ok{color:var(--ok);background:var(--ok-bg)}
+.tbl{overflow-x:auto}
+.key{background:var(--sand-bg);border:1px solid var(--sand-bd);border-radius:4px;padding:16px 18px;margin:20px 0}
+.key .kt{font-weight:600;color:var(--sand-ink);margin:0 0 6px}
+.key p:last-child{margin:0}
+.fix{border:1px solid var(--line);border-radius:4px;padding:12px 16px;margin:0 0 12px}
+.fix p:last-child{margin:0}
+.removes{color:var(--ok);font-weight:500}
+dl.terms{margin:0}
+dl.terms dt{color:var(--acc);font-weight:500;margin:16px 0 2px}
+dl.terms dd{margin:0}
+dl.terms .avoid{color:var(--faint);font-size:14px}
+.q{border:1px solid var(--line);border-radius:4px;padding:16px 18px;margin:0 0 16px}
+.q .qt{font-weight:500;color:var(--ink)}
+.q pre{margin:0 0 8px}
+.opt{display:block;width:100%;text-align:left;font:500 15px/1.45 Onest,system-ui,sans-serif;color:var(--body);background:var(--bg);border:1px solid var(--line2);border-radius:4px;padding:10px 14px;margin:8px 0 0;cursor:pointer}
+.opt:hover{background:var(--subtle)}
+.opt code{font-size:.85em}
+.opt.right{border-color:var(--ok);background:var(--ok-bg);color:var(--ok)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}
+.q.done .opt{cursor:default}
+.why{display:none;margin:12px 0 0;padding:12px 14px;background:var(--subtle);border:1px solid var(--line);border-radius:4px}
+.why p:last-child{margin:0}
+.q.done .why{display:block}
+.src li{margin:8px 0}
+.next{display:inline-block;font:500 12px/1 Onest,system-ui,sans-serif;color:var(--focus);border:1px solid var(--focus);border-radius:4px;padding:3px 6px;margin-left:6px;vertical-align:1px}
+nav.series{display:flex;justify-content:space-between;gap:16px;margin:56px 0 0;padding:16px 0 0;border-top:1px solid var(--line);font-size:15px}
+nav.series a{text-decoration:none}
+nav.series a:hover{text-decoration:underline}
+@media print{
+  main{padding:0;max-width:none}
+  .why{display:block}
+  .opt[data-ok]{border-color:var(--ok);background:var(--ok-bg);color:var(--ok)}
+  figure,pre,.q{break-inside:avoid}
+  nav.series{display:none}
+  pre{white-space:pre-wrap}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <marker id="mk-out" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3767A8"/></marker>
+    <marker id="mk-back" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#C9A96E"/></marker>
+    <marker id="mk-err" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B83A31"/></marker>
+    <marker id="mk-dim" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#677A8E"/></marker>
+  </defs>
+  <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></symbol>
+  <symbol id="i-wrench" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.940l-3.76 3.76z"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+</svg>
+<main>
+<h1>Herança</h1>
+<p class="promise">Como criar a conta poupança sem copiar a <code>Conta</code> e sem precisar corrigir cada regra duas vezes.</p>
+
+<figure class="dia" role="img" aria-label="Mapa: ContaPoupanca e ContaPresente derivam de Conta, que tem Saldo, Sacar e Depositar. A relação ': Conta' é o que a herança acrescenta. Cada derivada acrescenta um método próprio.">
+<svg viewBox="0 0 720 200">
+  <defs><marker id="mk-hi4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="none" stroke="#5A4BD1" stroke-width="1.4"/></marker></defs>
+  <rect class="box" x="210" y="16" width="300" height="60" rx="4"/>
+  <text class="m t" x="360" y="41" text-anchor="middle">Conta</text>
+  <text class="s" x="360" y="62" text-anchor="middle">Saldo · Sacar() · Depositar()</text>
+  <rect class="box" x="40" y="136" width="240" height="52" rx="4"/>
+  <text class="m t" x="160" y="158" text-anchor="middle">ContaPoupanca</text>
+  <text class="s" x="160" y="178" text-anchor="middle">+ AplicarRendimento()</text>
+  <rect class="box" x="440" y="136" width="240" height="52" rx="4"/>
+  <text class="m t" x="560" y="158" text-anchor="middle">ContaPresente</text>
+  <text class="s" x="560" y="178" text-anchor="middle">+ RecarregarMes()</text>
+  <path d="M170 136 L296 80" stroke="#5A4BD1" stroke-width="1.6" fill="none" marker-end="url(#mk-hi4)"/>
+  <path d="M550 136 L424 80" stroke="#5A4BD1" stroke-width="1.6" fill="none" marker-end="url(#mk-hi4)"/>
+  <rect class="hi" x="315" y="94" width="90" height="26" rx="4"/>
+  <text class="m hi-t" x="360" y="112" text-anchor="middle">: Conta</text>
+</svg>
+</figure>
+
+<section>
+<div class="sh" style="--c:var(--blue)"><span class="ic"><svg><use href="#i-pin"/></svg></span><span class="lbl">1 · Cenário</span></div>
+<h2>O banco lança a poupança</h2>
+<p>A <code>Conta</code> da lição 3 nasce válida e protege o saldo. Agora o banco quer uma <strong>conta poupança</strong>: tudo o que a conta faz (número, titular, saldo, saque, depósito) mais um rendimento mensal de 2% quando o saldo passa de R$ 500. É a mesma regra da <code>InterestEarningAccount</code> do tutorial oficial.</p>
+<p>O caminho mais rápido é copiar <code>Conta.cs</code> para <code>ContaPoupanca.cs</code>, renomear a classe e acrescentar um método:</p>
+<pre><code>public class ContaPoupanca          <span class="c">// cópia de Conta, mais um método</span>
+{
+    <span class="c">// ... Numero, Titular, Saldo, construtor, Depositar e Sacar copiados ...</span>
+
+    public void AplicarRendimento()
+    {
+        if (Saldo &gt; 500m)
+            Depositar(Saldo * 0.02m);
+    }
+}</code></pre>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--amber)"><span class="ic"><svg><use href="#i-alert"/></svg></span><span class="lbl">2 · O que quebra</span></div>
+<h2>Uma regra nova chega a uma cópia e não à outra</h2>
+<p>Um mês depois, a área de risco cria um limite: <strong>no máximo R$ 5.000 por saque</strong>. Alguém acrescenta a regra em <code>Conta.Sacar</code>. Ninguém lembra que existe uma cópia em <code>ContaPoupanca.cs</code>.</p>
+<div class="tbl"><table>
+<tr><th>Chamada</th><th>Tipo</th><th>Saldo antes</th><th>Resultado</th></tr>
+<tr><td class="m">Sacar(6000m)</td><td class="m">Conta</td><td class="m">8000</td><td class="ok">recusado: acima do limite</td></tr>
+<tr><td class="m">Sacar(6000m)</td><td class="m">ContaPoupanca</td><td class="m">8000</td><td class="bad">aceito: saldo 2000</td></tr>
+</table></div>
+<p>A mesma chamada, sobre o mesmo saldo, dá resultados opostos. E a duplicação aparece em outro lugar também. O extrato foi escrito para <code>Conta</code>:</p>
+<pre><code>void ImprimirExtrato(Conta c) { <span class="c">/* ... */</span> }
+
+ImprimirExtrato(poupancaDaAna);   <span class="e">// erro: não é possível converter ContaPoupanca em Conta</span></code></pre>
+<p>Então surge um <code>ImprimirExtratoPoupanca</code>, copiado também. Quando chegar a <code>ContaPresente</code>, serão três cópias de cada coisa.</p>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--teal)"><span class="ic"><svg><use href="#i-search"/></svg></span><span class="lbl">3 · Por que quebra</span></div>
+<h2>O código não sabe que a poupança é uma conta</h2>
+<p>Você sabe que uma poupança <em>é uma</em> conta com algo a mais. Para o compilador, <code>Conta</code> e <code>ContaPoupanca</code> são dois tipos sem nenhuma relação que por acaso têm membros com os mesmos nomes. Por isso:</p>
+<ul>
+<li>a regra do saque existe em dois textos independentes, e uma correção em um não chega ao outro;</li>
+<li>um método que pede <code>Conta</code> recusa a poupança, porque, para o compilador, poupança não é conta.</li>
+</ul>
+<p>O que falta é declarar a relação: <em>a poupança é uma conta; reaproveite tudo dela e acrescente isto</em>.</p>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--purple)"><span class="ic"><svg><use href="#i-tag"/></svg></span><span class="lbl">4 · O nome</span></div>
+<h2>Herança: classe base e classe derivada</h2>
+<p>Na <strong>herança</strong>, uma <strong>classe derivada</strong> declara outra como sua <strong>classe base</strong>, com <code>: Conta</code>. Pela documentação: <em>"the derived class implicitly gains all the members of the base class, except for its constructors and finalizers."</em></p>
+<p>Duas regras do C# a conhecer desde já: <em>"A derived class can have only one direct base class"</em>, e <em>"Structs don't support inheritance"</em>.</p>
+<div class="key">
+<p class="kt">Ideia-chave</p>
+<p>Herdar declara "<strong>é um</strong>": <code>ContaPoupanca</code> é uma <code>Conta</code>. Isso traz duas coisas: o código da base é reaproveitado, e não copiado, e a derivada é aceita em qualquer lugar que espere a base.</p>
+</div>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--green)"><span class="ic"><svg><use href="#i-wrench"/></svg></span><span class="lbl">5 · Como se resolve</span></div>
+<h2>Derivar de <code>Conta</code> e escrever só a diferença</h2>
+<pre><code>public class Conta
+{
+    public const decimal LimitePorSaque = 5000m;
+
+    private readonly List&lt;string&gt; _extrato = new();
+
+    public string  Titular { get; }
+    public decimal Saldo   { get; private set; }     <span class="c">// private: nem as derivadas escrevem</span>
+
+    public Conta(string titular, decimal saldoInicial)
+    {
+        <span class="c">// valida titular, gera número (lição 3)</span>
+        Titular = titular;
+        Depositar(saldoInicial);
+    }
+
+    public void Depositar(decimal valor) =&gt; Creditar(valor, "Depósito");
+
+    public void Sacar(decimal valor)
+    {
+        if (valor &lt;= 0)             throw new ArgumentOutOfRangeException(nameof(valor));
+        if (valor &gt; LimitePorSaque) throw new InvalidOperationException("Acima do limite por saque");
+        if (valor &gt; Saldo)          throw new InvalidOperationException("Saldo insuficiente");
+        Saldo -= valor;
+        _extrato.Add($"Saque: -{valor}");
+    }
+
+    protected void Creditar(decimal valor, string nota)   <span class="c">// a base e as derivadas</span>
+    {
+        if (valor &lt;= 0) throw new ArgumentOutOfRangeException(nameof(valor));
+        Saldo += valor;
+        _extrato.Add($"{nota}: +{valor}");
+    }
+}</code></pre>
+<pre><code>public class ContaPoupanca : Conta
+{
+    public ContaPoupanca(string titular, decimal saldoInicial)
+        : base(titular, saldoInicial) { }                <span class="c">// roda o construtor de Conta</span>
+
+    public void AplicarRendimento()
+    {
+        if (Saldo &gt; 500m)
+            Creditar(Saldo * 0.02m, "Rendimento");
+    }
+}</code></pre>
+<pre><code>var p = new ContaPoupanca("Ana", 8000m);
+p.Sacar(6000m);          <span class="e">// InvalidOperationException: a regra veio de Conta</span>
+ImprimirExtrato(p);      <span class="o">// compila: ContaPoupanca é uma Conta</span>
+p.AplicarRendimento();   <span class="o">// 8000 &gt; 500 → crédito de 160, saldo 8160</span>
+
+p.Creditar(1m, "?");     <span class="e">// erro: Creditar é protected</span></code></pre>
+
+<div class="fix"><p><strong><code>: Conta</code> em vez da cópia.</strong> <span class="removes">Remove a duplicação:</span> existe um só <code>Sacar</code>, e o limite de R$ 5.000, escrito uma vez, vale para as duas classes.</p></div>
+<div class="fix"><p><strong>A relação "é um" no sistema de tipos.</strong> <span class="removes">Remove o <code>ImprimirExtratoPoupanca</code>:</span> todo método que aceita <code>Conta</code> aceita também as derivadas.</p></div>
+<div class="fix"><p><strong><code>: base(titular, saldoInicial)</code>.</strong> <span class="removes">Remove o risco de a derivada pular a validação:</span> construtores não são herdados, e como <code>Conta</code> não tem construtor sem parâmetros, a derivada é obrigada a chamar o dela.</p></div>
+<div class="fix"><p><strong><code>private</code> no <code>set</code> e <code>protected</code> em <code>Creditar</code>.</strong> <span class="removes">Remove a derivada como brecha:</span> nem a poupança escreve <code>Saldo</code> direto, e o rendimento passa pela mesma validação de qualquer crédito.</p></div>
+
+<h3>Quem enxerga cada membro</h3>
+<div class="tbl"><table>
+<tr><th>Membro</th><th>Dentro de <code>Conta</code></th><th>Dentro de <code>ContaPoupanca</code></th><th>Em <code>Program.cs</code></th></tr>
+<tr><td class="m">public Sacar</td><td class="ok">sim</td><td class="ok">sim</td><td class="ok">sim</td></tr>
+<tr><td class="m">protected Creditar</td><td class="ok">sim</td><td class="ok">sim</td><td class="bad">não</td></tr>
+<tr><td class="m">private set de Saldo</td><td class="ok">sim</td><td class="bad">não</td><td class="bad">não</td></tr>
+</table></div>
+<p>Para impedir que alguém derive de uma classe, marque-a como <code>sealed</code>: <code>public sealed class ContaPresente : Conta</code>.</p>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--purple)"><span class="ic"><svg><use href="#i-book"/></svg></span><span class="lbl">Termos</span></div>
+<h2>Vocabulário da lição</h2>
+<dl class="terms">
+<dt>Herança</dt><dd>Mecanismo pelo qual uma classe recebe os membros de outra e é tratada como um caso dela. <span class="avoid">Evite: "copiar a classe".</span></dd>
+<dt>Classe base</dt><dd>A classe de quem se herda (<code>Conta</code>). <span class="avoid">Evite: "classe mãe" em texto técnico; é aceitável na conversa.</span></dd>
+<dt>Classe derivada</dt><dd>A classe que herda (<code>ContaPoupanca : Conta</code>). <span class="avoid">Evite: "subclasse filha".</span></dd>
+<dt>"É um"</dt><dd>Teste para decidir se a herança cabe: "uma poupança <em>é uma</em> conta" é verdade; "um cliente <em>é uma</em> conta" não é.</dd>
+<dt><code>base</code></dt><dd>Palavra-chave para chamar o construtor (<code>: base(…)</code>) ou um método (<code>base.X()</code>) da classe base.</dd>
+<dt><code>protected</code></dt><dd>Acesso liberado para a própria classe e para as derivadas, e negado ao resto do código.</dd>
+<dt><code>sealed</code></dt><dd>Modificador que impede uma classe de ser usada como base.</dd>
+<dt>Herança simples</dt><dd>A regra do C# de que cada classe tem no máximo uma classe base direta.</dd>
+</dl>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--blue)"><span class="ic"><svg><use href="#i-help"/></svg></span><span class="lbl">Verifique</span></div>
+<h2>Aplique a um caso novo</h2>
+
+<div class="q">
+<p class="qt">1. Por que esta classe não compila?</p>
+<pre><code>public class ContaSalario : Conta { }</code></pre>
+<button class="opt">Porque uma classe derivada precisa acrescentar pelo menos um método</button>
+<button class="opt" data-ok>Porque o construtor gerado chama <code>base()</code>, e <code>Conta</code> não tem construtor sem parâmetros</button>
+<button class="opt">Compila normalmente</button>
+<div class="why" aria-live="polite"><p>Construtores não são herdados. O construtor padrão de <code>ContaSalario</code> tenta chamar <code>Conta()</code>, que não existe. A correção é declarar <code>public ContaSalario(string t, decimal s) : base(t, s) { }</code>.</p></div>
+</div>
+
+<div class="q">
+<p class="qt">2. Alguém escreve <code>class ContaInvestimento : ContaPoupanca, ContaPresente</code>. O que acontece?</p>
+<button class="opt">A nova classe herda os membros das duas</button>
+<button class="opt" data-ok>Erro de compilação: só pode haver uma classe base direta</button>
+<button class="opt">Herda só da primeira da lista</button>
+<div class="why" aria-live="polite"><p>C# aceita uma única classe base direta. Combinar comportamentos de várias fontes é assunto das lições 6 (interfaces) e 7 (composição).</p></div>
+</div>
+
+<div class="q">
+<p class="qt">3. Dentro de <code>ContaPoupanca</code>, um método faz <code>Saldo = 0m;</code>. Compila?</p>
+<button class="opt">Sim: a derivada herdou <code>Saldo</code></button>
+<button class="opt" data-ok>Não: o <code>set</code> de <code>Saldo</code> é <code>private</code> em <code>Conta</code></button>
+<div class="why" aria-live="polite"><p>Herdar o membro não dá acesso ao que é <code>private</code> na base. Para a derivada mexer no saldo, a base precisa oferecer um caminho <code>protected</code> ou <code>public</code>, como <code>Creditar</code>.</p></div>
+</div>
+
+<div class="q">
+<p class="qt">4. Para dar acesso ao saldo do cliente, alguém propõe <code>class Cliente : Conta</code>. O teste "é um" aprova?</p>
+<button class="opt">Sim: o cliente passa a ter <code>Saldo</code> e <code>Sacar</code></button>
+<button class="opt" data-ok>Não: um cliente <em>tem</em> uma conta (ou várias), ele não <em>é</em> uma conta</button>
+<div class="why" aria-live="polite"><p>"Tem um" pede um campo ou uma propriedade (<code>List&lt;Conta&gt; Contas</code>), não herança. Com <code>: Conta</code>, um cliente com duas contas fica impossível de representar. A lição 7 trata dessa diferença.</p></div>
+</div>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--sandc)"><span class="ic"><svg><use href="#i-link"/></svg></span><span class="lbl">Fontes</span></div>
+<h2>Onde isto está escrito</h2>
+<ul class="src">
+<li><a href="https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/tutorials/oop">Object-Oriented Programming</a>, Microsoft Learn. <code>InterestEarningAccount : BankAccount</code>, com <code>: base(name, initialBalance)</code> e os 2% acima de 500. <span class="next">Leia a seguir</span></li>
+<li><a href="https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/object-oriented/inheritance">Inheritance</a>, Microsoft Learn. O que é herdado, uma base direta e <code>sealed</code>.</li>
+<li><a href="https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/base">The base keyword</a>, referência do C#.</li>
+<li><a href="https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/protected">protected keyword</a>, referência do C#.</li>
+</ul>
+</section>
+
+<nav class="series" aria-label="Série POO">
+<a href="../03-construtores/lesson.html">← 3 · Construtores</a>
+<a href="../05-polimorfismo/lesson.html">5 · Polimorfismo →</a>
+</nav>
+</main>
+<script>
+document.querySelectorAll('.q').forEach(function (q) {
+  var opts = q.querySelectorAll('.opt');
+  opts.forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (q.classList.contains('done')) return;
+      q.classList.add('done');
+      b.classList.add(b.hasAttribute('data-ok') ? 'right' : 'wrong');
+      var ok = q.querySelector('.opt[data-ok]');
+      if (ok) ok.classList.add('right');
+      opts.forEach(function (o) { o.setAttribute('aria-disabled', 'true'); });
+    });
+  });
+});
+</script>
+</body>
+</html>

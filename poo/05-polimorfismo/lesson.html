@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Polimorfismo em C# · POO 5/7</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FFFFFF;--subtle:#F5F7F9;
+  --ink:#1B2632;--body:#263444;--muted:#4A5D72;--faint:#677A8E;
+  --line:#E3E8ED;--line2:#CBD3DB;
+  --sand-bg:#FCFAF7;--sand-bd:#E6D5C1;--sand-ink:#5B4630;
+  --acc:#5A4BD1;--acc-bg:#ECEAFB;
+  --ok:#2F8A5B;--ok-bg:#E3F3EA;--bad:#B83A31;--bad-bg:#FBE6E3;
+  --focus:#3767A8;
+  --blue:#3767A8;--amber:#B87A12;--purple:#5A4BD1;--green:#2F8A5B;--teal:#0E7C86;--sandc:#8A6A3F;
+  --out:#3767A8;--back:#C9A96E;--err:#B83A31;
+  --code-bg:#0F161E;--code-ink:#D9DFE5;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--body);font:16px/1.65 Onest,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:48px 16px 80px}
+h1{font-weight:700;font-size:clamp(24px,3.4vw,30px);line-height:1.2;letter-spacing:-0.03em;color:var(--ink);text-wrap:balance;margin:0 0 10px}
+.promise{color:var(--muted);font-size:17px;margin:0 0 24px}
+section{margin:52px 0 0}
+.sh{display:flex;align-items:center;gap:10px;margin:0 0 8px}
+.sh .ic{width:26px;height:26px;flex:none;border-radius:4px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 12%,transparent);color:var(--c)}
+.sh .ic svg{width:16px;height:16px}
+.sh .lbl{font:600 12px/1 Oxanium,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--c)}
+h2{font-weight:600;font-size:20px;letter-spacing:-0.03em;line-height:1.3;color:var(--ink);text-wrap:balance;margin:0 0 12px}
+h3{font-weight:600;font-size:16px;color:var(--ink);margin:24px 0 8px}
+p{margin:0 0 14px}
+ul,ol{margin:0 0 14px;padding-left:22px}
+li{margin:4px 0}
+a{color:var(--focus)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+strong{font-weight:600;color:var(--ink)}
+code{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:.88em;background:var(--subtle);border:1px solid var(--line);border-radius:4px;padding:0 4px;font-variant-numeric:tabular-nums}
+pre{background:var(--code-bg);color:var(--code-ink);border-radius:4px;padding:16px 18px;margin:0 0 16px;overflow-x:auto;font:13.5px/1.6 "JetBrains Mono",ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}
+pre code{background:none;border:0;padding:0;font-size:inherit;color:inherit}
+pre .c{color:#8C9DB0}
+pre .e{color:#F0857B}
+pre .o{color:#7FD3A6}
+figure{margin:18px 0 22px}
+figure svg{display:block;width:100%;height:auto}
+.dia text{font-family:Onest,system-ui,sans-serif;font-size:13px;fill:var(--body)}
+.dia .m{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px}
+.dia .t{font-weight:600;fill:var(--ink)}
+.dia .s{fill:var(--muted);font-size:12px}
+.box{fill:var(--subtle);stroke:var(--line2);stroke-width:1}
+.hi{fill:var(--acc-bg);stroke:var(--acc);stroke-width:1.5}
+.dia .hi-t{fill:var(--acc);font-weight:600}
+.bad-box{fill:var(--bad-bg);stroke:var(--err);stroke-width:1}
+.ok-box{fill:var(--ok-bg);stroke:var(--ok);stroke-width:1}
+.dia .bad-t{fill:var(--bad)}
+.dia .ok-t{fill:var(--ok)}
+.zone{fill:none;stroke:var(--line2);stroke-dasharray:4 4}
+.a-out{stroke:var(--out);stroke-width:1.6;fill:none;marker-end:url(#mk-out)}
+.a-back{stroke:var(--back);stroke-width:1.6;fill:none;marker-end:url(#mk-back)}
+.a-err{stroke:var(--err);stroke-width:1.6;fill:none;marker-end:url(#mk-err)}
+.a-dim{stroke:var(--faint);stroke-width:1.2;fill:none;stroke-dasharray:4 3;marker-end:url(#mk-dim)}
+table{border-collapse:collapse;width:100%;margin:0 0 18px;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--subtle);font-weight:500;color:var(--ink)}
+td.m,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13px;font-variant-numeric:tabular-nums}
+td.bad{color:var(--bad);background:var(--bad-bg)}
+td.ok{color:var(--ok);background:var(--ok-bg)}
+.tbl{overflow-x:auto}
+.key{background:var(--sand-bg);border:1px solid var(--sand-bd);border-radius:4px;padding:16px 18px;margin:20px 0}
+.key .kt{font-weight:600;color:var(--sand-ink);margin:0 0 6px}
+.key p:last-child{margin:0}
+.fix{border:1px solid var(--line);border-radius:4px;padding:12px 16px;margin:0 0 12px}
+.fix p:last-child{margin:0}
+.removes{color:var(--ok);font-weight:500}
+dl.terms{margin:0}
+dl.terms dt{color:var(--acc);font-weight:500;margin:16px 0 2px}
+dl.terms dd{margin:0}
+dl.terms .avoid{color:var(--faint);font-size:14px}
+.q{border:1px solid var(--line);border-radius:4px;padding:16px 18px;margin:0 0 16px}
+.q .qt{font-weight:500;color:var(--ink)}
+.q pre{margin:0 0 8px}
+.opt{display:block;width:100%;text-align:left;font:500 15px/1.45 Onest,system-ui,sans-serif;color:var(--body);background:var(--bg);border:1px solid var(--line2);border-radius:4px;padding:10px 14px;margin:8px 0 0;cursor:pointer}
+.opt:hover{background:var(--subtle)}
+.opt code{font-size:.85em}
+.opt.right{border-color:var(--ok);background:var(--ok-bg);color:var(--ok)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}
+.q.done .opt{cursor:default}
+.why{display:none;margin:12px 0 0;padding:12px 14px;background:var(--subtle);border:1px solid var(--line);border-radius:4px}
+.why p:last-child{margin:0}
+.q.done .why{display:block}
+.src li{margin:8px 0}
+.next{display:inline-block;font:500 12px/1 Onest,system-ui,sans-serif;color:var(--focus);border:1px solid var(--focus);border-radius:4px;padding:3px 6px;margin-left:6px;vertical-align:1px}
+nav.series{display:flex;justify-content:space-between;gap:16px;margin:56px 0 0;padding:16px 0 0;border-top:1px solid var(--line);font-size:15px}
+nav.series a{text-decoration:none}
+nav.series a:hover{text-decoration:underline}
+@media print{
+  main{padding:0;max-width:none}
+  .why{display:block}
+  .opt[data-ok]{border-color:var(--ok);background:var(--ok-bg);color:var(--ok)}
+  figure,pre,.q{break-inside:avoid}
+  nav.series{display:none}
+  pre{white-space:pre-wrap}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <marker id="mk-out" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3767A8"/></marker>
+    <marker id="mk-back" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#C9A96E"/></marker>
+    <marker id="mk-err" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B83A31"/></marker>
+    <marker id="mk-dim" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#677A8E"/></marker>
+  </defs>
+  <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></symbol>
+  <symbol id="i-wrench" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.940l-3.76 3.76z"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+</svg>
+<main>
+<h1>Polimorfismo</h1>
+<p class="promise">Como fazer o fechamento do mês tratar cada tipo de conta do jeito certo sem um único <code>if</code> sobre o tipo, e sem esquecer nenhum tipo quando chegar o próximo.</p>
+
+<figure class="dia" role="img" aria-label="Mapa: o fechamento do mês faz uma única chamada, conta.FecharMes(). Em tempo de execução, ela chega à versão de ContaPoupanca (rende 2%), de ContaCredito (juros de 7%) ou de ContaPresente (recarga mensal), conforme o objeto.">
+<svg viewBox="0 0 720 210">
+  <rect class="box" x="20" y="80" width="150" height="50" rx="4"/>
+  <text x="95" y="110" text-anchor="middle">Fechamento do mês</text>
+  <rect class="hi" x="220" y="80" width="170" height="50" rx="4"/>
+  <text class="m hi-t" x="305" y="110" text-anchor="middle">conta.FecharMes()</text>
+  <rect class="box" x="460" y="10" width="240" height="50" rx="4"/>
+  <text class="m t" x="580" y="31" text-anchor="middle">ContaPoupanca</text>
+  <text class="s" x="580" y="49" text-anchor="middle">rende 2% acima de R$ 500</text>
+  <rect class="box" x="460" y="80" width="240" height="50" rx="4"/>
+  <text class="m t" x="580" y="101" text-anchor="middle">ContaCredito</text>
+  <text class="s" x="580" y="119" text-anchor="middle">juros de 7% sobre o negativo</text>
+  <rect class="box" x="460" y="150" width="240" height="50" rx="4"/>
+  <text class="m t" x="580" y="171" text-anchor="middle">ContaPresente</text>
+  <text class="s" x="580" y="189" text-anchor="middle">recarga mensal</text>
+  <path class="a-out" d="M170 105 L218 105"/>
+  <path class="a-out" d="M390 94 L458 38"/>
+  <path class="a-out" d="M390 105 L458 105"/>
+  <path class="a-out" d="M390 116 L458 172"/>
+</svg>
+</figure>
+
+<section>
+<div class="sh" style="--c:var(--blue)"><span class="ic"><svg><use href="#i-pin"/></svg></span><span class="lbl">1 · Cenário</span></div>
+<h2>Cada tipo de conta fecha o mês de um jeito</h2>
+<p>A hierarquia da lição 4 cresceu. No último dia do mês, o sistema percorre todas as contas e aplica a regra de cada tipo, com as mesmas regras do tutorial oficial:</p>
+<div class="tbl"><table>
+<tr><th>Tipo</th><th>Regra de fechamento</th><th>Exemplo</th></tr>
+<tr><td class="m">ContaPoupanca</td><td>credita 2% se o saldo passar de R$ 500</td><td>Ana: 1000 → 1020</td></tr>
+<tr><td class="m">ContaCredito</td><td>cobra 7% de juros se o saldo estiver negativo</td><td>Bruno: -200 → -214</td></tr>
+<tr><td class="m">Conta</td><td>nada</td><td>—</td></tr>
+</table></div>
+<pre><code>foreach (var conta in contas)
+{
+    if (conta is ContaPoupanca p)
+        p.AplicarRendimento();
+    else if (conta is ContaCredito c)
+        c.CobrarJuros();
+}</code></pre>
+<p>A mesma pergunta, "que tipo de conta é esta?", aparece em outros lugares, como no cálculo da tarifa:</p>
+<pre><code>decimal Tarifa(Conta conta) =&gt; conta switch
+{
+    ContaPoupanca =&gt; 0m,
+    ContaCredito  =&gt; 25m,
+    _             =&gt; 12m,
+};</code></pre>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--amber)"><span class="ic"><svg><use href="#i-alert"/></svg></span><span class="lbl">2 · O que quebra</span></div>
+<h2>Chega um tipo novo e um dos lugares é esquecido</h2>
+<p>O banco lança a <code>ContaPresente</code>: tarifa zero e recarga automática de R$ 50 por mês. A pessoa que implementa encontra o <code>switch</code> da tarifa e acrescenta <code>ContaPresente =&gt; 0m</code>. Não encontra o laço do fechamento, que está em outro projeto.</p>
+<div class="tbl"><table>
+<tr><th>Conta</th><th>Antes</th><th>Depois do fechamento</th><th>Esperado</th></tr>
+<tr><td>Ana (poupança)</td><td class="m">1000</td><td class="m ok">1020</td><td class="m">1020</td></tr>
+<tr><td>Bruno (crédito)</td><td class="m">-200</td><td class="m ok">-214</td><td class="m">-214</td></tr>
+<tr><td>Carla (presente)</td><td class="m">100</td><td class="m bad">100</td><td class="m">150</td></tr>
+</table></div>
+<p>Nenhum erro e nenhum aviso. A conta da Carla não é nem poupança nem crédito, então cai fora dos dois <code>if</code> e não acontece nada. A falha só aparece quando a Carla reclama.</p>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--teal)"><span class="ic"><svg><use href="#i-search"/></svg></span><span class="lbl">3 · Por que quebra</span></div>
+<h2>O conhecimento sobre o tipo mora fora do tipo</h2>
+<p>A resposta para "o que esta conta faz no fim do mês?" não está em <code>ContaPresente</code>. Está espalhada por cada laço e cada <code>switch</code> que pergunta pelo tipo. Por isso:</p>
+<ul>
+<li>acrescentar um tipo obriga a encontrar <em>todos</em> esses lugares, e nada no código diz onde eles estão;</li>
+<li>a cadeia de <code>if</code> não tem como avisar que falta um caso: um tipo que ela não conhece simplesmente não entra em nenhum ramo.</li>
+</ul>
+<p>O que falta é inverter a pergunta. Em vez de o laço perguntar "quem é você?" e decidir, ele pede "feche o seu mês", e cada conta responde com a própria regra.</p>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--purple)"><span class="ic"><svg><use href="#i-tag"/></svg></span><span class="lbl">4 · O nome</span></div>
+<h2>Polimorfismo: uma chamada, várias implementações</h2>
+<p>A Microsoft descreve o <strong>polimorfismo</strong> em dois aspectos:</p>
+<ol>
+<li><em>"At run time, objects of a derived class can be treated as objects of a base class in places such as method parameters and collections or arrays."</em> É o que permite uma <code>List&lt;Conta&gt;</code> guardar poupanças, créditos e presentes.</li>
+<li><em>"Base classes may define and implement virtual methods, and derived classes can override them […]. At run-time, when client code calls the method, the CLR looks up the run-time type of the object, and invokes that override of the virtual method."</em></li>
+</ol>
+<p>Em C#, as peças são <code>virtual</code> na base ("pode ser substituído") e <code>override</code> na derivada ("esta é a minha versão").</p>
+<div class="key">
+<p class="kt">Ideia-chave</p>
+<p>A variável diz <code>Conta</code>, mas quem decide qual código roda é o <strong>objeto</strong>, em tempo de execução. Cada classe carrega a própria regra, e o código que percorre as contas não precisa saber quais tipos existem.</p>
+</div>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--green)"><span class="ic"><svg><use href="#i-wrench"/></svg></span><span class="lbl">5 · Como se resolve</span></div>
+<h2><code>virtual</code> na base, <code>override</code> em cada tipo</h2>
+<pre><code>public class Conta
+{
+    <span class="c">// ... Titular, Saldo, construtor, Creditar e Debitar (protected) ...</span>
+
+    public virtual decimal TarifaMensal =&gt; 12m;      <span class="c">// propriedades também podem ser virtual</span>
+    protected virtual decimal SaldoMinimo =&gt; 0m;
+
+    public void Sacar(decimal valor)
+    {
+        if (Saldo - valor &lt; SaldoMinimo)
+            throw new InvalidOperationException("Saldo insuficiente");
+        Debitar(valor, "Saque");
+    }
+
+    public virtual void FecharMes() { }                <span class="c">// padrão: não faz nada</span>
+}</code></pre>
+<pre><code>public class ContaPoupanca : Conta
+{
+    <span class="c">// construtor com : base(...)</span>
+    public override decimal TarifaMensal =&gt; 0m;
+
+    public override void FecharMes()
+    {
+        if (Saldo &gt; 500m)
+            Creditar(Saldo * 0.02m, "Rendimento");
+    }
+}
+
+public class ContaCredito : Conta
+{
+    private readonly decimal _limite;
+
+    public ContaCredito(string titular, decimal saldoInicial, decimal limite)
+        : base(titular, saldoInicial) =&gt; _limite = limite;
+
+    public override decimal TarifaMensal =&gt; 25m;
+    protected override decimal SaldoMinimo =&gt; -_limite;   <span class="c">// o mesmo Sacar aceita ficar negativo</span>
+
+    public override void FecharMes()
+    {
+        if (Saldo &lt; 0)
+            Debitar(-Saldo * 0.07m, "Juros");
+    }
+}
+
+public class ContaPresente : Conta
+{
+    private readonly decimal _recarga;
+
+    public ContaPresente(string titular, decimal saldoInicial, decimal recarga)
+        : base(titular, saldoInicial) =&gt; _recarga = recarga;
+
+    public override decimal TarifaMensal =&gt; 0m;
+    public override void FecharMes() =&gt; Creditar(_recarga, "Recarga mensal");
+}</code></pre>
+<pre><code>foreach (var conta in contas)
+    conta.FecharMes();               <span class="c">// sem if, sem switch</span>
+
+decimal Tarifa(Conta conta) =&gt; conta.TarifaMensal;
+<span class="o">// Ana 1020 · Bruno -214 · Carla 150</span></code></pre>
+
+<div class="fix"><p><strong><code>virtual</code>/<code>override</code> em <code>FecharMes</code> e <code>TarifaMensal</code>.</strong> <span class="removes">Remove as cadeias de <code>is</code> e os <code>switch</code>:</span> a decisão vai para dentro de cada classe, que é quem conhece a própria regra.</p></div>
+<div class="fix"><p><strong>O laço só chama <code>conta.FecharMes()</code>.</strong> <span class="removes">Remove os lugares a lembrar:</span> lançar a <code>ContaPresente</code> passa a ser escrever <em>uma</em> classe. Nenhum laço é editado, e não há onde esquecer.</p></div>
+<div class="fix"><p><strong><code>SaldoMinimo</code> virtual consultado por um único <code>Sacar</code>.</strong> <span class="removes">Remove a necessidade de reescrever o saque:</span> o crédito muda só o número que difere, e o resto da regra continua num lugar só.</p></div>
+
+<h3>O tipo do objeto decide, não o da variável</h3>
+<pre><code>Conta c = new ContaCredito("Bruno", 100m, limite: 1000m);
+c.Sacar(300m);      <span class="o">// aceito: SaldoMinimo de ContaCredito é -1000</span>
+c.FecharMes();      <span class="o">// roda ContaCredito.FecharMes: saldo -200 → -214</span></code></pre>
+
+<h3>A armadilha do <code>new</code></h3>
+<p>Se a derivada declarar um método com o mesmo nome sem <code>override</code>, ela <em>esconde</em> o da base em vez de substituí-lo, e o compilador emite um aviso. Com <code>new</code>, o aviso some, mas o comportamento continua sendo esconder: <em>"the method that gets called depends on the compile-time type of the variable, not the run-time type of the object."</em></p>
+<pre><code>public class ContaPresente : Conta
+{
+    public new void FecharMes() =&gt; Creditar(_recarga, "Recarga");   <span class="e">// esconde, não substitui</span>
+}
+
+Conta carla = new ContaPresente("Carla", 100m, 50m);
+carla.FecharMes();   <span class="e">// roda Conta.FecharMes, que não faz nada: o bug da Carla volta</span></code></pre>
+<p>Para reaproveitar a versão da base dentro do <code>override</code>, chame <code>base.FecharMes()</code>.</p>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--purple)"><span class="ic"><svg><use href="#i-book"/></svg></span><span class="lbl">Termos</span></div>
+<h2>Vocabulário da lição</h2>
+<dl class="terms">
+<dt>Polimorfismo</dt><dd>Capacidade de uma mesma chamada, feita por uma variável do tipo base, executar a implementação do tipo real do objeto. <span class="avoid">Evite: "sobrecarga", que são vários métodos com o mesmo nome e parâmetros diferentes.</span></dd>
+<dt><code>virtual</code></dt><dd>Marca um método ou propriedade da base que as derivadas podem substituir. Campos não podem ser <code>virtual</code>.</dd>
+<dt><code>override</code></dt><dd>Declara, na derivada, a nova implementação de um membro <code>virtual</code> ou <code>abstract</code> da base.</dd>
+<dt>Tipo em tempo de execução</dt><dd>A classe real do objeto (<code>ContaCredito</code>). <span class="avoid">Evite: confundi-lo com o tipo declarado da variável (<code>Conta</code>).</span></dd>
+<dt>Tipo em tempo de compilação</dt><dd>O tipo com que a variável foi declarada. Ele decide quais membros você pode chamar; com <code>virtual</code>, não decide qual código roda.</dd>
+<dt>Ocultação (<code>new</code>)</dt><dd>Membro da derivada com o mesmo nome que esconde o da base; a escolha segue o tipo declarado da variável. <span class="avoid">Evite: tratá-la como sinônimo de override.</span></dd>
+<dt>Despacho dinâmico</dt><dd>O mecanismo pelo qual o CLR procura, em tempo de execução, o <code>override</code> do tipo real do objeto.</dd>
+</dl>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--blue)"><span class="ic"><svg><use href="#i-help"/></svg></span><span class="lbl">Verifique</span></div>
+<h2>Aplique a um caso novo</h2>
+
+<div class="q">
+<p class="qt">1. O banco cria a <code>ContaInfantil</code>: tarifa zero e nada no fechamento. O que você precisa alterar?</p>
+<button class="opt">O laço do fechamento e a função de tarifa</button>
+<button class="opt" data-ok>Só criar <code>ContaInfantil : Conta</code> com <code>override TarifaMensal =&gt; 0m</code></button>
+<button class="opt">A classe <code>Conta</code>, para incluir o novo tipo</button>
+<div class="why" aria-live="polite"><p>Quem chama só usa <code>TarifaMensal</code> e <code>FecharMes()</code>. Como a <code>FecharMes</code> da base não faz nada, a nova classe nem precisa sobrescrevê-la.</p></div>
+</div>
+
+<div class="q">
+<p class="qt">2. Qual código roda?</p>
+<pre><code>Conta c = new ContaPoupanca("Ana", 1000m);
+c.FecharMes();</code></pre>
+<button class="opt"><code>Conta.FecharMes</code>, porque a variável é <code>Conta</code></button>
+<button class="opt" data-ok><code>ContaPoupanca.FecharMes</code>, e o saldo vai para 1020</button>
+<div class="why" aria-live="polite"><p>Com <code>virtual</code>/<code>override</code>, o CLR olha o tipo do objeto em tempo de execução, não o da variável.</p></div>
+</div>
+
+<div class="q">
+<p class="qt">3. <code>Sacar</code> em <code>Conta</code> não é <code>virtual</code>. Uma derivada escreve <code>public override void Sacar(decimal v)</code>. O que acontece?</p>
+<button class="opt">Funciona como qualquer override</button>
+<button class="opt" data-ok>Erro de compilação: só membros <code>virtual</code>, <code>abstract</code> ou <code>override</code> podem ser sobrescritos</button>
+<button class="opt">Compila com aviso e esconde o método</button>
+<div class="why" aria-live="polite"><p>A base decide o que pode ser substituído. Deixar <code>Sacar</code> sem <code>virtual</code> é uma escolha legítima: o saque varia só pelo <code>SaldoMinimo</code>.</p></div>
+</div>
+
+<div class="q">
+<p class="qt">4. Um colega tenta <code>public virtual decimal Taxa;</code> para as derivadas mudarem a taxa. Por que não funciona, e qual é a alternativa?</p>
+<button class="opt">Funciona, mas é lento</button>
+<button class="opt" data-ok>Campos não podem ser <code>virtual</code>; use uma propriedade: <code>public virtual decimal Taxa =&gt; 0.02m;</code></button>
+<div class="why" aria-live="polite"><p><em>"Fields can't be virtual; only methods, properties, events, and indexers can be virtual."</em></p></div>
+</div>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--sandc)"><span class="ic"><svg><use href="#i-link"/></svg></span><span class="lbl">Fontes</span></div>
+<h2>Onde isto está escrito</h2>
+<ul class="src">
+<li><a href="https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/object-oriented/polymorphism">Polymorphism</a>, Microsoft Learn. Os dois aspectos, <code>virtual</code>/<code>override</code>, <code>new</code>, <code>sealed</code> e <code>base</code>. <span class="next">Leia a seguir</span></li>
+<li><a href="https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/tutorials/oop">Object-Oriented Programming</a>, Microsoft Learn. <code>PerformMonthEndTransactions</code> virtual, com overrides para juros (2%), linha de crédito (7%) e cartão-presente.</li>
+<li><a href="https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/object-oriented/inheritance">Inheritance</a>, Microsoft Learn. O aviso quando falta <code>new</code> e o papel de <code>virtual</code>.</li>
+</ul>
+</section>
+
+<nav class="series" aria-label="Série POO">
+<a href="../04-heranca/lesson.html">← 4 · Herança</a>
+<a href="../06-abstracao-interfaces/lesson.html">6 · Abstração e interfaces →</a>
+</nav>
+</main>
+<script>
+document.querySelectorAll('.q').forEach(function (q) {
+  var opts = q.querySelectorAll('.opt');
+  opts.forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (q.classList.contains('done')) return;
+      q.classList.add('done');
+      b.classList.add(b.hasAttribute('data-ok') ? 'right' : 'wrong');
+      var ok = q.querySelector('.opt[data-ok]');
+      if (ok) ok.classList.add('right');
+      opts.forEach(function (o) { o.setAttribute('aria-disabled', 'true'); });
+    });
+  });
+});
+</script>
+</body>
+</html>

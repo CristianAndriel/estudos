@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Ancoragem · Vieses cognitivos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>:root{--bg:#FFFFFF;--subtle:#F5F7F9;--ink-strong:#1B2632;--ink:#263444;--muted:#4A5D72;--soft:#677A8E;
+--line:#E3E8ED;--line-strong:#CBD3DB;--sand-bg:#FCFAF7;--sand-border:#E6D5C1;--sand-ink:#5B4630;
+--term:#5A4BD1;--term-bg:#ECEAFB;--right:#2F8A5B;--right-bg:#E3F3EA;--wrong:#B83A31;--wrong-bg:#FBE6E3;
+--focus:#3767A8;--blue:#3767A8;--amber:#B87A12;--purple:#5A4BD1;--green:#2F8A5B;--teal:#0E7C86;--sand:#8A6A3F;
+--out:#3767A8;--back:#C9A96E;--err:#B83A31;--code-bg:#0F161E;--code-ink:#D9DFE5;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Onest,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:760px;margin:0 auto;padding:44px 16px 72px}
+h1{font-size:clamp(24px,3.4vw,30px);font-weight:700;letter-spacing:-0.03em;line-height:1.2;color:var(--ink-strong);text-wrap:balance;margin:0 0 8px}
+.promise{color:var(--muted);font-size:17px;margin:0 0 22px}
+section{margin:48px 0 0}
+h2{display:flex;align-items:center;gap:10px;font:600 12px/1 Oxanium,ui-monospace,Consolas,monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--c);margin:0 0 12px}
+.ico{width:26px;height:26px;border-radius:4px;display:inline-grid;place-items:center;background:color-mix(in srgb,var(--c) 12%,transparent);color:var(--c);flex:none}
+.ico svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+h3{font-size:20px;font-weight:600;letter-spacing:-0.03em;line-height:1.3;color:var(--ink-strong);text-wrap:balance;margin:0 0 10px}
+p{margin:0 0 14px}
+ul,ol{margin:0 0 14px;padding-left:22px}li{margin:0 0 6px}
+strong{font-weight:600;color:var(--ink-strong)}
+q{font-style:italic}
+a{color:var(--blue);text-underline-offset:2px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+code{font:0.88em "JetBrains Mono",ui-monospace,Consolas,monospace;background:var(--subtle);border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--ink-strong);font-variant-numeric:tabular-nums}
+pre{background:var(--code-bg);color:var(--code-ink);font:14px/1.6 "JetBrains Mono",ui-monospace,Consolas,monospace;padding:14px 18px;border-radius:4px;overflow-x:auto;margin:0 0 16px;font-variant-numeric:tabular-nums}
+pre .k{color:#9CC3FF}pre .s{color:#E6C99A}pre .c{color:#8FA1B3}pre .b{color:#9BE0B8}pre .e{color:#F0857B}pre .n{color:#F2B880}
+pre.out{background:var(--subtle);color:var(--ink);border:1px solid var(--line)}pre.out .e{color:var(--wrong)}
+.fig{margin:6px 0 20px;border:1px solid var(--line);border-radius:4px;padding:16px;background:var(--bg)}
+.fig svg{display:block;width:100%;height:auto}
+svg .bx{fill:var(--subtle);stroke:var(--line-strong);stroke-width:1}
+svg .hl{fill:var(--sand-bg);stroke:var(--sand);stroke-width:2}
+svg .okb{fill:var(--right-bg);stroke:var(--right);stroke-width:1}
+svg .badb{fill:var(--wrong-bg);stroke:var(--wrong);stroke-width:1}
+svg text{font-family:Onest,system-ui,sans-serif;font-size:14px;font-weight:500;fill:var(--ink)}
+svg .th{fill:var(--sand-ink);font-weight:600}
+svg .sm{font-size:12.5px;font-weight:400;fill:var(--muted)}
+svg .mono{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace}
+svg .ttl{font-family:Oxanium,ui-monospace,monospace;font-size:12px;font-weight:600;letter-spacing:.08em;fill:var(--muted)}
+svg .ar{stroke:var(--out);stroke-width:1.6;fill:none}
+svg .arb{stroke:var(--back);stroke-width:1.6;fill:none}
+svg .are{stroke:var(--err);stroke-width:1.6;fill:none}
+svg .ah{fill:var(--out)}svg .ahb{fill:var(--back)}svg .ahe{fill:var(--err)}
+svg .errt{fill:var(--wrong)}svg .okt{fill:var(--right)}svg .backt{fill:var(--sand-ink)}
+svg .axis{stroke:var(--line-strong);stroke-width:1.5}
+svg .band{fill:color-mix(in srgb,var(--blue) 14%,transparent);stroke:var(--blue);stroke-width:1}
+svg .band2{fill:color-mix(in srgb,var(--amber) 16%,transparent);stroke:var(--amber);stroke-width:1}
+svg .dot{fill:var(--ink-strong)}svg .dotr{fill:var(--wrong)}
+table{width:100%;border-collapse:collapse;font-size:15px;margin:0 0 16px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--subtle);font-weight:500;color:var(--ink-strong)}
+td.m,th.m{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:14px;font-variant-numeric:tabular-nums}
+td.ok{color:var(--right);background:var(--right-bg)}td.bad{color:var(--wrong);background:var(--wrong-bg)}
+.tw{overflow-x:auto}
+.key{background:var(--sand-bg);border:1px solid var(--sand-border);border-radius:4px;padding:16px 18px;margin:22px 0;color:var(--sand-ink)}
+.key b{display:block;font-weight:600;margin-bottom:4px}
+dl{margin:0}dt{color:var(--term);font-weight:500;margin-top:14px}
+dt code{color:var(--term);background:var(--term-bg);border-color:transparent}
+dd{margin:2px 0 0}.avoid{display:block;color:var(--soft);font-size:14px}
+.q{border:1px solid var(--line);border-radius:4px;padding:16px;margin:0 0 14px}
+.q .ask{font-weight:500;color:var(--ink-strong);margin:0 0 4px}
+.q pre{margin:8px 0}
+.opt{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line-strong);border-radius:4px;padding:10px 12px;margin:8px 0 0;cursor:pointer}
+.opt:hover{background:var(--subtle)}
+.opt.right{border-color:var(--right);background:var(--right-bg);color:var(--right)}
+.opt.wrong{border-color:var(--wrong);background:var(--wrong-bg);color:var(--wrong)}
+.why{display:none;margin:10px 0 0;padding:10px 12px;background:var(--subtle);border:1px solid var(--line);border-radius:4px;font-size:15px}
+.q.done .why{display:block}
+.tag{font:500 12px "JetBrains Mono",ui-monospace,monospace;color:var(--sand-ink);background:var(--sand-bg);border:1px solid var(--sand-border);border-radius:4px;padding:1px 6px;margin-left:6px;white-space:nowrap}
+.sources li{margin-bottom:10px}
+.pager{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:56px;padding-top:16px;border-top:1px solid var(--line);font-weight:500}
+.cards{list-style:none;padding:0}.cards li{border:1px solid var(--line);border-radius:4px;padding:14px 16px;margin:0 0 12px}
+.cards a{font-weight:600;font-size:18px;letter-spacing:-0.02em}.cards p{margin:4px 0 0;color:var(--muted)}
+code,pre,td.m,th.m,svg .mono,.tag{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+@media print{main{padding:0;max-width:none}.why{display:block!important}.opt[data-right]{border-color:var(--right);color:var(--right)}
+pre{white-space:pre-wrap;break-inside:avoid}.fig,.q,table{break-inside:avoid}.pager{display:none}a{color:var(--ink)}}</style>
+</head>
+<body>
+<main>
+<h1>Ancoragem: o primeiro número manda</h1>
+<p class="promise">Por que a primeira estimativa dita em voz alta puxa todas as outras para perto dela, mesmo quando ninguém a levou a sério, e como organizar a reunião para que isso não aconteça.</p>
+
+<div class="fig"><svg viewBox="0 0 720 140" role="img" aria-label="Mapa: o ciclo de decisão da equipe, com a âncora agindo sobre o julgamento"><defs><marker id="m2o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
+<rect class="bx" x="1" y="16" width="118" height="48" rx="4"/><text x="60" y="45" text-anchor="middle">Informação</text>
+<path class="ar" d="M122 40 L146 40" marker-end="url(#m2o)"/>
+<rect class="bx" x="151" y="16" width="118" height="48" rx="4"/><text x="210" y="45" text-anchor="middle">Julgamento</text>
+<path class="ar" d="M272 40 L296 40" marker-end="url(#m2o)"/>
+<rect class="bx" x="301" y="16" width="118" height="48" rx="4"/><text x="360" y="45" text-anchor="middle">Decisão</text>
+<path class="ar" d="M422 40 L446 40" marker-end="url(#m2o)"/>
+<rect class="bx" x="451" y="16" width="118" height="48" rx="4"/><text x="510" y="45" text-anchor="middle">Resultado</text>
+<path class="ar" d="M572 40 L596 40" marker-end="url(#m2o)"/>
+<rect class="bx" x="601" y="16" width="118" height="48" rx="4"/><text x="660" y="45" text-anchor="middle">Revisão</text>
+<path d="M210 66 L210 94" stroke="var(--sand)" stroke-width="2"/>
+<rect class="hl" x="90" y="94" width="240" height="42" rx="4"/><text x="210" y="120" text-anchor="middle" class="th">Âncora (primeiro número)</text>
+</svg></div>
+
+<section>
+<h2 style="--c:var(--blue)"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>1 · Cenário</h2>
+<h3>Planejamento de sprint na loja Vento</h3>
+<p>A cena a seguir é fictícia. A equipe de produto da loja Vento cuida do checkout e dos pedidos. Segunda-feira, 10h: reunião de planejamento. Estão Lia (tech lead), Rafa (desenvolvedor) e Marta (gerente de produto).</p>
+<p>Marta apresenta a história da vez: <q>Parcelamento em até 6x sem juros no cartão, direto no checkout.</q> Antes que alguém pergunte qualquer coisa, ela completa:</p>
+<p><q>É parecido com o cupom de frete que fizemos em março. Isso dá umas duas semanas, né?</q></p>
+<p>Duas semanas são 10 dias úteis. Rafa pensa um pouco: <q>Tem a tela de parcelas e a chamada ao gateway. Eu diria 12.</q> Lia acrescenta: <q>Coloca 13, por causa dos testes.</q> A equipe se compromete com <strong>13 dias úteis</strong>, e Marta avisa o time comercial que a campanha de parcelamento pode começar no mês seguinte.</p>
+</section>
+
+<section>
+<h2 style="--c:var(--amber)"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></span>2 · O que quebra</h2>
+<h3>A entrega sai no dia 23</h3>
+<p>O trabalho foi acontecendo assim:</p>
+<div class="tw"><table>
+<tr><th class="m">Dia útil</th><th>O que apareceu</th></tr>
+<tr><td class="m">4</td><td>O gateway de pagamento exige uma chamada separada para simular as parcelas antes de mostrá-las ao cliente.</td></tr>
+<tr><td class="m">9</td><td>A regra do antifraude trata compra parcelada como outro tipo de transação; precisa de configuração nova.</td></tr>
+<tr><td class="m">15</td><td>Os testes pegam diferença de centavos: R$ 199,90 em 6x não divide exato, e a soma das parcelas não batia com o total do pedido.</td></tr>
+<tr><td class="m">23</td><td>Entrega em produção. A campanha comercial já tinha sido adiada uma vez.</td></tr>
+</table></div>
+<p>Nenhum desses itens era imprevisível. Rafa já tinha integrado esse gateway; Lia conhecia o antifraude. Mas as duas estimativas ficaram coladas no número de Marta, e longe do resultado:</p>
+<div class="fig"><svg viewBox="0 0 720 170" role="img" aria-label="Linha de dias úteis: Marta disse 10, Rafa estimou 12, Lia 13, o real foi 23">
+<rect class="hl" x="236" y="14" width="120" height="30" rx="4"/><text x="296" y="34" text-anchor="middle" class="th">Marta: 10</text>
+<path d="M296 44 L296 94" stroke="var(--sand)" stroke-width="1.5" stroke-dasharray="4 3"/>
+<path class="axis" d="M40 100 L680 100"/>
+<path class="axis" d="M40 95 L40 105 M168 95 L168 105 M424 95 L424 105 M552 95 L552 105 M680 95 L680 105"/>
+<text x="40" y="122" text-anchor="middle" class="sm mono">0</text><text x="168" y="122" text-anchor="middle" class="sm mono">5</text><text x="296" y="122" text-anchor="middle" class="sm mono">10</text><text x="424" y="122" text-anchor="middle" class="sm mono">15</text><text x="552" y="122" text-anchor="middle" class="sm mono">20</text><text x="680" y="122" text-anchor="middle" class="sm mono">25</text>
+<circle class="dot" cx="347" cy="100" r="6"/><text x="347" y="84" text-anchor="middle">Rafa: 12</text>
+<circle class="dot" cx="373" cy="100" r="6"/><text x="380" y="64">Lia: 13</text>
+<circle class="dotr" cx="629" cy="100" r="7"/><text x="629" y="84" text-anchor="middle" class="errt">real: 23</text>
+<path class="arb" d="M296 134 L296 140 L373 140 L373 134"/><text x="334" y="158" text-anchor="middle" class="sm backt">ajuste: +3</text>
+<path class="are" d="M373 134 L373 140 L629 140 L629 134"/><text x="501" y="158" text-anchor="middle" class="sm errt">faltaram 10 dias</text>
+<text x="40" y="158" class="sm">dias úteis</text>
+</svg></div>
+<p>Na retrospectiva, Rafa diz: <q>Eu não copiei a Marta. Até subi o número.</q> É verdade. E é justamente esse o problema: ele subiu <em>a partir de 10</em>.</p>
+</section>
+
+<section>
+<h2 style="--c:var(--teal)"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>3 · Por que quebra</h2>
+<h3>Ninguém parte do zero: parte do número que ouviu</h3>
+<p>O <q>duas semanas, né?</q> de Marta não era uma análise. Era um palpite, e ela mesma pôs um <q>né?</q> no fim. Mesmo assim, o número fez duas coisas na cabeça de Rafa e de Lia:</p>
+<ul>
+<li><strong>Virou o ponto de partida.</strong> A pergunta que eles responderam não foi <q>quanto isso leva?</q>, foi <q>10 está certo ou falta alguma coisa?</q>. Rafa somou 2 dias, Lia mais 1, e pararam quando o número pareceu razoável.</li>
+<li><strong>Puxou a memória para o lado do número.</strong> Com <q>parecido com o cupom de frete</q> e <q>duas semanas</q> na mesa, o que veio à cabeça foram as partes simples (uma tela, uma chamada). O gateway e o antifraude, que eles conheciam, não entraram na conta.</li>
+</ul>
+<p>Isso não é descuido de uma equipe específica. Fora da cena fictícia, há experimentos bem documentados.</p>
+<p>No experimento de <strong>Tversky e Kahneman (1974)</strong>, os participantes estimavam quantidades em porcentagem, como a porcentagem de países africanos na ONU. Antes, uma roda da fortuna era girada na frente deles e parava num número entre 0 e 100. Eles diziam se a resposta era maior ou menor que esse número e depois davam a estimativa. Os números da roda eram arbitrários, e mesmo assim mudaram as respostas:</p>
+<div class="fig"><svg viewBox="0 0 720 150" role="img" aria-label="Grupo que viu 10 na roda estimou 25 por cento; grupo que viu 65 estimou 45 por cento">
+<defs><marker id="w1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
+<text x="4" y="55">Roda deu 10</text>
+<path class="axis" d="M150 50 L690 50"/>
+<path d="M204 40 L204 60" stroke="var(--sand)" stroke-width="3"/><text x="204" y="32" text-anchor="middle" class="th mono">10</text>
+<path class="ar" d="M210 50 L278 50" marker-end="url(#w1)"/>
+<circle class="dot" cx="285" cy="50" r="6"/><text x="285" y="32" text-anchor="middle">mediana 25</text>
+<text x="4" y="115">Roda deu 65</text>
+<path class="axis" d="M150 110 L690 110"/>
+<path d="M501 100 L501 120" stroke="var(--sand)" stroke-width="3"/><text x="501" y="92" text-anchor="middle" class="th mono">65</text>
+<path class="ar" d="M495 110 L400 110" marker-end="url(#w1)"/>
+<circle class="dot" cx="393" cy="110" r="6"/><text x="393" y="92" text-anchor="middle">mediana 45</text>
+<text x="150" y="142" text-anchor="middle" class="sm mono">0%</text><text x="690" y="142" text-anchor="middle" class="sm mono">100%</text>
+</svg></div>
+<p>Os autores relatam que pagar pela precisão não reduziu o efeito. No mesmo artigo, dois grupos de estudantes do ensino médio tinham 5 segundos para estimar um produto escrito no quadro. Quem viu <code>8×7×6×5×4×3×2×1</code> deu mediana <code>2.250</code>; quem viu <code>1×2×3×4×5×6×7×8</code> deu <code>512</code>. A resposta certa é <code>40.320</code>. Aqui a âncora não veio de ninguém: veio dos primeiros passos da própria conta, extrapolados. É o que Rafa fez ao estimar <q>a tela e a chamada</q> e parar ali.</p>
+<p>Experiência também não protege. Englich, Mussweiler e Strack (2006), segundo a revisão de Englich publicada no mesmo ano, pediram a juízes e promotores em atividade, com média de 13 anos de profissão, que dessem a sentença num caso fictício de furto em supermercado. O pedido do promotor era de 3 ou de 9 meses, e as instruções diziam que era um número sorteado. Quem recebeu 9 deu sentenças maiores. Num segundo estudo, com advogados em início de carreira, os próprios participantes jogavam os dados (viciados, para dar 3 ou 9) que definiam o pedido; 79% disseram que esse número não era relevante para a decisão deles, e o efeito apareceu de novo.</p>
+<p>Em software, Shepperd, Mair e Jørgensen (2018) perguntaram a 410 desenvolvedores se a produtividade deles no último projeto tinha sido <q>maior que 1 linha de código por hora</q> ou <q>menor que 200 linhas por hora</q>, e depois pediram a estimativa. Sem treinamento, a mediana foi 10 no grupo do 1 e 100 no grupo do 200. O mesmo artigo cita um estudo de Jørgensen e Sjøberg (2004) em que profissionais foram fortemente afetados pela expectativa de prazo de um cliente, mesmo avisados de que esse cliente não sabia estimar.</p>
+</section>
+
+<section>
+<h2 style="--c:var(--purple)"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></svg></span>4 · O nome</h2>
+<h3>Isso se chama ancoragem</h3>
+<p>Tversky e Kahneman descrevem assim: em muitas situações, as pessoas estimam partindo de um valor inicial e ajustando até chegar à resposta. Esse valor pode vir da forma como o problema foi apresentado ou de uma conta incompleta. Os ajustes costumam ser insuficientes, então <q>pontos de partida diferentes produzem estimativas diferentes, enviesadas na direção dos valores iniciais</q>. Eles chamam esse fenômeno de <strong>ancoragem</strong>.</p>
+<p>O valor inicial é a <strong>âncora</strong>. No planejamento da Vento, foi o <q>duas semanas</q> de Marta. Na conta de Rafa, foi também a soma das primeiras partes que ele lembrou. O passo que falha é o <strong>ajuste insuficiente</strong>: Rafa e Lia ajustaram na direção certa (para cima), mas pararam cedo.</p>
+<p>Na Aula 1 você viu que uma heurística é um atalho útil que, em certas condições, produz um erro sistemático, o viés. O artigo de 1974 lista <q>ajuste a partir de uma âncora</q> como uma das três heurísticas que descreve. O atalho funciona quando a âncora é informativa. O viés aparece quando ela não é, e o experimento da roda mostra que até um número claramente aleatório ancora.</p>
+<p>Os experimentos com juristas apontam também um mecanismo. No modelo de <strong>acessibilidade seletiva</strong>, comparar o caso com a âncora deixa mais acessíveis na memória as informações compatíveis com ela. Num experimento seguinte, com o mesmo procedimento dos dados, quem recebeu o pedido alto classificou argumentos de acusação mais rápido do que quem recebeu o pedido baixo. Na Vento, <q>duas semanas, parecido com o cupom</q> deixou à mão as lembranças das partes fáceis.</p>
+</section>
+
+<section>
+<h2 style="--c:var(--green)"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span>5 · Como resolver</h2>
+<h3>Tirar o número da sala antes de cada um estimar</h3>
+<p>Já que ninguém consegue <q>desouvir</q> um número, a correção não pode depender de força de vontade. Ela muda a ordem da reunião. Na sprint seguinte (de novo na cena fictícia), a história é <q>estorno parcial de pedido</q>, e a equipe faz assim:</p>
+<div class="fig"><svg viewBox="0 0 720 230" role="img" aria-label="Antes: Marta diz 10, Rafa 12, Lia 13 em cadeia. Depois: Rafa escreve 15 e Lia 22 em separado, revelam juntos, discutem e chegam a 21">
+<defs><marker id="p1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
+<text class="ttl" x="175" y="16" text-anchor="middle">ANTES</text>
+<rect class="hl" x="50" y="30" width="250" height="40" rx="4"/><text x="175" y="55" text-anchor="middle" class="th">Marta: “dá 10 dias, né?”</text>
+<path class="ar" d="M175 72 L175 93" marker-end="url(#p1)"/>
+<rect class="bx" x="100" y="96" width="150" height="40" rx="4"/><text x="175" y="121" text-anchor="middle">Rafa: 12</text>
+<path class="ar" d="M175 138 L175 159" marker-end="url(#p1)"/>
+<rect class="bx" x="100" y="162" width="150" height="40" rx="4"/><text x="175" y="187" text-anchor="middle">Lia: 13</text>
+<text class="ttl" x="545" y="16" text-anchor="middle">DEPOIS</text>
+<rect class="bx" x="400" y="30" width="130" height="40" rx="4"/><text x="465" y="55" text-anchor="middle">Rafa escreve 15</text>
+<rect class="bx" x="560" y="30" width="130" height="40" rx="4"/><text x="625" y="55" text-anchor="middle">Lia escreve 22</text>
+<path class="ar" d="M465 72 L497 93" marker-end="url(#p1)"/><path class="ar" d="M625 72 L593 93" marker-end="url(#p1)"/>
+<rect class="bx" x="430" y="96" width="230" height="40" rx="4"/><text x="545" y="121" text-anchor="middle">Revelam ao mesmo tempo</text>
+<path class="ar" d="M545 138 L545 159" marker-end="url(#p1)"/>
+<rect class="okb" x="430" y="162" width="230" height="40" rx="4"/><text x="545" y="187" text-anchor="middle" class="okt">Discutem a diferença: 21</text>
+</svg></div>
+<p>Marta apresenta a história sem prazo. Rafa e Lia escrevem cada um seu número sem falar. Revelam juntos: 15 e 22. A diferença vira a conversa: Lia lembra que estornar parte de uma compra parcelada exige recalcular as parcelas restantes, e o gateway trata isso como outra operação. Rafa não tinha pensado nisso e sobe para 20. Fecham em 21. Só então Marta conta que o comercial queria em 10 dias, e a conversa passa a ser sobre o que cortar da primeira entrega.</p>
+<p>Cada mudança remove uma parte diferente do problema:</p>
+<div class="tw"><table>
+<tr><th>Mudança</th><th>O que ela remove</th></tr>
+<tr><td>A história é apresentada sem número; a expectativa de prazo só aparece depois das estimativas, como restrição</td><td>A âncora externa: o <q>duas semanas, né?</q> deixa de chegar antes do julgamento</td></tr>
+<tr><td>Cada um escolhe o número em particular e todos revelam ao mesmo tempo (é o que o <a href="https://www.mountaingoatsoftware.com/agile/planning-poker">planning poker</a> faz)</td><td>A âncora interna da reunião: a primeira estimativa falada não puxa as seguintes</td></tr>
+<tr><td>Quem deu o número mais alto e o mais baixo explica primeiro</td><td>A memória seletiva: o gateway e o antifraude voltam para a mesa porque alguém precisa justificar o 22</td></tr>
+<tr><td>Começar pelo histórico: quantos dias o cupom de frete levou de verdade, não quanto foi estimado</td><td>A âncora arbitrária, trocada por uma referência que informa algo</td></tr>
+</table></div>
+<p>A última linha tem base: Jørgensen e Halkjelsvik observam que partir de uma referência e ajustar <a href="https://cms.simula.no/sites/default/files/publications/Simula.SE.311.pdf">pode funcionar razoavelmente</a> quando a referência é o esforço típico de tarefas da mesma categoria ou da analogia mais próxima, e falha quando ela é enganosa, como um orçamento irreal do cliente.</p>
+<p>O que não resolve sozinho:</p>
+<ul>
+<li><strong>Avisar <q>é só um chute, ignorem</q>.</strong> Os advogados do estudo dos dados sabiam que o número era aleatório; os profissionais de Jørgensen e Sjøberg sabiam que o cliente não sabia estimar. Ancoraram igual.</li>
+<li><strong>Cobrar precisão.</strong> No experimento da roda, pagar por acerto não reduziu o efeito.</li>
+<li><strong>Só conhecer o viés.</strong> No estudo de Shepperd, Mair e Jørgensen, um workshop de 2 a 3 horas sobre vieses reduziu o efeito da âncora (a mediana do grupo da âncora alta caiu de 100 para 30), mas não o eliminou. Saber ajuda; mudar a ordem da reunião é o que tira o número da frente.</li>
+</ul>
+<div class="key"><b>A ideia central</b>Quem estima depois de ouvir um número parte desse número e ajusta pouco, mesmo quando sabe que ele é arbitrário. Como não dá para desouvir, a defesa é de processo: cada pessoa estima sozinha, antes de qualquer número circular, e as estimativas aparecem ao mesmo tempo. Se for preciso uma referência, use o histórico real de trabalhos parecidos.</div>
+</section>
+
+<section>
+<h2 style="--c:var(--purple)"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg></span>Termos</h2>
+<dl>
+<dt>Ancoragem</dt><dd>Viés em que uma estimativa fica puxada na direção de um valor inicial, porque o ajuste a partir dele é insuficiente.<span class="avoid">Evite: “influência” ou “sugestão” (são amplas demais; ancoragem é específica de números e estimativas).</span></dd>
+<dt>Âncora</dt><dd>O valor de partida de uma estimativa: dito por alguém, sorteado ou saído de uma conta incompleta.<span class="avoid">Evite: “referência” como sinônimo (referência pode ser informativa; âncora é qualquer ponto de partida, inclusive arbitrário).</span></dd>
+<dt>Ajuste insuficiente</dt><dd>Mover a estimativa a partir da âncora na direção certa, mas parar antes do valor que os dados justificam.<span class="avoid">Evite: “arredondamento” (o erro não é de precisão, é de onde a busca começou).</span></dd>
+<dt>Heurística de ancoragem e ajuste</dt><dd>O atalho de estimar partindo de um valor e corrigindo até a resposta parecer razoável.<span class="avoid">Evite: tratar como sinônimo de ancoragem (a heurística é o método; a ancoragem é o erro que ele produz).</span></dd>
+<dt>Acessibilidade seletiva</dt><dd>Explicação em que comparar o caso com a âncora deixa mais à mão na memória as informações compatíveis com ela.</dd>
+<dt>Estimativa independente</dt><dd>Estimativa que cada pessoa faz sozinha, sem ter visto nenhum número dos outros.<span class="avoid">Evite: “estimativa individual” quando ela foi feita depois de ouvir o grupo.</span></dd>
+<dt>Planning poker</dt><dd>Técnica em que cada estimador escolhe uma carta em particular, todos revelam ao mesmo tempo e os extremos explicam seu raciocínio antes de uma nova rodada.<span class="avoid">Evite: “votação” (o objetivo não é a maioria, é expor o que cada um sabe).</span></dd>
+<dt>Estimativa de esforço</dt><dd>Previsão de quanto trabalho (horas, dias) uma tarefa vai consumir.<span class="avoid">Evite: “prazo” como sinônimo (prazo é uma data desejada; esforço é quanto trabalho a tarefa exige).</span></dd>
+</dl>
+</section>
+
+<section>
+<h2 style="--c:var(--blue)"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></span>Verifique</h2>
+<div class="q"><p class="ask">Antes de pedir a estimativa de um bug, Lia diz ao Rafa: <q>Eu chutaria 1 hora, mas é só um chute, ignora.</q> O aviso resolve?</p>
+<button class="opt" data-why="O aviso não desfaz o efeito. Os advogados que jogaram os próprios dados no estudo de Englich sabiam que o número era aleatório e ancoraram mesmo assim.">Sim, porque Rafa sabe que o número não tem base</button>
+<button class="opt" data-right data-why="Rafa vai partir de 1 hora e ajustar. Saber que a âncora é arbitrária não impediu o efeito nos estudos com juristas e com profissionais de software. O certo é pedir a estimativa antes de dizer qualquer número.">Não, o número já virou ponto de partida; o aviso não tira isso</button>
+<button class="opt" data-why="Uma âncora baixa puxa para baixo, mas não é a única direção. No experimento da roda, a âncora alta (65) puxou as estimativas para cima.">Não, mas só porque 1 hora é um número baixo; um número alto não ancoraria</button>
+<div class="why" aria-live="polite"></div></div>
+
+<div class="q"><p class="ask">Marta troca a pergunta. Em vez de <q>dá duas semanas, né?</q>, ela pergunta: <q>O que dá para entregar em duas semanas?</q> Isso evita a âncora?</p>
+<button class="opt" data-why="O número continua sendo dito antes da estimativa. Mudar a frase não muda isso.">Sim, porque agora é uma pergunta aberta</button>
+<button class="opt" data-right data-why="As duas semanas continuam na sala antes de qualquer estimativa. Jørgensen e Halkjelsvik encontraram estimativas bem mais baixas com o formato “quanto dá para fazer em Y horas?” do que com “quanto esforço leva?”, e interpretam o efeito como ancoragem.">Não, o “duas semanas” continua sendo o primeiro número da conversa</button>
+<button class="opt" data-why="O problema não é a gerente falar, é falar um número antes de a equipe estimar. Ela pode dar a restrição depois.">Não, porque gerente nunca deveria participar do planejamento</button>
+<div class="why" aria-live="polite"></div></div>
+
+<div class="q"><p class="ask">Para estimar um backlog de 8 histórias, Rafa estima só as 2 primeiras, que são simples, e multiplica por 4. Que experimento isso lembra?</p>
+<button class="opt" data-why="Na roda, a âncora vinha de fora. Aqui ela vem da própria conta de Rafa.">O da roda da fortuna, porque o número é arbitrário</button>
+<button class="opt" data-right data-why="Os estudantes faziam os primeiros passos da multiplicação e extrapolavam; quem começava pelos números pequenos (1×2×3…) estimava bem menos. Rafa ancora nas duas histórias simples e ajusta pouco para as outras seis.">O do produto 8×7×6… contra 1×2×3…, porque a âncora sai dos primeiros passos de uma conta incompleta</button>
+<button class="opt" data-why="Não há número dado por outra pessoa. A âncora é a extrapolação dos primeiros itens.">O dos juristas, porque há um número dado por outra pessoa</button>
+<div class="why" aria-live="polite"></div></div>
+
+<div class="q"><p class="ask">Depois de um treinamento sobre vieses, a equipe da Vento propõe voltar a estimar em voz alta, um de cada vez, <q>porque agora todo mundo sabe o que é ancoragem</q>. Faz sentido?</p>
+<button class="opt" data-why="O workshop do estudo reduziu o efeito, mas não o eliminou.">Sim, conhecer o viés basta para corrigi-lo</button>
+<button class="opt" data-why="O treinamento teve efeito, sim: a mediana da âncora alta caiu de 100 para 30. Ele só não zerou o efeito.">Não, porque treinamento sobre vieses não tem efeito nenhum</button>
+<button class="opt" data-right data-why="No estudo com 410 desenvolvedores, o workshop reduziu a ancoragem, mas o efeito continuou existindo. A revelação simultânea tira a âncora da frente; o treinamento só diminui o quanto ela puxa.">Não, o treinamento reduz o efeito, mas não o elimina; a revelação simultânea continua sendo necessária</button>
+<div class="why" aria-live="polite"></div></div>
+</section>
+
+<section class="sources">
+<h2 style="--c:var(--sand)"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></span>Fontes</h2>
+<ul>
+<li><a href="https://doi.org/10.1126/science.185.4157.1124">Judgment under Uncertainty: Heuristics and Biases</a>, Amos Tversky e Daniel Kahneman, <em>Science</em> 185, 27 set. 1974. A definição de ancoragem, a roda da fortuna e o produto de 1 a 8 estão na seção <q>Adjustment and Anchoring</q>. <span class="tag">próxima leitura</span></li>
+<li><a href="https://www.hf.uni-koeln.de/data/dppsenglich/File/PDFSStudien/LawPol28.pdf">Blind or Biased? Justitia's Susceptibility to Anchoring Effects in the Courtroom</a>, Birte Englich, <em>Law &amp; Policy</em> 28(4), out. 2006. Revisão dos estudos com juízes, incluindo os dados viciados de Englich, Mussweiler e Strack (2006).</li>
+<li><a href="https://arxiv.org/abs/1804.03919">An Experimental Evaluation of a De-biasing Intervention for Professional Software Developers</a>, Martin Shepperd, Carolyn Mair e Magne Jørgensen, ACM SAC 2018. Ancoragem com 410 desenvolvedores e o efeito de um workshop sobre vieses.</li>
+</ul>
+</section>
+<nav class="pager"><a href="../01-heuristicas/lesson.html">← Aula 1: Heurísticas</a><a href="../index.html">Índice</a><a href="../03-disponibilidade/lesson.html">Aula 3: Disponibilidade →</a></nav>
+</main>
+<script>document.querySelectorAll('.q').forEach(function(q){
+  var why=q.querySelector('.why'),opts=q.querySelectorAll('.opt'),right=q.querySelector('.opt[data-right]');
+  why.textContent='Resposta: '+right.textContent+' — '+right.dataset.why;
+  opts.forEach(function(b){b.addEventListener('click',function(){
+    opts.forEach(function(o){o.classList.remove('right','wrong')});
+    var ok=b.hasAttribute('data-right');
+    b.classList.add(ok?'right':'wrong');
+    why.textContent=(ok?'Isso. ':'Ainda não. ')+b.dataset.why;
+    q.classList.add('done');
+  })});
+});</script>
+</body>
+</html>

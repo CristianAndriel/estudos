@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>9. Container sem root · Docker do zero ao avançado</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FFFFFF;--subtle:#F5F7F9;--ink:#1B2632;--body:#263444;--muted:#4A5D72;--faint:#677A8E;
+--line:#E3E8ED;--line2:#CBD3DB;--sand-bg:#FCFAF7;--sand-bd:#E6D5C1;--sand-ink:#5B4630;
+--term:#5A4BD1;--term-bg:#ECEAFB;--ok:#2F8A5B;--ok-bg:#E3F3EA;--no:#B83A31;--no-bg:#FBE6E3;--focus:#3767A8;
+--blue:#3767A8;--amber:#B87A12;--purple:#5A4BD1;--green:#2F8A5B;--teal:#0E7C86;--sand:#8A6A3F;
+--out:#3767A8;--back:#C9A96E;--err:#B83A31;color-scheme:light}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--body);font:400 16.5px/1.65 Onest,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:28px 16px 80px}
+a{color:var(--blue);text-underline-offset:2px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.top{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;font-size:14px;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:12px}
+.top a{color:var(--muted);text-decoration:none}.top a:hover{color:var(--ink)}
+.num{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}
+h1{font:700 clamp(24px,3.4vw,30px)/1.2 Onest,system-ui,sans-serif;letter-spacing:-0.03em;color:var(--ink);margin:28px 0 8px;text-wrap:balance}
+.promise{font-size:18px;color:var(--muted);margin:0 0 24px;text-wrap:pretty}
+h2{font:600 20px/1.3 Onest,system-ui,sans-serif;letter-spacing:-0.03em;color:var(--ink);margin:10px 0 12px;text-wrap:balance}
+h3{font:600 16.5px/1.4 Onest,system-ui,sans-serif;color:var(--ink);margin:22px 0 6px}
+section{margin-top:52px}
+.sh{--c:var(--blue);display:flex;align-items:center;gap:10px;font:600 12px/1 Oxanium,"JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--c)}
+.ic{width:26px;height:26px;border-radius:4px;background:color-mix(in srgb,var(--c) 12%,transparent);display:grid;place-items:center;flex:none}
+.ic svg{width:15px;height:15px;stroke:var(--c);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+p{margin:0 0 14px;text-wrap:pretty}
+ul,ol{padding-left:22px;margin:0 0 14px}li{margin:4px 0}
+strong{font-weight:600;color:var(--ink)}
+code{font:400 .88em "JetBrains Mono",ui-monospace,Consolas,monospace;background:var(--subtle);border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--ink)}
+pre{background:#0F161E;color:#D9DFE5;border-radius:4px;padding:14px 16px;overflow:auto;margin:14px 0 18px;font:400 13.5px/1.6 "JetBrains Mono",ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}
+pre code{background:none;border:0;padding:0;color:inherit;font-size:inherit}
+pre .c{color:#8A9BAD}pre .k{color:#F2C98B}pre .s{color:#9FD8B4}pre .r{color:#F0857B}
+.key{background:var(--sand-bg);border:1px solid var(--sand-bd);border-radius:4px;padding:16px 18px;margin:22px 0}
+.key .kt{color:var(--sand-ink);font-weight:600;margin-bottom:4px;display:block}
+.key p:last-child{margin:0}
+figure{margin:18px 0 22px;border:1px solid var(--line);border-radius:4px;padding:14px;background:var(--bg)}
+figure.map{margin-top:4px}
+svg.d{width:100%;height:auto;display:block}
+.d text{font-family:Onest,system-ui,sans-serif;font-size:13px;fill:var(--body)}
+.d .m{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:11.5px}
+.d .mu{fill:var(--muted)}.d .st{font-weight:600;fill:var(--ink)}
+.d .ht{font-weight:600;fill:var(--sand-ink)}
+.d .et{fill:var(--no)}.d .ot{fill:var(--ok)}.d .bt{fill:var(--blue)}
+.d .b{fill:var(--subtle);stroke:var(--line2)}
+.d .w{fill:var(--bg);stroke:var(--line2)}
+.d .h{fill:var(--sand-bg);stroke:var(--sand-bd)}
+.d .x{fill:var(--no-bg);stroke:var(--no)}
+.d .ok{fill:var(--ok-bg);stroke:var(--ok)}
+.d .g{fill:none;stroke:var(--line2);stroke-dasharray:5 4}
+.d .ao{fill:none;stroke:var(--out);stroke-width:1.6;marker-end:url(#mo)}
+.d .ab{fill:none;stroke:var(--back);stroke-width:1.6;marker-end:url(#mb)}
+.d .ar{fill:none;stroke:var(--err);stroke-width:1.6;marker-end:url(#mr)}
+.d .ln{fill:none;stroke:var(--line2);stroke-width:1.2}
+table{width:100%;border-collapse:collapse;margin:14px 0 18px;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--ink);background:var(--subtle)}
+.fix{list-style:none;padding:0}
+.fix li{border:1px solid var(--line);border-radius:4px;padding:10px 14px;margin:8px 0}
+.fix b{font-weight:600;color:var(--ok)}
+dl.terms{margin:0}
+dl.terms div{padding:10px 0;border-bottom:1px solid var(--line)}
+dl.terms dt{color:var(--term);font-weight:600;display:inline}
+dl.terms dt::after{content:" — ";color:var(--faint);font-weight:400}
+dl.terms dd{display:inline;margin:0}
+dl.terms .avoid{display:block;font-size:14px;color:var(--muted);margin-top:2px}
+.q{margin:0 0 26px}
+.qt{font-weight:500;color:var(--ink);margin-bottom:8px}
+.opt{display:block;width:100%;text-align:left;font:inherit;font-size:15.5px;color:var(--body);background:var(--bg);border:1px solid var(--line2);border-radius:4px;padding:10px 14px;margin:6px 0;cursor:pointer}
+.opt:hover{background:var(--subtle)}
+.q.done .opt{cursor:default}
+.opt.right{background:var(--ok-bg);border-color:var(--ok);color:#1F5E3E}
+.opt.wrong{background:var(--no-bg);border-color:var(--no);color:#8A2A23}
+.why{display:none;font-size:15px;border:1px solid var(--line);background:var(--subtle);border-radius:4px;padding:10px 14px;margin-top:8px}
+.q.done .why{display:block}
+ol.src li{margin:10px 0}
+.next{display:inline-block;font:500 12px/1.6 Onest,sans-serif;color:var(--sand-ink);background:var(--sand-bg);border:1px solid var(--sand-bd);border-radius:4px;padding:0 7px;margin-left:6px;vertical-align:1px}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:56px}
+.pager a{display:block;border:1px solid var(--line2);border-radius:4px;padding:12px 14px;text-decoration:none;color:var(--ink);font-weight:500}
+.pager a:hover{background:var(--subtle)}
+.pager span{display:block;font-size:13px;color:var(--muted);font-weight:400}
+.pager .nx{text-align:right;grid-column:2}
+.idx{list-style:none;padding:0}
+.idx li{margin:8px 0}
+.idx a{display:grid;grid-template-columns:40px 1fr;gap:2px 12px;border:1px solid var(--line2);border-radius:4px;padding:12px 14px;text-decoration:none;color:var(--body)}
+.idx a:hover{background:var(--subtle)}
+.idx .n{font-family:"JetBrains Mono",monospace;color:var(--muted);grid-row:span 2}
+.idx .t{font-weight:600;color:var(--ink)}
+.idx .p{font-size:15px;color:var(--muted)}
+@media (max-width:560px){body{font-size:16px}.pager{grid-template-columns:1fr}.pager .nx{grid-column:1}}
+@media print{.top,.pager{display:none}.why{display:block}.opt[data-ok]{background:var(--ok-bg);border-color:var(--ok)}
+section,figure,.q{break-inside:avoid}pre{white-space:pre-wrap}a{color:var(--ink)}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<marker id="mo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3767A8"/></marker>
+<marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#C9A96E"/></marker>
+<marker id="mr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B83A31"/></marker>
+</defs></svg>
+<main>
+<nav class="top"><a href="../docker-00-indice/lesson.html">Docker do zero ao avançado</a><span>Lição <span class="num">9</span> de <span class="num">10</span> · Avançado</span></nav>
+<h1>Container sem root: o isolamento não é desculpa para dar todo o poder ao processo</h1>
+<p class="promise">Você vai entender por que o root dentro do container é, por padrão, o root do host, e como o menor privilégio limita o estrago quando uma dependência é invadida.</p>
+<figure class="map">
+<svg class="d" viewBox="0 0 720 222" role="img" aria-label="No host, o container pedidos-api roda o processo node como usuário app, com capabilities restritas; o Docker daemon roda como root; todos usam o kernel do host">
+  <rect class="w" x="1" y="1" width="718" height="220" rx="4"/>
+  <text class="st" x="24" y="27">Host</text>
+  <rect class="b" x="24" y="40" width="420" height="112" rx="4"/>
+  <text class="st" x="40" y="62">container pedidos-api</text>
+  <rect class="h" x="40" y="78" width="220" height="58" rx="4"/><text class="ht" x="56" y="102">processo node</text><text class="m" x="56" y="122">USER app, não root</text>
+  <rect class="w" x="276" y="78" width="152" height="58" rx="4"/><text class="st" x="292" y="102">capabilities</text><text class="m mu" x="292" y="122">conjunto restrito</text>
+  <rect class="b" x="470" y="40" width="226" height="112" rx="4"/>
+  <text class="st" x="486" y="62">Docker daemon</text><text class="m mu" x="486" y="84">roda como root</text><text class="m mu" x="486" y="104">cria os containers</text>
+  <rect class="b" x="24" y="166" width="672" height="38" rx="4"/><text x="360" y="190" text-anchor="middle">Kernel do host, o mesmo para todos</text>
+</svg>
+</figure>
+
+<section>
+<div class="sh" style="--c:var(--blue)"><span class="ic"><svg viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></svg></span><span>Cenário</span></div>
+<h2>Uma dependência com falha de segurança</h2>
+<p>A pedidos-api roda com a imagem da lição 8. O Dockerfile não tem nenhuma instrução <code>USER</code>, e, pela documentação do Docker, sem ela a imagem roda como <strong>root</strong>.</p>
+<p>Um dia sai o alerta: uma biblioteca que a API usa para ler arquivos enviados pelos clientes tem uma falha que permite executar comandos. Antes de você atualizar, alguém explora a falha e passa a rodar comandos <strong>dentro do container</strong>, com o mesmo usuário do processo <code>node</code>.</p>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--amber)"><span class="ic"><svg viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></span><span>O que quebra</span></div>
+<h2>Tudo o que o root alcança, o atacante alcança</h2>
+<ol>
+  <li>O atacante lê as variáveis de ambiente do processo e encontra a <code>DATABASE_URL</code>, com a senha do banco.</li>
+  <li>Como root, ele pode alterar qualquer arquivo do container. Ele troca o <code>dist/index.js</code> por uma versão que copia cada pedido para fora.</li>
+  <li>Para depurar um problema semanas antes, alguém tinha subido esse container com <code>-v /:/host</code>, montando a raiz do host. Agora o atacante, como root, altera arquivos do <strong>próprio servidor</strong>. A documentação de segurança do Docker descreve exatamente esse caso: o container pode alterar o sistema de arquivos do host sem restrição.</li>
+</ol>
+<figure>
+<svg class="d" viewBox="0 0 720 186" role="img" aria-label="O atacante entra no container que roda como root, lê a senha, altera o código e, pela montagem da raiz do host, altera arquivos do servidor">
+  <rect class="x" x="24" y="66" width="120" height="50" rx="4"/><text class="st et" x="84" y="96" text-anchor="middle">atacante</text>
+  <rect class="b" x="190" y="20" width="320" height="146" rx="4"/>
+  <text class="st" x="206" y="44">container pedidos-api</text>
+  <text class="m et" x="206" y="64">usuário: root (UID 0)</text>
+  <text class="m" x="206" y="96">lê DATABASE_URL (a senha)</text>
+  <text class="m" x="206" y="118">altera dist/index.js</text>
+  <text class="m" x="206" y="140">escreve em /host/...</text>
+  <rect class="x" x="560" y="96" width="136" height="60" rx="4"/><text class="st" x="628" y="122" text-anchor="middle">arquivos</text><text class="st" x="628" y="140" text-anchor="middle">do host</text>
+  <path class="ar" d="M144 91 L186 91"/>
+  <path class="ar" d="M510 136 L556 128"/>
+  <text class="m et" x="533" y="114" text-anchor="middle">-v /:/host</text>
+</svg>
+</figure>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--teal)"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span><span>Por que quebra</span></div>
+<h2>O root do container é o root do host</h2>
+<p>A lição 1 mostrou que o container é um processo do host, sobre o kernel do host. O kernel reconhece usuários por número, e o root é o número <strong>0</strong>. O Docker tem um recurso, o <em>user namespace</em>, que faria o root do container valer como um usuário comum no host. Pela documentação, ele está “disponível, mas não habilitado por padrão”.</p>
+<p>Então, por padrão, o processo que roda como root no container é o <strong>UID 0 para o kernel</strong>. O isolamento esconde do processo o resto do sistema, mas qualquer recurso do host que chegar até ele, como uma pasta montada ou um socket, ele usa como root.</p>
+<p>O Docker já reduz parte desse poder: inicia os containers com um conjunto restrito de <em>capabilities</em>, as partes em que o kernel divide os poderes do root. Mas a API não precisa de privilégio nenhum. Ela lê arquivos, escuta na porta 3000 e fala com o banco. Tudo o que ela recebe além disso é poder sobrando, à disposição de quem a invadir.</p>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--sand)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r="1"/></svg></span><span>O nome</span></div>
+<h2>Princípio do menor privilégio</h2>
+<p>O <strong>princípio do menor privilégio</strong> diz que cada processo recebe só as permissões de que precisa para funcionar. No Docker, ele se aplica em camadas:</p>
+<table>
+  <tr><th>Camada</th><th>Ferramenta</th></tr>
+  <tr><td>O usuário do processo</td><td>A instrução <code>USER</code> no Dockerfile, com um usuário sem privilégios</td></tr>
+  <tr><td>Os poderes do kernel</td><td><strong>Linux capabilities</strong>: o Docker parte de uma lista restrita, e a boa prática é remover todas as que o processo não usa</td></tr>
+  <tr><td>O que o container alcança no host</td><td>Montar só o necessário; nunca a raiz do host</td></tr>
+  <tr><td>Quem controla o Docker</td><td>O daemon roda como root, então só pessoas de confiança devem poder comandá-lo</td></tr>
+</table>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--green)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span><span>A solução</span></div>
+<h2>Um usuário próprio, sem nada a mais</h2>
+<p>No estágio final do Dockerfile da lição 8, crie um usuário e um grupo de sistema e troque para eles antes do <code>CMD</code>. O comando de criação é o da documentação de boas práticas do Docker:</p>
+<pre><code><span class="k">FROM</span> node:22-slim
+<span class="k">WORKDIR</span> /usr/local/app
+<span class="k">COPY</span> package.json package-lock.json ./
+<span class="k">RUN</span> npm ci --omit=dev
+<span class="k">COPY</span> --from=build /usr/local/app/dist ./dist
+<span class="k">RUN</span> groupadd -r app &amp;&amp; useradd --no-log-init -r -g app app
+<span class="k">USER</span> app
+<span class="k">EXPOSE</span> 3000
+<span class="k">CMD</span> [<span class="s">"node"</span>, <span class="s">"dist/index.js"</span>]</code></pre>
+<pre><code>docker exec api id
+<span class="c"># uid=…(app) gid=…(app)</span></code></pre>
+<ul class="fix">
+  <li><b><code>USER app</code></b> elimina o UID 0: os arquivos copiados continuam pertencendo ao root, então o processo pode <em>lê-los</em>, mas não alterar o <code>dist/index.js</code>. Uma pasta do host que vazasse para o container seria acessada como um usuário comum.</li>
+  <li><b>Remover capabilities que a API não usa</b> tira do processo poderes que ele nunca usaria. A porta 3000 é acima de 1024, então a API não precisa de nenhuma capability especial para escutar nela.</li>
+  <li><b>Não montar a raiz do host nem o socket do Docker</b> fecha o caminho para fora. Um container com acesso ao socket comanda o daemon, e o daemon é root.</li>
+</ul>
+<h3>Os cuidados ao trocar de usuário</h3>
+<ul>
+  <li><strong>Permissão de escrita:</strong> se a aplicação grava numa pasta que pertence ao root, ela falha com <code>EACCES</code> depois do <code>USER</code>. A documentação do Docker mostra exatamente esse erro. Dê ao usuário a posse <em>só</em> da pasta onde ele precisa escrever, ou use um volume.</li>
+  <li><strong>UID previsível:</strong> o UID criado por <code>useradd -r</code> não é fixo. Se ele importar, por exemplo para permissões de um volume, defina um UID e um GID explícitos.</li>
+  <li><strong>Sem <code>sudo</code>:</strong> a documentação recomenda não instalar nem usar <code>sudo</code> em imagens.</li>
+</ul>
+<p>Para ir além, o Docker oferece o <em>rootless mode</em>, em que o próprio daemon roda sem root, e os user namespaces, que mapeiam o root do container para um usuário comum do host. Os dois precisam ser ativados.</p>
+<div class="key"><span class="kt">Ideia-chave</span><p>O isolamento do container reduz o que o processo enxerga, mas não reduz quem ele é. Rode como um usuário comum, para que uma invasão herde o mínimo de poder possível.</p></div>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--purple)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span><span>Termos</span></div>
+<dl class="terms">
+  <div><dt>root</dt><dd>Usuário com UID 0, que o kernel trata como administrador de tudo.</dd></div>
+  <div><dt>UID / GID</dt><dd>Números com que o kernel identifica um usuário e um grupo. O nome é só um apelido.</dd></div>
+  <div><dt>USER</dt><dd>Instrução do Dockerfile que define com que usuário as instruções seguintes e o container rodam.</dd></div>
+  <div><dt>Linux capabilities</dt><dd>Partes em que o kernel divide os poderes do root, para que se conceda cada uma separadamente.</dd></div>
+  <div><dt>Menor privilégio</dt><dd>Princípio de dar a cada processo só as permissões de que ele precisa.<span class="avoid">Evite: “hardening” como sinônimo. Hardening é um conjunto de práticas, e o menor privilégio é uma delas.</span></dd></div>
+  <div><dt>User namespace</dt><dd>Recurso do kernel que faz um UID dentro do container corresponder a outro UID no host. Não vem ativado por padrão no Docker.</dd></div>
+  <div><dt>Rootless mode</dt><dd>Modo em que o daemon do Docker roda sem privilégios de root.</dd></div>
+  <div><dt>Superfície de ataque</dt><dd>Tudo o que um invasor pode usar ou alcançar a partir de onde entrou.</dd></div>
+</dl>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--blue)"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg></span><span>Teste você</span></div>
+<div class="q"><p class="qt">1. Um servidor web precisa atender na porta 80 do host, mas você quer que ele rode sem root no container. O que faz?</p>
+<button class="opt">Volta a rodar como root, porque portas abaixo de 1024 exigem root.</button>
+<button class="opt" data-ok>Mantém o processo escutando na 3000 do container e publica com <code>-p 80:3000</code>.</button>
+<button class="opt">Monta a raiz do host para liberar a porta.</button>
+<div class="why">A porta do host e a do container são independentes (lição 5). Quem abre a porta 80 do host é o Docker, e o processo continua sem privilégio. Outra saída é conceder só a capability <code>net_bind_service</code>.</div></div>
+
+<div class="q"><p class="qt">2. Depois de adicionar <code>USER app</code>, a API cai com <code>EACCES</code> ao gravar em <code>/usr/local/app/uploads</code>. Qual é a correção certa?</p>
+<button class="opt">Remover o <code>USER app</code>.</button>
+<button class="opt" data-ok>Criar a pasta <code>uploads</code> no build e dar a posse dela ao usuário <code>app</code>, ou usar um volume.</button>
+<button class="opt">Dar permissão de escrita a todos em <code>/usr/local/app</code>.</button>
+<div class="why">O menor privilégio vale aqui também: o usuário recebe escrita apenas onde precisa escrever, e o código continua protegido.</div></div>
+
+<div class="q"><p class="qt">3. Uma ferramenta de monitoramento pede para rodar com <code>-v /var/run/docker.sock:/var/run/docker.sock</code>. Qual é o risco?</p>
+<button class="opt">Nenhum: é só leitura de métricas.</button>
+<button class="opt" data-ok>O container passa a comandar o daemon, que roda como root. Na prática, ele ganha controle do host.</button>
+<div class="why">Quem controla o daemon pode, por exemplo, criar um container com a raiz do host montada. Só dê esse acesso a algo em que você confia como confiaria no root.</div></div>
+
+<div class="q"><p class="qt">4. Um colega diz: “o container é isolado, então rodar como root lá dentro é inofensivo”. Isso está certo?</p>
+<button class="opt">Sim, o root do container não tem relação com o do host.</button>
+<button class="opt" data-ok>Não. Sem user namespaces, que não vêm ativados, o root do container é o UID 0 para o kernel, e qualquer recurso do host exposto a ele é usado como root.</button>
+<div class="why">O isolamento esconde o sistema, mas não muda a identidade do processo. Por isso a documentação recomenda rodar como usuário sem privilégio.</div></div>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--sand)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></span><span>Fontes</span></div>
+<ol class="src">
+  <li><a href="https://docs.docker.com/engine/security/">Docker Engine security</a>, Docker Docs: a superfície de ataque do daemon, a montagem da raiz do host, as capabilities e os user namespaces. <span class="next">Leia a seguir</span></li>
+  <li><a href="https://docs.docker.com/build/building/best-practices/">Building best practices</a>, Docker Docs: a seção <code>USER</code>, o comando <code>groupadd</code>/<code>useradd</code>, o UID explícito e o <code>sudo</code>.</li>
+  <li><a href="https://docs.docker.com/get-started/docker-concepts/building-images/writing-a-dockerfile/">Write your first Dockerfile</a>, Docker Docs: a imagem roda como root por padrão e o erro <code>EACCES</code> depois de <code>USER</code>.</li>
+</ol>
+</section>
+
+<nav class="pager"><a href="../docker-08-multi-stage/lesson.html"><span>← Anterior</span>8. Build multi-stage</a><a class="nx" href="../docker-10-namespaces-e-cgroups/lesson.html"><span>Próxima →</span>10. Namespaces e cgroups</a></nav>
+</main>
+<script>
+document.querySelectorAll('.q').forEach(function(q){
+  q.querySelectorAll('.opt').forEach(function(b){
+    b.addEventListener('click',function(){
+      if(q.classList.contains('done'))return;
+      q.classList.add('done');
+      var ok=b.hasAttribute('data-ok');
+      b.classList.add(ok?'right':'wrong');
+      if(!ok){q.querySelector('.opt[data-ok]').classList.add('right');}
+    });
+  });
+});
+</script>
+</body>
+</html>

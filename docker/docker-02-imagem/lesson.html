@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>2. Imagem e camadas · Docker do zero ao avançado</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FFFFFF;--subtle:#F5F7F9;--ink:#1B2632;--body:#263444;--muted:#4A5D72;--faint:#677A8E;
+--line:#E3E8ED;--line2:#CBD3DB;--sand-bg:#FCFAF7;--sand-bd:#E6D5C1;--sand-ink:#5B4630;
+--term:#5A4BD1;--term-bg:#ECEAFB;--ok:#2F8A5B;--ok-bg:#E3F3EA;--no:#B83A31;--no-bg:#FBE6E3;--focus:#3767A8;
+--blue:#3767A8;--amber:#B87A12;--purple:#5A4BD1;--green:#2F8A5B;--teal:#0E7C86;--sand:#8A6A3F;
+--out:#3767A8;--back:#C9A96E;--err:#B83A31;color-scheme:light}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--body);font:400 16.5px/1.65 Onest,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:28px 16px 80px}
+a{color:var(--blue);text-underline-offset:2px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.top{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;font-size:14px;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:12px}
+.top a{color:var(--muted);text-decoration:none}.top a:hover{color:var(--ink)}
+.num{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}
+h1{font:700 clamp(24px,3.4vw,30px)/1.2 Onest,system-ui,sans-serif;letter-spacing:-0.03em;color:var(--ink);margin:28px 0 8px;text-wrap:balance}
+.promise{font-size:18px;color:var(--muted);margin:0 0 24px;text-wrap:pretty}
+h2{font:600 20px/1.3 Onest,system-ui,sans-serif;letter-spacing:-0.03em;color:var(--ink);margin:10px 0 12px;text-wrap:balance}
+h3{font:600 16.5px/1.4 Onest,system-ui,sans-serif;color:var(--ink);margin:22px 0 6px}
+section{margin-top:52px}
+.sh{--c:var(--blue);display:flex;align-items:center;gap:10px;font:600 12px/1 Oxanium,"JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--c)}
+.ic{width:26px;height:26px;border-radius:4px;background:color-mix(in srgb,var(--c) 12%,transparent);display:grid;place-items:center;flex:none}
+.ic svg{width:15px;height:15px;stroke:var(--c);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+p{margin:0 0 14px;text-wrap:pretty}
+ul,ol{padding-left:22px;margin:0 0 14px}li{margin:4px 0}
+strong{font-weight:600;color:var(--ink)}
+code{font:400 .88em "JetBrains Mono",ui-monospace,Consolas,monospace;background:var(--subtle);border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--ink)}
+pre{background:#0F161E;color:#D9DFE5;border-radius:4px;padding:14px 16px;overflow:auto;margin:14px 0 18px;font:400 13.5px/1.6 "JetBrains Mono",ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}
+pre code{background:none;border:0;padding:0;color:inherit;font-size:inherit}
+pre .c{color:#8A9BAD}pre .k{color:#F2C98B}pre .s{color:#9FD8B4}pre .r{color:#F0857B}
+.key{background:var(--sand-bg);border:1px solid var(--sand-bd);border-radius:4px;padding:16px 18px;margin:22px 0}
+.key .kt{color:var(--sand-ink);font-weight:600;margin-bottom:4px;display:block}
+.key p:last-child{margin:0}
+figure{margin:18px 0 22px;border:1px solid var(--line);border-radius:4px;padding:14px;background:var(--bg)}
+figure.map{margin-top:4px}
+svg.d{width:100%;height:auto;display:block}
+.d text{font-family:Onest,system-ui,sans-serif;font-size:13px;fill:var(--body)}
+.d .m{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:11.5px}
+.d .mu{fill:var(--muted)}.d .st{font-weight:600;fill:var(--ink)}
+.d .ht{font-weight:600;fill:var(--sand-ink)}
+.d .et{fill:var(--no)}.d .ot{fill:var(--ok)}.d .bt{fill:var(--blue)}
+.d .b{fill:var(--subtle);stroke:var(--line2)}
+.d .w{fill:var(--bg);stroke:var(--line2)}
+.d .h{fill:var(--sand-bg);stroke:var(--sand-bd)}
+.d .x{fill:var(--no-bg);stroke:var(--no)}
+.d .ok{fill:var(--ok-bg);stroke:var(--ok)}
+.d .g{fill:none;stroke:var(--line2);stroke-dasharray:5 4}
+.d .ao{fill:none;stroke:var(--out);stroke-width:1.6;marker-end:url(#mo)}
+.d .ab{fill:none;stroke:var(--back);stroke-width:1.6;marker-end:url(#mb)}
+.d .ar{fill:none;stroke:var(--err);stroke-width:1.6;marker-end:url(#mr)}
+.d .ln{fill:none;stroke:var(--line2);stroke-width:1.2}
+table{width:100%;border-collapse:collapse;margin:14px 0 18px;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--ink);background:var(--subtle)}
+.fix{list-style:none;padding:0}
+.fix li{border:1px solid var(--line);border-radius:4px;padding:10px 14px;margin:8px 0}
+.fix b{font-weight:600;color:var(--ok)}
+dl.terms{margin:0}
+dl.terms div{padding:10px 0;border-bottom:1px solid var(--line)}
+dl.terms dt{color:var(--term);font-weight:600;display:inline}
+dl.terms dt::after{content:" — ";color:var(--faint);font-weight:400}
+dl.terms dd{display:inline;margin:0}
+dl.terms .avoid{display:block;font-size:14px;color:var(--muted);margin-top:2px}
+.q{margin:0 0 26px}
+.qt{font-weight:500;color:var(--ink);margin-bottom:8px}
+.opt{display:block;width:100%;text-align:left;font:inherit;font-size:15.5px;color:var(--body);background:var(--bg);border:1px solid var(--line2);border-radius:4px;padding:10px 14px;margin:6px 0;cursor:pointer}
+.opt:hover{background:var(--subtle)}
+.q.done .opt{cursor:default}
+.opt.right{background:var(--ok-bg);border-color:var(--ok);color:#1F5E3E}
+.opt.wrong{background:var(--no-bg);border-color:var(--no);color:#8A2A23}
+.why{display:none;font-size:15px;border:1px solid var(--line);background:var(--subtle);border-radius:4px;padding:10px 14px;margin-top:8px}
+.q.done .why{display:block}
+ol.src li{margin:10px 0}
+.next{display:inline-block;font:500 12px/1.6 Onest,sans-serif;color:var(--sand-ink);background:var(--sand-bg);border:1px solid var(--sand-bd);border-radius:4px;padding:0 7px;margin-left:6px;vertical-align:1px}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:56px}
+.pager a{display:block;border:1px solid var(--line2);border-radius:4px;padding:12px 14px;text-decoration:none;color:var(--ink);font-weight:500}
+.pager a:hover{background:var(--subtle)}
+.pager span{display:block;font-size:13px;color:var(--muted);font-weight:400}
+.pager .nx{text-align:right;grid-column:2}
+.idx{list-style:none;padding:0}
+.idx li{margin:8px 0}
+.idx a{display:grid;grid-template-columns:40px 1fr;gap:2px 12px;border:1px solid var(--line2);border-radius:4px;padding:12px 14px;text-decoration:none;color:var(--body)}
+.idx a:hover{background:var(--subtle)}
+.idx .n{font-family:"JetBrains Mono",monospace;color:var(--muted);grid-row:span 2}
+.idx .t{font-weight:600;color:var(--ink)}
+.idx .p{font-size:15px;color:var(--muted)}
+@media (max-width:560px){body{font-size:16px}.pager{grid-template-columns:1fr}.pager .nx{grid-column:1}}
+@media print{.top,.pager{display:none}.why{display:block}.opt[data-ok]{background:var(--ok-bg);border-color:var(--ok)}
+section,figure,.q{break-inside:avoid}pre{white-space:pre-wrap}a{color:var(--ink)}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<marker id="mo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3767A8"/></marker>
+<marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#C9A96E"/></marker>
+<marker id="mr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B83A31"/></marker>
+</defs></svg>
+<main>
+<nav class="top"><a href="../docker-00-indice/lesson.html">Docker do zero ao avançado</a><span>Lição <span class="num">2</span> de <span class="num">10</span> · Iniciante</span></nav>
+<h1>Imagem e camadas: o ponto de partida que nenhum container estraga</h1>
+<p class="promise">Você vai entender o que vai dentro de uma imagem, por que ela nunca muda e como as camadas evitam guardar o mesmo gigabyte dez vezes.</p>
+<figure class="map">
+<svg class="d" viewBox="0 0 720 232" role="img" aria-label="Uma imagem com três camadas somente leitura dá origem a três containers, cada um com a própria camada gravável">
+  <text class="ht" x="24" y="24">Imagem pedidos-api (somente leitura)</text>
+  <rect class="h" x="24" y="40" width="290" height="52" rx="4"/>
+  <text class="ht" x="40" y="62">Camada: código + node_modules</text><text class="m mu" x="40" y="80">COPY · RUN npm ci</text>
+  <rect class="h" x="24" y="100" width="290" height="52" rx="4"/>
+  <text class="ht" x="40" y="122">Camadas: Node.js 22</text><text class="m mu" x="40" y="140">vêm de node:22</text>
+  <rect class="h" x="24" y="160" width="290" height="52" rx="4"/>
+  <text class="ht" x="40" y="182">Camada: Debian</text><text class="m mu" x="40" y="200">arquivos do sistema</text>
+  <rect class="b" x="420" y="40" width="276" height="52" rx="4"/>
+  <text class="st" x="436" y="62">container 1</text><text class="m mu" x="436" y="80">+ camada gravável própria</text>
+  <rect class="b" x="420" y="100" width="276" height="52" rx="4"/>
+  <text class="st" x="436" y="122">container 2</text><text class="m mu" x="436" y="140">+ camada gravável própria</text>
+  <rect class="b" x="420" y="160" width="276" height="52" rx="4"/>
+  <text class="st" x="436" y="182">container 3</text><text class="m mu" x="436" y="200">+ camada gravável própria</text>
+  <path class="ao" d="M314 126 L416 66"/>
+  <path class="ao" d="M314 126 L416 126"/>
+  <path class="ao" d="M314 126 L416 186"/>
+</svg>
+</figure>
+
+<section>
+<div class="sh" style="--c:var(--blue)"><span class="ic"><svg viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></svg></span><span>Cenário</span></div>
+<h2>Três cópias da API para a Black Friday</h2>
+<p>Na lição 1, a pedidos-api foi para um container. Agora a loja espera o triplo de acessos, e você quer rodar <strong>três containers</strong> da mesma API no servidor. O time de estoque também vai subir a <strong>estoque-api</strong>, outra aplicação Node.js 22.</p>
+<p>Cada container precisa enxergar, ao iniciar, o mesmo conjunto de arquivos: o sistema Debian, o Node.js 22, o <code>node_modules</code> e o código. Só a base do Node.js 22 ocupa cerca de <span class="num">1,2 GB</span>.</p>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--amber)"><span class="ic"><svg viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></span><span>O que quebra</span></div>
+<h2>Copiar tudo para cada container não escala, e dividir tudo também não funciona</h2>
+<p>Há duas formas ingênuas de entregar esses arquivos, e as duas falham.</p>
+<h3>Uma cópia completa por container</h3>
+<ol>
+  <li>Container 1 recebe <span class="num">1,2 GB</span> de arquivos. Os containers 2 e 3 recebem outra cópia cada. A estoque-api recebe mais uma.</li>
+  <li>São <span class="num">4,8 GB</span> em disco para quatro cópias dos mesmos arquivos, e cada nova cópia demora a ser feita antes de o container subir.</li>
+</ol>
+<h3>Uma única pasta que todos usam e alteram</h3>
+<ol>
+  <li>O container 1 grava um arquivo temporário em <code>/tmp/relatorio.csv</code> e altera <code>/etc/pedidos.conf</code> durante um teste.</li>
+  <li>O container 2 passa a ver esse arquivo e essa alteração, sem ter feito nada.</li>
+  <li>Na semana seguinte você sobe um container novo, e ele já começa com as alterações dos anteriores. Ele não começa mais dos arquivos que você testou.</li>
+</ol>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--teal)"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span><span>Por que quebra</span></div>
+<h2>Duas coisas diferentes estão misturadas no mesmo lugar</h2>
+<p>Um container lida com dois tipos de arquivo:</p>
+<ul>
+  <li><strong>Arquivos de partida:</strong> o que precisa existir para ele iniciar. São iguais para todos os containers da mesma aplicação.</li>
+  <li><strong>Arquivos de execução:</strong> o que o processo grava enquanto roda. Pertencem só àquele container.</li>
+</ul>
+<p>A cópia completa trata os arquivos de partida como se fossem de cada container, e por isso duplica tudo. A pasta compartilhada trata os arquivos de execução como se fossem de todos, e por isso um container vaza para o outro. O que falta é um <strong>ponto de partida único que ninguém altera</strong>, mais um <strong>espaço privado de escrita</strong> para cada container.</p>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--sand)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r="1"/></svg></span><span>O nome</span></div>
+<h2>Imagem, camada e camada gravável</h2>
+<p>Uma <strong>imagem</strong> é o pacote com tudo de que um container precisa para iniciar: os arquivos do sistema operacional, o runtime da linguagem, as dependências, o código e configurações como o comando a executar. Ela tem duas propriedades:</p>
+<ul>
+  <li><strong>Imutável:</strong> pela documentação do Docker, “depois de construída, uma imagem nunca muda”. Dez containers da mesma imagem começam exatamente dos mesmos arquivos. Para mudar algo, você constrói uma imagem nova.</li>
+  <li><strong>Feita de camadas:</strong> cada camada é um conjunto de mudanças em arquivos, ou seja, arquivos adicionados, alterados ou removidos. As camadas formam uma pilha ordenada. A imagem do Node.js 22 é uma camada base Debian mais as camadas que adicionam o Node.js.</li>
+</ul>
+<p>Ao iniciar um container, o Docker coloca por cima das camadas da imagem uma <strong>camada gravável</strong>, fina e própria daquele container, e apresenta a pilha inteira como um único sistema de arquivos. Ao ler um arquivo, o container recebe a versão da camada mais alta que tem esse arquivo. Toda escrita, inclusive a alteração de um arquivo que veio da imagem, vai para a camada gravável.</p>
+<figure>
+<svg class="d" viewBox="0 0 720 214" role="img" aria-label="O container 1 escreve na própria camada gravável; as camadas da imagem embaixo são somente leitura">
+  <rect class="ok" x="24" y="20" width="420" height="44" rx="4"/>
+  <text class="st" x="40" y="47">Camada gravável do container 1</text>
+  <text class="m" x="460" y="38">A /tmp/relatorio.csv</text>
+  <text class="m" x="460" y="56">C /etc/pedidos.conf</text>
+  <rect class="h" x="24" y="76" width="420" height="36" rx="4"/><text class="ht" x="40" y="99">código + node_modules</text>
+  <rect class="h" x="24" y="120" width="420" height="36" rx="4"/><text class="ht" x="40" y="143">Node.js 22</text>
+  <rect class="h" x="24" y="164" width="420" height="36" rx="4"/><text class="ht" x="40" y="187">Debian</text>
+  <text class="mu" x="460" y="132">somente leitura,</text>
+  <text class="mu" x="460" y="150">iguais para todos os containers</text>
+</svg>
+</figure>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--green)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span><span>A solução</span></div>
+<h2>Um ponto de partida compartilhado e uma escrita privada</h2>
+<p>As três cópias da pedidos-api partem da mesma imagem, e cada uma ganha a própria camada gravável. A estoque-api foi construída a partir da mesma imagem <code>node:22</code>, então reaproveita as mesmas camadas base.</p>
+<ul class="fix">
+  <li><b>Camadas guardadas pelo conteúdo</b> eliminam a duplicação. Cada camada é identificada por um <em>digest</em> do seu conteúdo, então duas camadas idênticas são a mesma camada, guardada uma vez só. Dez imagens construídas a partir de <code>node:22</code> guardam aqueles <span class="num">1,2 GB</span> uma única vez.</li>
+  <li><b>Imagem imutável</b> elimina a deriva: todo container novo começa exatamente dos arquivos que você testou.</li>
+  <li><b>Camada gravável por container</b> elimina o vazamento: o <code>/tmp/relatorio.csv</code> do container 1 não existe para o container 2.</li>
+</ul>
+<p>Dá para ver as três ideias com comandos:</p>
+<pre><code><span class="c"># as camadas da imagem, da mais nova para a mais antiga</span>
+docker image history pedidos-api
+
+<span class="c"># o que o container mudou em relação à imagem (A = adicionado, C = alterado)</span>
+docker diff pedidos-1
+
+<span class="c"># tamanho da camada gravável e, entre parênteses, o total com a imagem</span>
+docker ps -s
+<span class="c"># ex.: 20.5kB (virtual 1.42GB)</span></code></pre>
+<p>O <code>20.5kB</code> é tudo o que aquele container ocupa sozinho. O <code>1.42GB</code> é a imagem, que ele divide com os outros.</p>
+<p>Essa solução tem um custo: ao remover um container, a camada gravável dele é apagada, e tudo o que ele escreveu vai junto. Com um arquivo temporário isso não importa. Com um banco de dados é desastre, e a lição 4 resolve esse caso.</p>
+<div class="key"><span class="kt">Ideia-chave</span><p>A imagem é o ponto de partida, somente leitura e compartilhado. O container é esse ponto de partida mais uma camada fina onde só ele escreve.</p></div>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--purple)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span><span>Termos</span></div>
+<dl class="terms">
+  <div><dt>Imagem</dt><dd>Pacote imutável com tudo de que um container precisa para iniciar: arquivos do sistema, runtime, dependências, código e configurações.<span class="avoid">Evite: “o container parado”. Uma imagem nunca roda; ela é o ponto de partida de containers.</span></dd></div>
+  <div><dt>Camada</dt><dd>Conjunto de mudanças em arquivos (adicionados, alterados ou removidos) que, empilhado com outros, forma a imagem.</dd></div>
+  <div><dt>Camada gravável</dt><dd>Camada fina, própria de cada container, que recebe tudo o que ele escreve e é apagada quando o container é removido.</dd></div>
+  <div><dt>Imagem base</dt><dd>Imagem sobre a qual outra é construída, como a <code>node:22</code> sob a pedidos-api.</dd></div>
+  <div><dt>Digest</dt><dd>Impressão digital calculada a partir do conteúdo. Conteúdo igual gera digest igual.<span class="avoid">Evite: confundir com o nome. O nome pode mudar; o digest só muda se o conteúdo mudar.</span></dd></div>
+  <div><dt>Imutável</dt><dd>Que nunca muda depois de criado. Para mudar, cria-se outro.</dd></div>
+</dl>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--blue)"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg></span><span>Teste você</span></div>
+<div class="q"><p class="qt">1. Você roda <code>apt-get install curl</code> dentro de um container em execução. Depois remove o container e cria outro a partir da mesma imagem. O <code>curl</code> continua lá?</p>
+<button class="opt">Sim, porque foi instalado na imagem.</button>
+<button class="opt" data-ok>Não. A instalação foi para a camada gravável, que foi apagada com o container.</button>
+<button class="opt">Só se o container novo tiver o mesmo nome.</button>
+<div class="why">Toda escrita vai para a camada gravável, nunca para a imagem. Para o <code>curl</code> existir em todo container, ele precisa estar na imagem, que se constrói de novo (lição 3).</div></div>
+
+<div class="q"><p class="qt">2. Duas imagens foram construídas a partir de <code>node:22</code> (cerca de 1,2 GB), e cada uma adiciona 50 MB próprios. Quanto ocupam no disco, aproximadamente?</p>
+<button class="opt">2,5 GB.</button>
+<button class="opt" data-ok>Cerca de 1,3 GB: a base é guardada uma vez, mais 50 MB de cada imagem.</button>
+<button class="opt">100 MB.</button>
+<div class="why">Camadas idênticas têm o mesmo digest e são guardadas uma vez só. Só as camadas próprias de cada imagem somam.</div></div>
+
+<div class="q"><p class="qt">3. O container A altera <code>/etc/pedidos.conf</code>, um arquivo que veio da imagem. O container B, criado da mesma imagem, vê a alteração?</p>
+<button class="opt">Sim, os dois leem o mesmo arquivo da imagem.</button>
+<button class="opt" data-ok>Não. A versão alterada está na camada gravável de A, e B continua lendo a versão da imagem.</button>
+<div class="why">Alterar um arquivo da imagem grava a nova versão na camada gravável do próprio container. A imagem continua como era.</div></div>
+
+<div class="q"><p class="qt">4. Você corrigiu um bug no código da pedidos-api. Como os containers passam a rodar a versão nova?</p>
+<button class="opt">Edita o arquivo dentro da imagem existente.</button>
+<button class="opt" data-ok>Constrói uma imagem nova e cria containers a partir dela.</button>
+<button class="opt">Copia o arquivo para dentro de cada container em execução.</button>
+<div class="why">Imagens não mudam. Copiar para dentro do container só altera a camada gravável dele, que some quando ele é removido.</div></div>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--sand)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></span><span>Fontes</span></div>
+<ol class="src">
+  <li><a href="https://docs.docker.com/get-started/docker-concepts/building-images/understanding-image-layers/">How image layers and the build cache work</a>, Docker Docs. Trata das camadas, da camada gravável, do compartilhamento por digest e dos comandos <code>history</code>, <code>diff</code> e <code>ps -s</code>. <span class="next">Leia a seguir</span></li>
+  <li><a href="https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-container/">What is a container?</a>, Docker Docs, seção sobre imagens: o que vai dentro delas e a imutabilidade.</li>
+  <li><a href="https://docs.docker.com/engine/storage/">Storage</a>, Docker Docs: a camada gravável e o que acontece com ela quando o container é removido.</li>
+</ol>
+</section>
+
+<nav class="pager"><a href="../docker-01-container/lesson.html"><span>← Anterior</span>1. Container</a><a class="nx" href="../docker-03-cache-de-build/lesson.html"><span>Próxima →</span>3. Dockerfile e cache de build</a></nav>
+</main>
+<script>
+document.querySelectorAll('.q').forEach(function(q){
+  q.querySelectorAll('.opt').forEach(function(b){
+    b.addEventListener('click',function(){
+      if(q.classList.contains('done'))return;
+      q.classList.add('done');
+      var ok=b.hasAttribute('data-ok');
+      b.classList.add(ok?'right':'wrong');
+      if(!ok){q.querySelector('.opt[data-ok]').classList.add('right');}
+    });
+  });
+});
+</script>
+</body>
+</html>

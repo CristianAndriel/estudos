@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Encapsulamento em C# · POO 2/7</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FFFFFF;--subtle:#F5F7F9;
+  --ink:#1B2632;--body:#263444;--muted:#4A5D72;--faint:#677A8E;
+  --line:#E3E8ED;--line2:#CBD3DB;
+  --sand-bg:#FCFAF7;--sand-bd:#E6D5C1;--sand-ink:#5B4630;
+  --acc:#5A4BD1;--acc-bg:#ECEAFB;
+  --ok:#2F8A5B;--ok-bg:#E3F3EA;--bad:#B83A31;--bad-bg:#FBE6E3;
+  --focus:#3767A8;
+  --blue:#3767A8;--amber:#B87A12;--purple:#5A4BD1;--green:#2F8A5B;--teal:#0E7C86;--sandc:#8A6A3F;
+  --out:#3767A8;--back:#C9A96E;--err:#B83A31;
+  --code-bg:#0F161E;--code-ink:#D9DFE5;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--body);font:16px/1.65 Onest,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:48px 16px 80px}
+h1{font-weight:700;font-size:clamp(24px,3.4vw,30px);line-height:1.2;letter-spacing:-0.03em;color:var(--ink);text-wrap:balance;margin:0 0 10px}
+.promise{color:var(--muted);font-size:17px;margin:0 0 24px}
+section{margin:52px 0 0}
+.sh{display:flex;align-items:center;gap:10px;margin:0 0 8px}
+.sh .ic{width:26px;height:26px;flex:none;border-radius:4px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 12%,transparent);color:var(--c)}
+.sh .ic svg{width:16px;height:16px}
+.sh .lbl{font:600 12px/1 Oxanium,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--c)}
+h2{font-weight:600;font-size:20px;letter-spacing:-0.03em;line-height:1.3;color:var(--ink);text-wrap:balance;margin:0 0 12px}
+h3{font-weight:600;font-size:16px;color:var(--ink);margin:24px 0 8px}
+p{margin:0 0 14px}
+ul,ol{margin:0 0 14px;padding-left:22px}
+li{margin:4px 0}
+a{color:var(--focus)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+strong{font-weight:600;color:var(--ink)}
+code{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:.88em;background:var(--subtle);border:1px solid var(--line);border-radius:4px;padding:0 4px;font-variant-numeric:tabular-nums}
+pre{background:var(--code-bg);color:var(--code-ink);border-radius:4px;padding:16px 18px;margin:0 0 16px;overflow-x:auto;font:13.5px/1.6 "JetBrains Mono",ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}
+pre code{background:none;border:0;padding:0;font-size:inherit;color:inherit}
+pre .c{color:#8C9DB0}
+pre .e{color:#F0857B}
+pre .o{color:#7FD3A6}
+figure{margin:18px 0 22px}
+figure svg{display:block;width:100%;height:auto}
+.dia text{font-family:Onest,system-ui,sans-serif;font-size:13px;fill:var(--body)}
+.dia .m{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px}
+.dia .t{font-weight:600;fill:var(--ink)}
+.dia .s{fill:var(--muted);font-size:12px}
+.box{fill:var(--subtle);stroke:var(--line2);stroke-width:1}
+.hi{fill:var(--acc-bg);stroke:var(--acc);stroke-width:1.5}
+.dia .hi-t{fill:var(--acc);font-weight:600}
+.bad-box{fill:var(--bad-bg);stroke:var(--err);stroke-width:1}
+.ok-box{fill:var(--ok-bg);stroke:var(--ok);stroke-width:1}
+.dia .bad-t{fill:var(--bad)}
+.dia .ok-t{fill:var(--ok)}
+.zone{fill:none;stroke:var(--line2);stroke-dasharray:4 4}
+.a-out{stroke:var(--out);stroke-width:1.6;fill:none;marker-end:url(#mk-out)}
+.a-back{stroke:var(--back);stroke-width:1.6;fill:none;marker-end:url(#mk-back)}
+.a-err{stroke:var(--err);stroke-width:1.6;fill:none;marker-end:url(#mk-err)}
+.a-dim{stroke:var(--faint);stroke-width:1.2;fill:none;stroke-dasharray:4 3;marker-end:url(#mk-dim)}
+table{border-collapse:collapse;width:100%;margin:0 0 18px;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--subtle);font-weight:500;color:var(--ink)}
+td.m,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13px;font-variant-numeric:tabular-nums}
+td.bad{color:var(--bad);background:var(--bad-bg)}
+td.ok{color:var(--ok);background:var(--ok-bg)}
+.tbl{overflow-x:auto}
+.key{background:var(--sand-bg);border:1px solid var(--sand-bd);border-radius:4px;padding:16px 18px;margin:20px 0}
+.key .kt{font-weight:600;color:var(--sand-ink);margin:0 0 6px}
+.key p:last-child{margin:0}
+.fix{border:1px solid var(--line);border-radius:4px;padding:12px 16px;margin:0 0 12px}
+.fix p:last-child{margin:0}
+.removes{color:var(--ok);font-weight:500}
+dl.terms{margin:0}
+dl.terms dt{color:var(--acc);font-weight:500;margin:16px 0 2px}
+dl.terms dd{margin:0}
+dl.terms .avoid{color:var(--faint);font-size:14px}
+.q{border:1px solid var(--line);border-radius:4px;padding:16px 18px;margin:0 0 16px}
+.q .qt{font-weight:500;color:var(--ink)}
+.q pre{margin:0 0 8px}
+.opt{display:block;width:100%;text-align:left;font:500 15px/1.45 Onest,system-ui,sans-serif;color:var(--body);background:var(--bg);border:1px solid var(--line2);border-radius:4px;padding:10px 14px;margin:8px 0 0;cursor:pointer}
+.opt:hover{background:var(--subtle)}
+.opt code{font-size:.85em}
+.opt.right{border-color:var(--ok);background:var(--ok-bg);color:var(--ok)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}
+.q.done .opt{cursor:default}
+.why{display:none;margin:12px 0 0;padding:12px 14px;background:var(--subtle);border:1px solid var(--line);border-radius:4px}
+.why p:last-child{margin:0}
+.q.done .why{display:block}
+.src li{margin:8px 0}
+.next{display:inline-block;font:500 12px/1 Onest,system-ui,sans-serif;color:var(--focus);border:1px solid var(--focus);border-radius:4px;padding:3px 6px;margin-left:6px;vertical-align:1px}
+nav.series{display:flex;justify-content:space-between;gap:16px;margin:56px 0 0;padding:16px 0 0;border-top:1px solid var(--line);font-size:15px}
+nav.series a{text-decoration:none}
+nav.series a:hover{text-decoration:underline}
+@media print{
+  main{padding:0;max-width:none}
+  .why{display:block}
+  .opt[data-ok]{border-color:var(--ok);background:var(--ok-bg);color:var(--ok)}
+  figure,pre,.q{break-inside:avoid}
+  nav.series{display:none}
+  pre{white-space:pre-wrap}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <marker id="mk-out" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3767A8"/></marker>
+    <marker id="mk-back" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#C9A96E"/></marker>
+    <marker id="mk-err" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B83A31"/></marker>
+    <marker id="mk-dim" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#677A8E"/></marker>
+  </defs>
+  <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></symbol>
+  <symbol id="i-wrench" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.940l-3.76 3.76z"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+</svg>
+<main>
+<h1>Encapsulamento</h1>
+<p class="promise">Como impedir que qualquer linha do programa deixe um saldo negativo, fazendo toda alteração passar pela regra.</p>
+
+<figure class="dia" role="img" aria-label="Mapa: três chamadores de fora (tela de saque, débito automático e relatório mensal) só alcançam o saldo passando pelos métodos Sacar e Depositar, que ficam dentro da fronteira da class Conta. O Saldo tem private set.">
+<svg viewBox="0 0 720 210">
+  <rect class="zone" x="300" y="14" width="400" height="182" rx="4"/>
+  <text class="m t" x="316" y="36">class Conta</text>
+  <rect class="box" x="20" y="22" width="180" height="44" rx="4"/>
+  <text x="110" y="49" text-anchor="middle">Tela de saque</text>
+  <rect class="box" x="20" y="83" width="180" height="44" rx="4"/>
+  <text x="110" y="110" text-anchor="middle">Débito automático</text>
+  <rect class="box" x="20" y="144" width="180" height="44" rx="4"/>
+  <text x="110" y="171" text-anchor="middle">Relatório mensal</text>
+  <rect class="hi" x="330" y="64" width="170" height="82" rx="4"/>
+  <text class="m hi-t" x="415" y="99" text-anchor="middle">Sacar()</text>
+  <text class="m hi-t" x="415" y="121" text-anchor="middle">Depositar()</text>
+  <rect class="box" x="545" y="80" width="130" height="50" rx="4"/>
+  <text class="m t" x="610" y="102" text-anchor="middle">Saldo</text>
+  <text class="s" x="610" y="120" text-anchor="middle">private set</text>
+  <path class="a-out" d="M200 44 L328 86"/>
+  <path class="a-out" d="M200 105 L328 105"/>
+  <path class="a-out" d="M200 166 L328 126"/>
+  <path class="a-out" d="M500 105 L543 105"/>
+</svg>
+</figure>
+
+<section>
+<div class="sh" style="--c:var(--blue)"><span class="ic"><svg><use href="#i-pin"/></svg></span><span class="lbl">1 · Cenário</span></div>
+<h2>A conta já tem a regra do saque</h2>
+<p>A <code>Conta</code> da lição 1 tem dois campos públicos: <code>Titular</code> e <code>Saldo</code>. O banco tem uma regra simples, <strong>nenhum saldo fica negativo</strong>, e você a escreveu no método de saque:</p>
+<pre><code>public class Conta
+{
+    public string  Titular = "";
+    public decimal Saldo;
+
+    public void Depositar(decimal valor) =&gt; Saldo += valor;
+
+    public void Sacar(decimal valor)
+    {
+        if (valor &gt; Saldo)
+            throw new InvalidOperationException("Saldo insuficiente");
+        Saldo -= valor;
+    }
+}</code></pre>
+<p>A tela de saque chama <code>bruno.Sacar(300m)</code>. Como o Bruno tem R$ 250, o método recusa a operação. A regra funciona.</p>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--amber)"><span class="ic"><svg><use href="#i-alert"/></svg></span><span class="lbl">2 · O que quebra</span></div>
+<h2>Outro trecho do programa passa por fora do <code>Sacar</code></h2>
+<p>Meses depois, outra pessoa escreve o débito automático da fatura do cartão. Ela vê que <code>Saldo</code> é público e faz o caminho curto:</p>
+<pre><code><span class="c">// DebitoAutomatico.cs</span>
+bruno.Saldo -= 300m;        <span class="c">// fatura do cartão</span>
+
+<span class="c">// Estorno.cs: "estorno" de R$ 100 escrito como depósito negativo</span>
+bruno.Depositar(-100m);</code></pre>
+<div class="tbl"><table>
+<tr><th>Chamada</th><th>Passa pela regra?</th><th>Saldo do Bruno</th></tr>
+<tr><td>início</td><td>—</td><td class="m">250</td></tr>
+<tr><td class="m">bruno.Sacar(300m)</td><td>sim, e lança exceção</td><td class="m ok">250</td></tr>
+<tr><td class="m">bruno.Saldo -= 300m</td><td>não</td><td class="m bad">-50</td></tr>
+<tr><td class="m">bruno.Depositar(-100m)</td><td>não: <code>Depositar</code> não valida</td><td class="m bad">-150</td></tr>
+</table></div>
+<p>Nenhum erro de compilação e nenhuma exceção. O banco descobre o saldo de -R$ 150 no fechamento do mês.</p>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--teal)"><span class="ic"><svg><use href="#i-search"/></svg></span><span class="lbl">3 · Por que quebra</span></div>
+<h2>A regra é opcional, porque o dado é público</h2>
+<p>A regra mora em <code>Sacar</code>, mas o dado que ela protege, <code>Saldo</code>, pode ser escrito de qualquer lugar. Quem chama decide se vai passar pela regra ou não. Para garantir que nenhum saldo fique negativo, você teria que ler <em>toda linha do programa</em> que toca em <code>Saldo</code>, e essa lista cresce a cada funcionalidade nova.</p>
+<p><code>Depositar</code> mostra o mesmo defeito por outro caminho: mesmo a porta oficial aceita valores sem sentido, porque não verifica nada.</p>
+<p>O que falta é a própria classe decidir <strong>quem pode mexer no quê</strong>, e o compilador fazer essa decisão valer.</p>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--purple)"><span class="ic"><svg><use href="#i-tag"/></svg></span><span class="lbl">4 · O nome</span></div>
+<h2>Encapsulamento</h2>
+<p>A Microsoft chama o <strong>encapsulamento</strong> de <em>"the first pillar or principle of object-oriented programming"</em> e o descreve assim: <em>"A class or struct can specify how accessible each of its members is to code outside of the class or struct. Members not intended for consumers outside of the class or assembly are hidden to limit the potential for coding errors or malicious exploits."</em></p>
+<p>Em C#, a ferramenta são os <strong>modificadores de acesso</strong>. Sem modificador, o padrão é o mais fechado: <em>"By default, class and struct members […] have <code>private</code> access."</em></p>
+<div class="tbl"><table>
+<tr><th>Modificador</th><th>Quem acessa o membro</th></tr>
+<tr><td class="m">public</td><td>Código de qualquer assembly</td></tr>
+<tr><td class="m">private</td><td>Só código declarado na mesma classe ou struct</td></tr>
+<tr><td class="m">protected</td><td>A própria classe e as classes derivadas (lição 4)</td></tr>
+<tr><td class="m">internal</td><td>Só código do mesmo assembly (o mesmo projeto compilado)</td></tr>
+</table></div>
+<div class="key">
+<p class="kt">Ideia-chave</p>
+<p>Encapsular é deixar público só <em>o que a conta faz</em> (<code>Sacar</code>, <code>Depositar</code>) e esconder <em>como ela guarda o estado</em> (<code>Saldo</code>). Assim a regra deixa de depender da disciplina de quem chama: o compilador recusa o atalho.</p>
+</div>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--green)"><span class="ic"><svg><use href="#i-wrench"/></svg></span><span class="lbl">5 · Como se resolve</span></div>
+<h2>Fechar a escrita e validar na única porta</h2>
+<pre><code>public class Conta
+{
+    public string  Titular { get; set; } = "";
+    public decimal Saldo   { get; private set; }   <span class="c">// lê de fora, escreve só aqui dentro</span>
+
+    public void Depositar(decimal valor)
+    {
+        if (valor &lt;= 0)
+            throw new ArgumentOutOfRangeException(nameof(valor), "O depósito deve ser positivo");
+        Saldo += valor;
+    }
+
+    public void Sacar(decimal valor)
+    {
+        if (valor &lt;= 0)
+            throw new ArgumentOutOfRangeException(nameof(valor), "O saque deve ser positivo");
+        if (valor &gt; Saldo)
+            throw new InvalidOperationException("Saldo insuficiente");
+        Saldo -= valor;
+    }
+}</code></pre>
+<pre><code>Console.WriteLine(bruno.Saldo);   <span class="o">// 250: ler continua permitido</span>
+bruno.Saldo -= 300m;              <span class="e">// erro de compilação: o set de Saldo é private</span>
+bruno.Depositar(-100m);           <span class="e">// ArgumentOutOfRangeException</span>
+bruno.Sacar(300m);                <span class="e">// InvalidOperationException</span></code></pre>
+<p><code>Saldo</code> virou uma <strong>propriedade</strong>. Segundo a documentação, <em>"Properties appear as public data members, but they're implemented as special methods called accessors."</em> Com <code>private set</code>, <em>"[it] can be read from any code, but it can be assigned only from code in the […] class."</em></p>
+
+<div class="fix"><p><strong><code>private set</code> em <code>Saldo</code>.</strong> <span class="removes">Remove a escrita direta:</span> <code>bruno.Saldo -= 300m</code> deixa de compilar em qualquer arquivo fora de <code>Conta</code>.</p></div>
+<div class="fix"><p><strong>Validação dentro de <code>Depositar</code> e <code>Sacar</code>.</strong> <span class="removes">Remove os valores sem sentido pela porta oficial:</span> o depósito negativo e o saque acima do saldo falham na hora, com uma exceção que aponta o motivo.</p></div>
+<div class="fix"><p><strong>Propriedade em vez de campo.</strong> <span class="removes">Remove a dependência de quem chama em relação ao armazenamento:</span> a classe pode mudar como guarda o saldo sem quebrar ninguém.</p></div>
+
+<h3>Mudar o "como" sem quebrar quem chama</h3>
+<p>O tutorial oficial de <code>BankAccount</code> faz exatamente isso: o saldo deixa de ser guardado e passa a ser a soma das transações. A mesma mudança aqui:</p>
+<pre><code>private readonly List&lt;decimal&gt; _movimentos = new();   <span class="c">// private por padrão já bastaria</span>
+
+public decimal Saldo =&gt; _movimentos.Sum();             <span class="c">// só get: calculado</span>
+
+public void Depositar(decimal valor) { <span class="c">/* valida */</span> _movimentos.Add(valor); }
+public void Sacar(decimal valor)     { <span class="c">/* valida */</span> _movimentos.Add(-valor); }</code></pre>
+<p>Todo <code>bruno.Saldo</code> espalhado pelo programa continua compilando, porque ninguém de fora dependia de um campo.</p>
+
+<h3>Validar no <code>set</code></h3>
+<p>Quando a propriedade precisa aceitar escrita de fora, a regra vai no acessador. Até o C# 13, isso exige um campo de apoio explícito:</p>
+<pre><code>private string _titular = "";
+
+public string Titular
+{
+    get =&gt; _titular;
+    set
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            throw new ArgumentException("Titular é obrigatório");
+        _titular = value.Trim();
+    }
+}</code></pre>
+<p>No C# 14, a palavra-chave <code>field</code> dispensa o campo declarado à mão: <code>set =&gt; field = value.Trim();</code>.</p>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--purple)"><span class="ic"><svg><use href="#i-book"/></svg></span><span class="lbl">Termos</span></div>
+<h2>Vocabulário da lição</h2>
+<dl class="terms">
+<dt>Encapsulamento</dt><dd>Princípio de esconder o estado e os detalhes internos de uma classe e expor só as operações que ela garante. <span class="avoid">Evite: "esconder código", porque o que se esconde é o acesso, não o texto.</span></dd>
+<dt>Modificador de acesso</dt><dd>Palavra-chave (<code>public</code>, <code>private</code>, <code>protected</code>, <code>internal</code>…) que define quem pode usar um membro.</dd>
+<dt><code>private</code></dt><dd>Acesso restrito ao código da própria classe. É o padrão para membros sem modificador.</dd>
+<dt><code>public</code></dt><dd>Acesso liberado para código de qualquer assembly.</dd>
+<dt><code>internal</code></dt><dd>Acesso liberado só dentro do mesmo assembly.</dd>
+<dt>Propriedade</dt><dd>Membro que se usa como campo, mas é implementado por acessadores <code>get</code>/<code>set</code>. <span class="avoid">Evite: "getter e setter" como sinônimo da propriedade inteira.</span></dd>
+<dt>Acessador</dt><dd>O <code>get</code> (lê) ou o <code>set</code> (escreve) de uma propriedade, cada um podendo ter o próprio modificador de acesso.</dd>
+<dt>Propriedade autoimplementada</dt><dd><code>{ get; set; }</code> sem corpo: o compilador gera um campo de apoio escondido.</dd>
+<dt>Campo de apoio</dt><dd>Campo <code>private</code> que guarda o valor de uma propriedade (<code>_titular</code>). <span class="avoid">Evite: "variável global".</span></dd>
+<dt>Invariante</dt><dd>Condição que precisa valer para todo objeto do tipo, o tempo todo ("saldo ≥ 0"). O encapsulamento é o que permite garanti-la.</dd>
+</dl>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--blue)"><span class="ic"><svg><use href="#i-help"/></svg></span><span class="lbl">Verifique</span></div>
+<h2>Aplique a um caso novo</h2>
+
+<div class="q">
+<p class="qt">1. Uma loja tem <code>class Produto { public int Estoque; }</code> e já encontrou estoques de -5. Qual mudança garante que isso não volte a acontecer?</p>
+<button class="opt">Um comentário <code>// nunca negativo</code> acima do campo</button>
+<button class="opt" data-ok><code>public int Estoque { get; private set; }</code> e um método <code>Baixar(int qtd)</code> que recusa <code>qtd &gt; Estoque</code></button>
+<button class="opt">Trocar <code>int</code> por <code>decimal</code></button>
+<div class="why" aria-live="polite"><p>Só o <code>private set</code> tira dos chamadores o poder de escrever qualquer número. O método vira a única porta, e a regra fica dentro dela.</p></div>
+</div>
+
+<div class="q">
+<p class="qt">2. Dentro de <code>Conta</code> existe <code>decimal _limite;</code>, sem modificador. Quem pode ler esse campo?</p>
+<button class="opt">Qualquer código do mesmo projeto</button>
+<button class="opt">Qualquer código</button>
+<button class="opt" data-ok>Só o código da própria classe <code>Conta</code></button>
+<div class="why" aria-live="polite"><p>Membros de classe sem modificador são <code>private</code> por padrão.</p></div>
+</div>
+
+<div class="q">
+<p class="qt">3. Com <code>public decimal Saldo { get; private set; }</code>, qual destas linhas compila em <code>Program.cs</code>?</p>
+<button class="opt"><code>conta.Saldo = 0m;</code></button>
+<button class="opt" data-ok><code>if (conta.Saldo &gt; 100m) { … }</code></button>
+<button class="opt"><code>conta.Saldo++;</code></button>
+<div class="why" aria-live="polite"><p>O <code>get</code> é público, então ler é permitido. Atribuir e incrementar usam o <code>set</code>, que é <code>private</code>.</p></div>
+</div>
+
+<div class="q">
+<p class="qt">4. Um colega acrescenta <code>public void AjustarSaldo(decimal novo) =&gt; Saldo = novo;</code> "só para o importador de planilhas". O que acontece com a garantia "saldo ≥ 0"?</p>
+<button class="opt">Continua garantida, porque <code>Saldo</code> ainda tem <code>private set</code></button>
+<button class="opt" data-ok>Volta a depender de quem chama: qualquer código pode passar um número negativo por esse método</button>
+<button class="opt">Só o importador consegue chamar o método</button>
+<div class="why" aria-live="polite"><p>O <code>private set</code> fecha a escrita direta, mas um método público sem validação reabre a mesma porta. O encapsulamento vale o que valem as regras dentro dos membros públicos.</p></div>
+</div>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--sandc)"><span class="ic"><svg><use href="#i-link"/></svg></span><span class="lbl">Fontes</span></div>
+<h2>Onde isto está escrito</h2>
+<ul class="src">
+<li><a href="https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/classes-and-structs/properties">Properties</a>, Microsoft Learn. Acessadores, <code>private set</code>, validação e <code>field</code>. <span class="next">Leia a seguir</span></li>
+<li><a href="https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/object-oriented/index">Classes, structs, and records</a>, Microsoft Learn. A definição de encapsulamento citada acima.</li>
+<li><a href="https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/classes-and-structs/access-modifiers">Access Modifiers</a>, Microsoft Learn. A lista completa de modificadores e os padrões.</li>
+<li><a href="https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/tutorials/classes">Classes and objects tutorial</a>, Microsoft Learn. <code>BankAccount</code> com validação em <code>MakeDeposit</code>/<code>MakeWithdrawal</code> e saldo calculado pelas transações.</li>
+</ul>
+</section>
+
+<nav class="series" aria-label="Série POO">
+<a href="../01-classe-e-objeto/lesson.html">← 1 · Classe e objeto</a>
+<a href="../03-construtores/lesson.html">3 · Construtores →</a>
+</nav>
+</main>
+<script>
+document.querySelectorAll('.q').forEach(function (q) {
+  var opts = q.querySelectorAll('.opt');
+  opts.forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (q.classList.contains('done')) return;
+      q.classList.add('done');
+      b.classList.add(b.hasAttribute('data-ok') ? 'right' : 'wrong');
+      var ok = q.querySelector('.opt[data-ok]');
+      if (ok) ok.classList.add('right');
+      opts.forEach(function (o) { o.setAttribute('aria-disabled', 'true'); });
+    });
+  });
+});
+</script>
+</body>
+</html>

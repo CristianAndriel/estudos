@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Vieses cognitivos · Série</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>:root{--bg:#FFFFFF;--subtle:#F5F7F9;--ink-strong:#1B2632;--ink:#263444;--muted:#4A5D72;--soft:#677A8E;
+--line:#E3E8ED;--line-strong:#CBD3DB;--sand-bg:#FCFAF7;--sand-border:#E6D5C1;--sand-ink:#5B4630;
+--term:#5A4BD1;--term-bg:#ECEAFB;--right:#2F8A5B;--right-bg:#E3F3EA;--wrong:#B83A31;--wrong-bg:#FBE6E3;
+--focus:#3767A8;--blue:#3767A8;--amber:#B87A12;--purple:#5A4BD1;--green:#2F8A5B;--teal:#0E7C86;--sand:#8A6A3F;
+--out:#3767A8;--back:#C9A96E;--err:#B83A31;--code-bg:#0F161E;--code-ink:#D9DFE5;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Onest,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:760px;margin:0 auto;padding:44px 16px 72px}
+h1{font-size:clamp(24px,3.4vw,30px);font-weight:700;letter-spacing:-0.03em;line-height:1.2;color:var(--ink-strong);text-wrap:balance;margin:0 0 8px}
+.promise{color:var(--muted);font-size:17px;margin:0 0 22px}
+section{margin:48px 0 0}
+h2{display:flex;align-items:center;gap:10px;font:600 12px/1 Oxanium,ui-monospace,Consolas,monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--c);margin:0 0 12px}
+.ico{width:26px;height:26px;border-radius:4px;display:inline-grid;place-items:center;background:color-mix(in srgb,var(--c) 12%,transparent);color:var(--c);flex:none}
+.ico svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+h3{font-size:20px;font-weight:600;letter-spacing:-0.03em;line-height:1.3;color:var(--ink-strong);text-wrap:balance;margin:0 0 10px}
+p{margin:0 0 14px}
+ul,ol{margin:0 0 14px;padding-left:22px}li{margin:0 0 6px}
+strong{font-weight:600;color:var(--ink-strong)}
+q{font-style:italic}
+a{color:var(--blue);text-underline-offset:2px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+code{font:0.88em "JetBrains Mono",ui-monospace,Consolas,monospace;background:var(--subtle);border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--ink-strong);font-variant-numeric:tabular-nums}
+pre{background:var(--code-bg);color:var(--code-ink);font:14px/1.6 "JetBrains Mono",ui-monospace,Consolas,monospace;padding:14px 18px;border-radius:4px;overflow-x:auto;margin:0 0 16px;font-variant-numeric:tabular-nums}
+pre .k{color:#9CC3FF}pre .s{color:#E6C99A}pre .c{color:#8FA1B3}pre .b{color:#9BE0B8}pre .e{color:#F0857B}pre .n{color:#F2B880}
+pre.out{background:var(--subtle);color:var(--ink);border:1px solid var(--line)}pre.out .e{color:var(--wrong)}
+.fig{margin:6px 0 20px;border:1px solid var(--line);border-radius:4px;padding:16px;background:var(--bg)}
+.fig svg{display:block;width:100%;height:auto}
+svg .bx{fill:var(--subtle);stroke:var(--line-strong);stroke-width:1}
+svg .hl{fill:var(--sand-bg);stroke:var(--sand);stroke-width:2}
+svg .okb{fill:var(--right-bg);stroke:var(--right);stroke-width:1}
+svg .badb{fill:var(--wrong-bg);stroke:var(--wrong);stroke-width:1}
+svg text{font-family:Onest,system-ui,sans-serif;font-size:14px;font-weight:500;fill:var(--ink)}
+svg .th{fill:var(--sand-ink);font-weight:600}
+svg .sm{font-size:12.5px;font-weight:400;fill:var(--muted)}
+svg .mono{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace}
+svg .ttl{font-family:Oxanium,ui-monospace,monospace;font-size:12px;font-weight:600;letter-spacing:.08em;fill:var(--muted)}
+svg .ar{stroke:var(--out);stroke-width:1.6;fill:none}
+svg .arb{stroke:var(--back);stroke-width:1.6;fill:none}
+svg .are{stroke:var(--err);stroke-width:1.6;fill:none}
+svg .ah{fill:var(--out)}svg .ahb{fill:var(--back)}svg .ahe{fill:var(--err)}
+svg .errt{fill:var(--wrong)}svg .okt{fill:var(--right)}svg .backt{fill:var(--sand-ink)}
+svg .axis{stroke:var(--line-strong);stroke-width:1.5}
+svg .band{fill:color-mix(in srgb,var(--blue) 14%,transparent);stroke:var(--blue);stroke-width:1}
+svg .band2{fill:color-mix(in srgb,var(--amber) 16%,transparent);stroke:var(--amber);stroke-width:1}
+svg .dot{fill:var(--ink-strong)}svg .dotr{fill:var(--wrong)}
+table{width:100%;border-collapse:collapse;font-size:15px;margin:0 0 16px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--subtle);font-weight:500;color:var(--ink-strong)}
+td.m,th.m{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:14px;font-variant-numeric:tabular-nums}
+td.ok{color:var(--right);background:var(--right-bg)}td.bad{color:var(--wrong);background:var(--wrong-bg)}
+.tw{overflow-x:auto}
+.key{background:var(--sand-bg);border:1px solid var(--sand-border);border-radius:4px;padding:16px 18px;margin:22px 0;color:var(--sand-ink)}
+.key b{display:block;font-weight:600;margin-bottom:4px}
+dl{margin:0}dt{color:var(--term);font-weight:500;margin-top:14px}
+dt code{color:var(--term);background:var(--term-bg);border-color:transparent}
+dd{margin:2px 0 0}.avoid{display:block;color:var(--soft);font-size:14px}
+.q{border:1px solid var(--line);border-radius:4px;padding:16px;margin:0 0 14px}
+.q .ask{font-weight:500;color:var(--ink-strong);margin:0 0 4px}
+.q pre{margin:8px 0}
+.opt{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line-strong);border-radius:4px;padding:10px 12px;margin:8px 0 0;cursor:pointer}
+.opt:hover{background:var(--subtle)}
+.opt.right{border-color:var(--right);background:var(--right-bg);color:var(--right)}
+.opt.wrong{border-color:var(--wrong);background:var(--wrong-bg);color:var(--wrong)}
+.why{display:none;margin:10px 0 0;padding:10px 12px;background:var(--subtle);border:1px solid var(--line);border-radius:4px;font-size:15px}
+.q.done .why{display:block}
+.tag{font:500 12px "JetBrains Mono",ui-monospace,monospace;color:var(--sand-ink);background:var(--sand-bg);border:1px solid var(--sand-border);border-radius:4px;padding:1px 6px;margin-left:6px;white-space:nowrap}
+.sources li{margin-bottom:10px}
+.pager{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:56px;padding-top:16px;border-top:1px solid var(--line);font-weight:500}
+.cards{list-style:none;padding:0}.cards li{border:1px solid var(--line);border-radius:4px;padding:14px 16px;margin:0 0 12px}
+.cards a{font-weight:600;font-size:18px;letter-spacing:-0.02em}.cards p{margin:4px 0 0;color:var(--muted)}
+code,pre,td.m,th.m,svg .mono,.tag{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+@media print{main{padding:0;max-width:none}.why{display:block!important}.opt[data-right]{border-color:var(--right);color:var(--right)}
+pre{white-space:pre-wrap;break-inside:avoid}.fig,.q,table{break-inside:avoid}.pager{display:none}a{color:var(--ink)}}</style>
+</head>
+<body>
+<main>
+<h1>Vieses cognitivos</h1>
+<p class="promise">Oito aulas curtas, todas com o mesmo time: Lia, Rafa e Marta, que cuidam do checkout da loja Vento. Em cada aula, um viés distorce uma decisão do time. A aula mostra por que isso acontece e como o time se protege.</p>
+
+<div class="fig"><svg viewBox="0 0 720 212" role="img" aria-label="Mapa: o ciclo de decisão do time (informação, julgamento, decisão, resultado, revisão) e em que etapa cada viés da série atua"><defs><marker id="mio" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker><marker id="mib" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahb" d="M0 0L10 5L0 10z"/></marker></defs>
+<path class="arb" d="M656 22 V8 H64 V19" marker-end="url(#mib)"/>
+<rect class="bx" x="1" y="24" width="126" height="48" rx="4"/><text x="64" y="53" text-anchor="middle">Informação</text>
+<path class="ar" d="M130 48 L145 48" marker-end="url(#mio)"/>
+<rect class="bx" x="149" y="24" width="126" height="48" rx="4"/><text x="212" y="53" text-anchor="middle">Julgamento</text>
+<path class="ar" d="M278 48 L293 48" marker-end="url(#mio)"/>
+<rect class="bx" x="297" y="24" width="126" height="48" rx="4"/><text x="360" y="53" text-anchor="middle">Decisão</text>
+<path class="ar" d="M426 48 L441 48" marker-end="url(#mio)"/>
+<rect class="bx" x="445" y="24" width="126" height="48" rx="4"/><text x="508" y="53" text-anchor="middle">Resultado</text>
+<path class="ar" d="M574 48 L589 48" marker-end="url(#mio)"/>
+<rect class="bx" x="593" y="24" width="126" height="48" rx="4"/><text x="656" y="53" text-anchor="middle">Revisão</text>
+<g class="axis"><path d="M64 72V104M64 132V140"/><path d="M212 72V104M212 132V140M212 168V176"/><path d="M360 72V104M360 132V140"/><path d="M656 72V104"/></g>
+<g style="font-size:12.5px">
+<rect class="hl" x="1" y="104" width="126" height="28" rx="4"/><text class="th" x="64" y="122" text-anchor="middle" style="font-size:12.5px">3 · Disponibilidade</text>
+<rect class="hl" x="1" y="140" width="126" height="28" rx="4"/><text class="th" x="64" y="158" text-anchor="middle" style="font-size:12.5px">4 · Confirmação</text>
+<rect class="hl" x="149" y="104" width="126" height="28" rx="4"/><text class="th" x="212" y="122" text-anchor="middle" style="font-size:12.5px">1 · Heurísticas</text>
+<rect class="hl" x="149" y="140" width="126" height="28" rx="4"/><text class="th" x="212" y="158" text-anchor="middle" style="font-size:12.5px">2 · Ancoragem</text>
+<rect class="hl" x="149" y="176" width="126" height="28" rx="4"/><text class="th" x="212" y="194" text-anchor="middle" style="font-size:12.5px">5 · Planejamento</text>
+<rect class="hl" x="297" y="104" width="126" height="28" rx="4"/><text class="th" x="360" y="122" text-anchor="middle" style="font-size:12.5px">6 · Custo afundado</text>
+<rect class="hl" x="297" y="140" width="126" height="28" rx="4"/><text class="th" x="360" y="158" text-anchor="middle" style="font-size:12.5px">7 · Enquadramento</text>
+<rect class="hl" x="593" y="104" width="126" height="28" rx="4"/><text class="th" x="656" y="122" text-anchor="middle" style="font-size:12.5px">8 · Retrospectiva</text>
+</g></svg></div>
+
+<div class="key"><b>A ideia central</b>Um viés cognitivo não é falta de inteligência nem de atenção. É um erro sistemático, previsível e na mesma direção, que vem dos atalhos que a mente usa para julgar rápido. Como é previsível, dá para montar o processo do time de forma que o atalho não decida sozinho.</div>
+
+<section>
+<h2 style="--c:var(--blue)"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg></span>As aulas, em ordem</h2>
+<ul class="cards">
+<li><a href="01-heuristicas/lesson.html">1 · Heurísticas</a><p>Por que uma resposta rápida e errada parece tão certa, e a diferença entre heurística (o atalho) e viés (o erro que ele produz). É a base de todas as outras aulas.</p></li>
+<li><a href="02-ancoragem/lesson.html">2 · Ancoragem</a><p>Por que um <q>umas duas semanas, né?</q> dito antes da estimativa puxa todos os números do time para perto dele.</p></li>
+<li><a href="03-disponibilidade/lesson.html">3 · Disponibilidade</a><p>Por que a queda mais dramática da semana parece o maior problema, mesmo quando o registro de incidentes mostra outra causa.</p></li>
+<li><a href="04-vies-de-confirmacao/lesson.html">4 · Viés de confirmação</a><p>Por que, ao depurar, a gente procura só os logs que confirmam a hipótese e quase nunca roda o teste que poderia derrubá-la.</p></li>
+<li><a href="05-falacia-do-planejamento/lesson.html">5 · Falácia do planejamento</a><p>Por que o prazo estimado a partir da lista de tarefas estoura, e como olhar para projetos parecidos do passado corrige a estimativa.</p></li>
+<li><a href="06-custo-irrecuperavel/lesson.html">6 · Custo irrecuperável</a><p>Por que <q>já gastamos quatro meses</q> mantém vivo um projeto que não vai bater a meta, e como decidir só pelo que ainda está por vir.</p></li>
+<li><a href="07-enquadramento/lesson.html">7 · Efeito de enquadramento</a><p>Por que <q>97% de sucesso</q> e <q>3 de cada 100 falham</q> levam o mesmo time a escolhas diferentes.</p></li>
+<li><a href="08-vies-de-retrospectiva/lesson.html">8 · Viés de retrospectiva</a><p>Por que, no postmortem, tudo parece óbvio, e como reconstruir o que se sabia em cada momento sem procurar culpados.</p></li>
+</ul>
+<p>A ordem segue o ciclo do mapa: primeiro o mecanismo (aula 1), depois os vieses que distorcem o que vemos e julgamos (2 a 5), os que distorcem a escolha (6 e 7) e, por fim, o que distorce o que aprendemos depois (8). As cenas com o time são fictícias; os experimentos citados em cada aula vêm das fontes indicadas nela.</p>
+</section>
+
+</main>
+</body>
+</html>

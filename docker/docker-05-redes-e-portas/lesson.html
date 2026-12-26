@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>5. Redes e portas · Docker do zero ao avançado</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FFFFFF;--subtle:#F5F7F9;--ink:#1B2632;--body:#263444;--muted:#4A5D72;--faint:#677A8E;
+--line:#E3E8ED;--line2:#CBD3DB;--sand-bg:#FCFAF7;--sand-bd:#E6D5C1;--sand-ink:#5B4630;
+--term:#5A4BD1;--term-bg:#ECEAFB;--ok:#2F8A5B;--ok-bg:#E3F3EA;--no:#B83A31;--no-bg:#FBE6E3;--focus:#3767A8;
+--blue:#3767A8;--amber:#B87A12;--purple:#5A4BD1;--green:#2F8A5B;--teal:#0E7C86;--sand:#8A6A3F;
+--out:#3767A8;--back:#C9A96E;--err:#B83A31;color-scheme:light}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--body);font:400 16.5px/1.65 Onest,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:28px 16px 80px}
+a{color:var(--blue);text-underline-offset:2px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.top{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;font-size:14px;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:12px}
+.top a{color:var(--muted);text-decoration:none}.top a:hover{color:var(--ink)}
+.num{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}
+h1{font:700 clamp(24px,3.4vw,30px)/1.2 Onest,system-ui,sans-serif;letter-spacing:-0.03em;color:var(--ink);margin:28px 0 8px;text-wrap:balance}
+.promise{font-size:18px;color:var(--muted);margin:0 0 24px;text-wrap:pretty}
+h2{font:600 20px/1.3 Onest,system-ui,sans-serif;letter-spacing:-0.03em;color:var(--ink);margin:10px 0 12px;text-wrap:balance}
+h3{font:600 16.5px/1.4 Onest,system-ui,sans-serif;color:var(--ink);margin:22px 0 6px}
+section{margin-top:52px}
+.sh{--c:var(--blue);display:flex;align-items:center;gap:10px;font:600 12px/1 Oxanium,"JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--c)}
+.ic{width:26px;height:26px;border-radius:4px;background:color-mix(in srgb,var(--c) 12%,transparent);display:grid;place-items:center;flex:none}
+.ic svg{width:15px;height:15px;stroke:var(--c);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+p{margin:0 0 14px;text-wrap:pretty}
+ul,ol{padding-left:22px;margin:0 0 14px}li{margin:4px 0}
+strong{font-weight:600;color:var(--ink)}
+code{font:400 .88em "JetBrains Mono",ui-monospace,Consolas,monospace;background:var(--subtle);border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--ink)}
+pre{background:#0F161E;color:#D9DFE5;border-radius:4px;padding:14px 16px;overflow:auto;margin:14px 0 18px;font:400 13.5px/1.6 "JetBrains Mono",ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}
+pre code{background:none;border:0;padding:0;color:inherit;font-size:inherit}
+pre .c{color:#8A9BAD}pre .k{color:#F2C98B}pre .s{color:#9FD8B4}pre .r{color:#F0857B}
+.key{background:var(--sand-bg);border:1px solid var(--sand-bd);border-radius:4px;padding:16px 18px;margin:22px 0}
+.key .kt{color:var(--sand-ink);font-weight:600;margin-bottom:4px;display:block}
+.key p:last-child{margin:0}
+figure{margin:18px 0 22px;border:1px solid var(--line);border-radius:4px;padding:14px;background:var(--bg)}
+figure.map{margin-top:4px}
+svg.d{width:100%;height:auto;display:block}
+.d text{font-family:Onest,system-ui,sans-serif;font-size:13px;fill:var(--body)}
+.d .m{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:11.5px}
+.d .mu{fill:var(--muted)}.d .st{font-weight:600;fill:var(--ink)}
+.d .ht{font-weight:600;fill:var(--sand-ink)}
+.d .et{fill:var(--no)}.d .ot{fill:var(--ok)}.d .bt{fill:var(--blue)}
+.d .b{fill:var(--subtle);stroke:var(--line2)}
+.d .w{fill:var(--bg);stroke:var(--line2)}
+.d .h{fill:var(--sand-bg);stroke:var(--sand-bd)}
+.d .x{fill:var(--no-bg);stroke:var(--no)}
+.d .ok{fill:var(--ok-bg);stroke:var(--ok)}
+.d .g{fill:none;stroke:var(--line2);stroke-dasharray:5 4}
+.d .ao{fill:none;stroke:var(--out);stroke-width:1.6;marker-end:url(#mo)}
+.d .ab{fill:none;stroke:var(--back);stroke-width:1.6;marker-end:url(#mb)}
+.d .ar{fill:none;stroke:var(--err);stroke-width:1.6;marker-end:url(#mr)}
+.d .ln{fill:none;stroke:var(--line2);stroke-width:1.2}
+table{width:100%;border-collapse:collapse;margin:14px 0 18px;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--ink);background:var(--subtle)}
+.fix{list-style:none;padding:0}
+.fix li{border:1px solid var(--line);border-radius:4px;padding:10px 14px;margin:8px 0}
+.fix b{font-weight:600;color:var(--ok)}
+dl.terms{margin:0}
+dl.terms div{padding:10px 0;border-bottom:1px solid var(--line)}
+dl.terms dt{color:var(--term);font-weight:600;display:inline}
+dl.terms dt::after{content:" — ";color:var(--faint);font-weight:400}
+dl.terms dd{display:inline;margin:0}
+dl.terms .avoid{display:block;font-size:14px;color:var(--muted);margin-top:2px}
+.q{margin:0 0 26px}
+.qt{font-weight:500;color:var(--ink);margin-bottom:8px}
+.opt{display:block;width:100%;text-align:left;font:inherit;font-size:15.5px;color:var(--body);background:var(--bg);border:1px solid var(--line2);border-radius:4px;padding:10px 14px;margin:6px 0;cursor:pointer}
+.opt:hover{background:var(--subtle)}
+.q.done .opt{cursor:default}
+.opt.right{background:var(--ok-bg);border-color:var(--ok);color:#1F5E3E}
+.opt.wrong{background:var(--no-bg);border-color:var(--no);color:#8A2A23}
+.why{display:none;font-size:15px;border:1px solid var(--line);background:var(--subtle);border-radius:4px;padding:10px 14px;margin-top:8px}
+.q.done .why{display:block}
+ol.src li{margin:10px 0}
+.next{display:inline-block;font:500 12px/1.6 Onest,sans-serif;color:var(--sand-ink);background:var(--sand-bg);border:1px solid var(--sand-bd);border-radius:4px;padding:0 7px;margin-left:6px;vertical-align:1px}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:56px}
+.pager a{display:block;border:1px solid var(--line2);border-radius:4px;padding:12px 14px;text-decoration:none;color:var(--ink);font-weight:500}
+.pager a:hover{background:var(--subtle)}
+.pager span{display:block;font-size:13px;color:var(--muted);font-weight:400}
+.pager .nx{text-align:right;grid-column:2}
+.idx{list-style:none;padding:0}
+.idx li{margin:8px 0}
+.idx a{display:grid;grid-template-columns:40px 1fr;gap:2px 12px;border:1px solid var(--line2);border-radius:4px;padding:12px 14px;text-decoration:none;color:var(--body)}
+.idx a:hover{background:var(--subtle)}
+.idx .n{font-family:"JetBrains Mono",monospace;color:var(--muted);grid-row:span 2}
+.idx .t{font-weight:600;color:var(--ink)}
+.idx .p{font-size:15px;color:var(--muted)}
+@media (max-width:560px){body{font-size:16px}.pager{grid-template-columns:1fr}.pager .nx{grid-column:1}}
+@media print{.top,.pager{display:none}.why{display:block}.opt[data-ok]{background:var(--ok-bg);border-color:var(--ok)}
+section,figure,.q{break-inside:avoid}pre{white-space:pre-wrap}a{color:var(--ink)}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<marker id="mo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3767A8"/></marker>
+<marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#C9A96E"/></marker>
+<marker id="mr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B83A31"/></marker>
+</defs></svg>
+<main>
+<nav class="top"><a href="../docker-00-indice/lesson.html">Docker do zero ao avançado</a><span>Lição <span class="num">5</span> de <span class="num">10</span> · Intermediário</span></nav>
+<h1>Redes e portas: por que “localhost” dentro do container não é o seu computador</h1>
+<p class="promise">Você vai fazer a API achar o banco pelo nome, sem IP fixo no código, e abrir para o navegador só a porta que precisa ser aberta.</p>
+<figure class="map">
+<svg class="d" viewBox="0 0 720 200" role="img" aria-label="O navegador entra pela porta 3000 do host até a api; a api e o db estão na rede pedidos-net e se falam pelo nome">
+  <rect class="b" x="16" y="72" width="124" height="56" rx="4"/><text class="st" x="78" y="105" text-anchor="middle">Navegador</text>
+  <rect class="w" x="168" y="10" width="544" height="180" rx="4"/><text class="st" x="184" y="34">Host</text>
+  <rect class="b" x="184" y="80" width="100" height="40" rx="4"/><text class="m" x="234" y="104" text-anchor="middle">porta 3000</text>
+  <rect class="h" x="310" y="44" width="388" height="132" rx="4"/><text class="ht" x="326" y="66">rede pedidos-net</text>
+  <rect class="b" x="326" y="80" width="150" height="56" rx="4"/><text class="st" x="401" y="104" text-anchor="middle">api</text><text class="m mu" x="401" y="123" text-anchor="middle">escuta :3000</text>
+  <rect class="b" x="532" y="80" width="150" height="56" rx="4"/><text class="st" x="607" y="104" text-anchor="middle">db</text><text class="m mu" x="607" y="123" text-anchor="middle">escuta :5432</text>
+  <path class="ao" d="M140 100 L180 100"/>
+  <path class="ao" d="M284 100 L322 100"/>
+  <path class="ao" d="M476 108 L528 108"/>
+  <text class="m mu" x="326" y="162">a api chama db:5432 pelo nome</text>
+</svg>
+</figure>
+
+<section>
+<div class="sh" style="--c:var(--blue)"><span class="ic"><svg viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></svg></span><span>Cenário</span></div>
+<h2>A API e o banco, cada um no seu container</h2>
+<p>Você já tem a imagem da pedidos-api (lição 3) e o banco com volume (lição 4). No seu notebook, antes do Docker, a API achava o Postgres instalado localmente por esta configuração:</p>
+<pre><code>DATABASE_URL=postgres://postgres:segredo@localhost:5432/postgres</code></pre>
+<p>Você sobe os dois containers com a mesma configuração:</p>
+<pre><code>docker run -d --name db -e POSTGRES_PASSWORD=segredo postgres:18
+docker run -d --name api \
+  -e DATABASE_URL=postgres://postgres:segredo@localhost:5432/postgres \
+  pedidos-api</code></pre>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--amber)"><span class="ic"><svg viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></span><span>O que quebra</span></div>
+<h2>Três tentativas, três falhas</h2>
+<ol>
+  <li>A API tenta abrir <code>localhost:5432</code> e recebe <strong>conexão recusada</strong>. O banco está rodando, mas a API não o encontra.</li>
+  <li>Você descobre o IP do container do banco, <code>172.17.0.2</code>, e o coloca na <code>DATABASE_URL</code>. Funciona. No dia seguinte o <code>db</code> é recriado para uma atualização, ganha outro IP, e a API volta a falhar.</li>
+  <li>Você abre <code>http://localhost:3000</code> no navegador para testar a API e também não há resposta.</li>
+</ol>
+<figure>
+<svg class="d" viewBox="0 0 720 166" role="img" aria-label="Dentro do container api, localhost é o próprio container api, onde não há nada na porta 5432">
+  <rect class="b" x="24" y="20" width="330" height="128" rx="4"/><text class="st" x="40" y="44">container api</text>
+  <rect class="x" x="40" y="60" width="298" height="72" rx="4"/>
+  <text class="m" x="189" y="90" text-anchor="middle">localhost:5432</text>
+  <text class="et" x="189" y="112" text-anchor="middle">é o próprio api: ninguém escuta aqui</text>
+  <rect class="b" x="400" y="20" width="296" height="128" rx="4"/><text class="st" x="416" y="44">container db</text>
+  <text class="m mu" x="416" y="90">escuta 5432 no próprio</text>
+  <text class="m mu" x="416" y="110">localhost dele</text>
+</svg>
+</figure>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--teal)"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span><span>Por que quebra</span></div>
+<h2>Cada container tem a própria pilha de rede</h2>
+<p>Pela documentação de segurança do Docker, cada container recebe a <strong>própria pilha de rede</strong>. Dentro do container da API, <code>localhost</code> é o próprio container da API. O Postgres escuta no <code>localhost</code> de <em>outro</em> container.</p>
+<p>Sem a opção <code>--network</code>, os dois containers entram na rede padrão do Docker, a <strong>bridge padrão</strong>. Nela, os containers só se encontram pelo IP, e o Docker atribui os IPs dinamicamente. Um IP escrito na configuração dura até o container ser recriado.</p>
+<p>Por fim, as portas de um container numa rede bridge são acessíveis a partir do host e de containers da mesma rede, mas <strong>não de fora do host</strong>, a menos que sejam publicadas. Testar com o navegador exige publicar a porta, o que este <code>docker run</code> não fez.</p>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--sand)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r="1"/></svg></span><span>O nome</span></div>
+<h2>Rede definida pelo usuário e publicação de porta</h2>
+<p>Uma <strong>rede definida pelo usuário</strong> é uma rede bridge que você mesmo cria. A diferença em relação à bridge padrão é decisiva: nela, os containers se encontram <strong>pelo nome</strong>. O Docker roda um servidor DNS embutido, em <code>127.0.0.11</code>, que traduz o nome do container no IP atual dele. A rede também delimita quem conversa: só os containers ligados a ela se enxergam.</p>
+<p><strong>Publicar uma porta</strong>, com <code>-p PORTA_DO_HOST:PORTA_DO_CONTAINER</code>, liga uma porta do host a uma porta do container. A partir daí, quem acessa o host naquela porta chega ao container.</p>
+<table>
+  <tr><th></th><th>Bridge padrão</th><th>Rede definida pelo usuário</th></tr>
+  <tr><td>Encontrar outro container</td><td>Só pelo IP</td><td>Pelo nome ou pelo IP</td></tr>
+  <tr><td>Quem está nela</td><td>Todo container iniciado sem <code>--network</code></td><td>Só os containers que você ligou a ela</td></tr>
+</table>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--green)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span><span>A solução</span></div>
+<h2>Uma rede para a aplicação e uma porta para o navegador</h2>
+<pre><code>docker network create pedidos-net
+
+docker run -d --name db --network pedidos-net \
+  -e POSTGRES_PASSWORD=segredo \
+  --mount type=volume,src=dados-pedidos,dst=/var/lib/postgresql \
+  postgres:18
+
+docker run -d --name api --network pedidos-net \
+  -p 3000:3000 \
+  -e DATABASE_URL=postgres://postgres:segredo@<span class="s">db</span>:5432/postgres \
+  pedidos-api</code></pre>
+<ul class="fix">
+  <li><b>Rede definida pelo usuário</b> elimina o IP fixo: a API chama <code>db</code>, e o DNS embutido responde com o IP atual. Recriar o banco não quebra mais nada.</li>
+  <li><b>O nome no lugar de <code>localhost</code></b> elimina o engano de achar que o localhost do container é o do host.</li>
+  <li><b><code>-p 3000:3000</code> só na API</b> abre para fora exatamente o que precisa ser aberto. O banco não tem <code>-p</code>: a API o alcança pela rede, e ninguém de fora do host alcança.</li>
+</ul>
+<h3>Cuidado com o que você publica</h3>
+<p>Sem um endereço do host, <code>-p 3000:3000</code> publica a porta em <strong>todos os endereços do host</strong>, IPv4 e IPv6. Num servidor com IP público, um <code>-p 5432:5432</code> no banco o deixa acessível a quem alcançar aquele IP, firewall permitindo. Se você precisa abrir o banco para uma ferramenta na própria máquina, limite o endereço:</p>
+<pre><code>-p 127.0.0.1:5432:5432   <span class="c"># só a própria máquina alcança</span></code></pre>
+<div class="key"><span class="kt">Ideia-chave</span><p>Containers se falam pelo nome, dentro de uma rede que você cria. Só a porta publicada com <code>-p</code> é a porta de entrada vinda de fora.</p></div>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--purple)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span><span>Termos</span></div>
+<dl class="terms">
+  <div><dt>Pilha de rede</dt><dd>Conjunto de interfaces, endereços, portas e rotas de um container. Cada container tem a sua.</dd></div>
+  <div><dt>Bridge padrão</dt><dd>Rede em que o Docker coloca todo container iniciado sem <code>--network</code>. Nela, os containers só se encontram pelo IP.</dd></div>
+  <div><dt>Rede definida pelo usuário</dt><dd>Rede bridge criada com <code>docker network create</code>. Nela, os containers se encontram pelo nome.<span class="avoid">Evite: “rede customizada” como sinônimo de rede com configuração especial. Ela é só uma bridge criada por você.</span></dd></div>
+  <div><dt>DNS embutido</dt><dd>Servidor de nomes do Docker, em <code>127.0.0.11</code>, que traduz o nome de um container no IP atual dele.</dd></div>
+  <div><dt>Publicar porta</dt><dd>Ligar uma porta do host a uma porta do container com <code>-p</code>, para que se alcance o container de fora do host.<span class="avoid">Evite: “expor a porta”. <code>EXPOSE</code> é só documentação e não publica nada.</span></dd></div>
+  <div><dt>localhost</dt><dd>Nome que sempre aponta para a própria máquina. Dentro de um container, a própria máquina é o container.</dd></div>
+</dl>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--blue)"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg></span><span>Teste você</span></div>
+<div class="q"><p class="qt">1. Você roda <code>docker run --name a alpine …</code> e <code>docker run --name b alpine …</code>, sem <code>--network</code>. Dentro de <code>a</code>, <code>ping b</code> responde <code>bad address 'b'</code>. Por quê?</p>
+<button class="opt">O container <code>b</code> está parado.</button>
+<button class="opt" data-ok>Os dois estão na bridge padrão, que não resolve nomes de containers.</button>
+<button class="opt">Falta <code>-p</code> no container <code>b</code>.</button>
+<div class="why">Na bridge padrão, os containers só se encontram pelo IP. Numa rede criada com <code>docker network create</code>, o mesmo <code>ping b</code> funcionaria.</div></div>
+
+<div class="q"><p class="qt">2. Um container nginx foi iniciado com <code>-p 8080:80</code>. Que endereço você abre no navegador da mesma máquina?</p>
+<button class="opt"><code>http://localhost:80</code></button>
+<button class="opt" data-ok><code>http://localhost:8080</code></button>
+<div class="why">O primeiro número é a porta do host; o segundo é a porta em que o nginx escuta dentro do container.</div></div>
+
+<div class="q"><p class="qt">3. A API e o banco estão na mesma rede definida pelo usuário. O banco precisa de <code>-p 5432:5432</code> para a API alcançá-lo?</p>
+<button class="opt">Sim, sem <code>-p</code> nenhuma porta abre.</button>
+<button class="opt" data-ok>Não. Containers da mesma rede alcançam as portas um do outro; <code>-p</code> serve para acesso de fora do host.</button>
+<div class="why">Publicar o banco só aumentaria quem consegue alcançá-lo, sem ajudar a API em nada.</div></div>
+
+<div class="q"><p class="qt">4. Num servidor com IP público, você precisa usar um cliente SQL instalado no próprio servidor para olhar o banco. Qual publicação é a mais segura?</p>
+<button class="opt"><code>-p 5432:5432</code></button>
+<button class="opt" data-ok><code>-p 127.0.0.1:5432:5432</code></button>
+<button class="opt"><code>-p 0.0.0.0:5432:5432</code></button>
+<div class="why">Sem endereço, ou com <code>0.0.0.0</code>, a porta fica disponível nos endereços do host que outras máquinas alcançam. <code>127.0.0.1</code> limita o acesso à própria máquina.</div></div>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--sand)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></span><span>Fontes</span></div>
+<ol class="src">
+  <li><a href="https://docs.docker.com/engine/network/drivers/bridge/">Bridge network driver</a>, Docker Docs: diferenças entre a bridge padrão e a definida pelo usuário, resolução de nomes e o endereço padrão das portas publicadas. <span class="next">Leia a seguir</span></li>
+  <li><a href="https://docs.docker.com/engine/network/">Networking overview</a>, Docker Docs: a rede padrão, as portas publicadas e o DNS embutido.</li>
+  <li><a href="https://docs.docker.com/engine/security/">Docker Engine security</a>, Docker Docs: cada container recebe a própria pilha de rede.</li>
+</ol>
+</section>
+
+<nav class="pager"><a href="../docker-04-volumes/lesson.html"><span>← Anterior</span>4. Volumes</a><a class="nx" href="../docker-06-compose/lesson.html"><span>Próxima →</span>6. Docker Compose</a></nav>
+</main>
+<script>
+document.querySelectorAll('.q').forEach(function(q){
+  q.querySelectorAll('.opt').forEach(function(b){
+    b.addEventListener('click',function(){
+      if(q.classList.contains('done'))return;
+      q.classList.add('done');
+      var ok=b.hasAttribute('data-ok');
+      b.classList.add(ok?'right':'wrong');
+      if(!ok){q.querySelector('.opt[data-ok]').classList.add('right');}
+    });
+  });
+});
+</script>
+</body>
+</html>

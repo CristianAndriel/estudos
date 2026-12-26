@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Composição em vez de herança em C# · POO 7/7</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FFFFFF;--subtle:#F5F7F9;
+  --ink:#1B2632;--body:#263444;--muted:#4A5D72;--faint:#677A8E;
+  --line:#E3E8ED;--line2:#CBD3DB;
+  --sand-bg:#FCFAF7;--sand-bd:#E6D5C1;--sand-ink:#5B4630;
+  --acc:#5A4BD1;--acc-bg:#ECEAFB;
+  --ok:#2F8A5B;--ok-bg:#E3F3EA;--bad:#B83A31;--bad-bg:#FBE6E3;
+  --focus:#3767A8;
+  --blue:#3767A8;--amber:#B87A12;--purple:#5A4BD1;--green:#2F8A5B;--teal:#0E7C86;--sandc:#8A6A3F;
+  --out:#3767A8;--back:#C9A96E;--err:#B83A31;
+  --code-bg:#0F161E;--code-ink:#D9DFE5;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--body);font:16px/1.65 Onest,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:48px 16px 80px}
+h1{font-weight:700;font-size:clamp(24px,3.4vw,30px);line-height:1.2;letter-spacing:-0.03em;color:var(--ink);text-wrap:balance;margin:0 0 10px}
+.promise{color:var(--muted);font-size:17px;margin:0 0 24px}
+section{margin:52px 0 0}
+.sh{display:flex;align-items:center;gap:10px;margin:0 0 8px}
+.sh .ic{width:26px;height:26px;flex:none;border-radius:4px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 12%,transparent);color:var(--c)}
+.sh .ic svg{width:16px;height:16px}
+.sh .lbl{font:600 12px/1 Oxanium,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--c)}
+h2{font-weight:600;font-size:20px;letter-spacing:-0.03em;line-height:1.3;color:var(--ink);text-wrap:balance;margin:0 0 12px}
+h3{font-weight:600;font-size:16px;color:var(--ink);margin:24px 0 8px}
+p{margin:0 0 14px}
+ul,ol{margin:0 0 14px;padding-left:22px}
+li{margin:4px 0}
+a{color:var(--focus)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+strong{font-weight:600;color:var(--ink)}
+code{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:.88em;background:var(--subtle);border:1px solid var(--line);border-radius:4px;padding:0 4px;font-variant-numeric:tabular-nums}
+pre{background:var(--code-bg);color:var(--code-ink);border-radius:4px;padding:16px 18px;margin:0 0 16px;overflow-x:auto;font:13.5px/1.6 "JetBrains Mono",ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}
+pre code{background:none;border:0;padding:0;font-size:inherit;color:inherit}
+pre .c{color:#8C9DB0}
+pre .e{color:#F0857B}
+pre .o{color:#7FD3A6}
+figure{margin:18px 0 22px}
+figure svg{display:block;width:100%;height:auto}
+.dia text{font-family:Onest,system-ui,sans-serif;font-size:13px;fill:var(--body)}
+.dia .m{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px}
+.dia .t{font-weight:600;fill:var(--ink)}
+.dia .s{fill:var(--muted);font-size:12px}
+.box{fill:var(--subtle);stroke:var(--line2);stroke-width:1}
+.hi{fill:var(--acc-bg);stroke:var(--acc);stroke-width:1.5}
+.dia .hi-t{fill:var(--acc);font-weight:600}
+.bad-box{fill:var(--bad-bg);stroke:var(--err);stroke-width:1}
+.ok-box{fill:var(--ok-bg);stroke:var(--ok);stroke-width:1}
+.dia .bad-t{fill:var(--bad)}
+.dia .ok-t{fill:var(--ok)}
+.zone{fill:none;stroke:var(--line2);stroke-dasharray:4 4}
+.a-out{stroke:var(--out);stroke-width:1.6;fill:none;marker-end:url(#mk-out)}
+.a-back{stroke:var(--back);stroke-width:1.6;fill:none;marker-end:url(#mk-back)}
+.a-err{stroke:var(--err);stroke-width:1.6;fill:none;marker-end:url(#mk-err)}
+.a-dim{stroke:var(--faint);stroke-width:1.2;fill:none;stroke-dasharray:4 3;marker-end:url(#mk-dim)}
+table{border-collapse:collapse;width:100%;margin:0 0 18px;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--subtle);font-weight:500;color:var(--ink)}
+td.m,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13px;font-variant-numeric:tabular-nums}
+td.bad{color:var(--bad);background:var(--bad-bg)}
+td.ok{color:var(--ok);background:var(--ok-bg)}
+.tbl{overflow-x:auto}
+.key{background:var(--sand-bg);border:1px solid var(--sand-bd);border-radius:4px;padding:16px 18px;margin:20px 0}
+.key .kt{font-weight:600;color:var(--sand-ink);margin:0 0 6px}
+.key p:last-child{margin:0}
+.fix{border:1px solid var(--line);border-radius:4px;padding:12px 16px;margin:0 0 12px}
+.fix p:last-child{margin:0}
+.removes{color:var(--ok);font-weight:500}
+dl.terms{margin:0}
+dl.terms dt{color:var(--acc);font-weight:500;margin:16px 0 2px}
+dl.terms dd{margin:0}
+dl.terms .avoid{color:var(--faint);font-size:14px}
+.q{border:1px solid var(--line);border-radius:4px;padding:16px 18px;margin:0 0 16px}
+.q .qt{font-weight:500;color:var(--ink)}
+.q pre{margin:0 0 8px}
+.opt{display:block;width:100%;text-align:left;font:500 15px/1.45 Onest,system-ui,sans-serif;color:var(--body);background:var(--bg);border:1px solid var(--line2);border-radius:4px;padding:10px 14px;margin:8px 0 0;cursor:pointer}
+.opt:hover{background:var(--subtle)}
+.opt code{font-size:.85em}
+.opt.right{border-color:var(--ok);background:var(--ok-bg);color:var(--ok)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}
+.q.done .opt{cursor:default}
+.why{display:none;margin:12px 0 0;padding:12px 14px;background:var(--subtle);border:1px solid var(--line);border-radius:4px}
+.why p:last-child{margin:0}
+.q.done .why{display:block}
+.src li{margin:8px 0}
+.next{display:inline-block;font:500 12px/1 Onest,system-ui,sans-serif;color:var(--focus);border:1px solid var(--focus);border-radius:4px;padding:3px 6px;margin-left:6px;vertical-align:1px}
+nav.series{display:flex;justify-content:space-between;gap:16px;margin:56px 0 0;padding:16px 0 0;border-top:1px solid var(--line);font-size:15px}
+nav.series a{text-decoration:none}
+nav.series a:hover{text-decoration:underline}
+@media print{
+  main{padding:0;max-width:none}
+  .why{display:block}
+  .opt[data-ok]{border-color:var(--ok);background:var(--ok-bg);color:var(--ok)}
+  figure,pre,.q{break-inside:avoid}
+  nav.series{display:none}
+  pre{white-space:pre-wrap}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <marker id="mk-out" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3767A8"/></marker>
+    <marker id="mk-back" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#C9A96E"/></marker>
+    <marker id="mk-err" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B83A31"/></marker>
+    <marker id="mk-dim" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#677A8E"/></marker>
+  </defs>
+  <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></symbol>
+  <symbol id="i-wrench" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.940l-3.76 3.76z"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+</svg>
+<main>
+<h1>Composição em vez de herança</h1>
+<p class="promise">Como oferecer qualquer combinação de rendimento, tarifa e recarga sem uma classe para cada combinação, e mudar o plano de um cliente sem trocar a conta dele.</p>
+
+<figure class="dia" role="img" aria-label="Mapa: uma Conta tem uma lista de regras do tipo IRegraMensal. Cada regra é um objeto pequeno: Rendimento, Tarifa ou Recarga. A conta combina as regras que quiser.">
+<svg viewBox="0 0 720 200">
+  <rect class="box" x="20" y="75" width="150" height="50" rx="4"/>
+  <text class="m t" x="95" y="105" text-anchor="middle">Conta</text>
+  <rect class="hi" x="230" y="75" width="200" height="50" rx="4"/>
+  <text class="m hi-t" x="330" y="105" text-anchor="middle">List&lt;IRegraMensal&gt;</text>
+  <rect class="box" x="500" y="10" width="200" height="44" rx="4"/>
+  <text class="m" x="600" y="37" text-anchor="middle">Rendimento(2%, 500)</text>
+  <rect class="box" x="500" y="78" width="200" height="44" rx="4"/>
+  <text class="m" x="600" y="105" text-anchor="middle">Tarifa(12)</text>
+  <rect class="box" x="500" y="146" width="200" height="44" rx="4"/>
+  <text class="m" x="600" y="173" text-anchor="middle">Recarga(50)</text>
+  <path class="a-out" d="M170 100 L228 100"/>
+  <text class="s" x="186" y="92">tem</text>
+  <path class="a-out" d="M430 88 L498 34"/>
+  <path class="a-out" d="M430 100 L498 100"/>
+  <path class="a-out" d="M430 112 L498 166"/>
+</svg>
+</figure>
+
+<section>
+<div class="sh" style="--c:var(--blue)"><span class="ic"><svg><use href="#i-pin"/></svg></span><span class="lbl">1 · Cenário</span></div>
+<h2>O marketing quer combinar recursos</h2>
+<p>A hierarquia das lições 4 a 6 tem um tipo por produto: <code>ContaCorrente</code> (tarifa de R$ 12), <code>ContaPoupanca</code> (rende 2% acima de R$ 500) e <code>ContaPresente</code> (recarga de R$ 50). O marketing lança dois produtos novos que <em>misturam</em> esses recursos:</p>
+<div class="tbl"><table>
+<tr><th>Produto</th><th>Tarifa</th><th>Rendimento</th><th>Recarga</th></tr>
+<tr><td>Corrente Plus</td><td class="ok">sim</td><td class="ok">sim</td><td>—</td></tr>
+<tr><td>Mesada que Rende</td><td>—</td><td class="ok">sim</td><td class="ok">sim</td></tr>
+</table></div>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--amber)"><span class="ic"><svg><use href="#i-alert"/></svg></span><span class="lbl">2 · O que quebra</span></div>
+<h2>A herança não combina, e cada combinação vira uma classe</h2>
+<p>A primeira tentativa é a mais natural:</p>
+<pre><code>public class ContaCorrentePlus : ContaCorrente, ContaPoupanca { }
+<span class="e">// erro: uma classe só pode ter uma classe base direta</span></code></pre>
+<p>Sobra herdar de uma e copiar a outra: <code>ContaCorrentePlus : ContaCorrente</code> com o <code>FecharMes</code> da poupança colado dentro. É a duplicação da lição 4 de volta. E a conta das combinações cresce depressa:</p>
+<div class="tbl"><table>
+<tr><th>Recursos independentes</th><th>Combinações possíveis (classes, com herança)</th><th>Classes, com composição</th></tr>
+<tr><td class="m">3</td><td class="m bad">7</td><td class="m ok">3</td></tr>
+<tr><td class="m">4 (+ cashback)</td><td class="m bad">15</td><td class="m ok">4</td></tr>
+<tr><td class="m">5 (+ seguro)</td><td class="m bad">31</td><td class="m ok">5</td></tr>
+</table></div>
+<p>Há um segundo problema. A Ana tem uma <code>ContaPoupanca</code> (número <code>1234567890</code>) e decide passar para o Corrente Plus. Um objeto não muda de classe, então o sistema precisa criar uma <code>ContaCorrentePlus</code> nova, copiar o saldo e encerrar a antiga. A Ana ganha o número <code>1234567893</code>, e o extrato dela fica dividido entre duas contas.</p>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--teal)"><span class="ic"><svg><use href="#i-search"/></svg></span><span class="lbl">3 · Por que quebra</span></div>
+<h2>Recursos independentes enfiados numa única árvore</h2>
+<p>A herança responde "o que este objeto <strong>é</strong>?", com uma única linha de ancestrais, fixada quando o código é compilado. Tarifa, rendimento e recarga não são o que a conta é. São coisas que a conta <strong>tem</strong>, cada uma independente das outras.</p>
+<p>Quando se força eixos independentes numa árvore só, cada combinação vira um galho próprio. A herança simples do C# impede juntar dois galhos, e o tipo de um objeto não muda depois que ele é criado.</p>
+<p>O que falta é tratar cada recurso como uma peça separada e deixar a conta <em>segurar</em> as peças que quiser, inclusive trocando-as em tempo de execução.</p>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--purple)"><span class="ic"><svg><use href="#i-tag"/></svg></span><span class="lbl">4 · O nome</span></div>
+<h2>Composição: "tem um" no lugar de "é um"</h2>
+<p>Na <strong>composição</strong>, um objeto reaproveita comportamento guardando outros objetos em seus campos e delegando trabalho a eles, sem herdar de ninguém. O verbete de referência resume a ideia: <em>"It is better to compose what an object can do (has-a) than extend what it is (is-a)."</em></p>
+<p>O princípio é conhecido como <strong>composição em vez de herança</strong> (<em>composition over inheritance</em>) e é discutido no livro <em>Design Patterns</em> (Gamma, Helm, Johnson e Vlissides, 1994). Ele junta as peças desta série: cada recurso é uma classe pequena (lição 1) atrás de uma interface (lição 6), chamada de forma polimórfica (lição 5).</p>
+<div class="key">
+<p class="kt">Ideia-chave</p>
+<p>Use herança para o que o objeto <em>é</em> e não muda. Use composição para o que ele <em>tem</em> ou <em>faz</em> e que se combina ou muda. Com <em>n</em> recursos, a composição pede <em>n</em> classes, e não uma por combinação.</p>
+</div>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--green)"><span class="ic"><svg><use href="#i-wrench"/></svg></span><span class="lbl">5 · Como se resolve</span></div>
+<h2>Uma classe por recurso, e a conta segura uma lista delas</h2>
+<pre><code>public interface IRegraMensal
+{
+    void Aplicar(Conta conta);
+}
+
+public class Rendimento(decimal taxa, decimal acimaDe) : IRegraMensal
+{
+    public void Aplicar(Conta conta)
+    {
+        if (conta.Saldo &gt; acimaDe)
+            conta.Creditar(conta.Saldo * taxa, "Rendimento");
+    }
+}
+
+public class Tarifa(decimal valor) : IRegraMensal
+{
+    public void Aplicar(Conta conta) =&gt; conta.Debitar(valor, "Tarifa mensal");
+}
+
+public class Recarga(decimal valor) : IRegraMensal
+{
+    public void Aplicar(Conta conta) =&gt; conta.Creditar(valor, "Recarga mensal");
+}</code></pre>
+<pre><code>public sealed class Conta
+{
+    private readonly List&lt;IRegraMensal&gt; _regras = new();
+
+    public Conta(string titular, decimal saldoInicial, params IRegraMensal[] regras)
+    {
+        <span class="c">// valida, gera número, deposita (lição 3)</span>
+        _regras.AddRange(regras);
+    }
+
+    public void AdicionarRegra(IRegraMensal regra) =&gt; _regras.Add(regra);
+
+    public void FecharMes()
+    {
+        foreach (var regra in _regras)
+            regra.Aplicar(this);                <span class="c">// polimorfismo, agora pela interface</span>
+    }
+
+    internal void Creditar(decimal valor, string nota) { <span class="c">/* valida e registra */</span> }
+    internal void Debitar(decimal valor, string nota)  { <span class="c">/* valida e registra */</span> }
+}</code></pre>
+<p><code>Creditar</code> e <code>Debitar</code> passaram de <code>protected</code> a <code>internal</code> (lição 2): quem os chama agora são as regras, que não derivam de <code>Conta</code> mas ficam no mesmo projeto.</p>
+<p>Um produto deixa de ser uma classe e passa a ser uma <em>configuração</em>:</p>
+<pre><code>var bruno = new Conta("Bruno", 250m,  new Tarifa(12m));                                <span class="c">// Corrente</span>
+var ana   = new Conta("Ana",   1000m, new Tarifa(12m), new Rendimento(0.02m, 500m));    <span class="c">// Corrente Plus</span>
+var carla = new Conta("Carla", 100m,  new Recarga(50m), new Rendimento(0.02m, 500m));   <span class="c">// Mesada que Rende</span>
+
+ana.FecharMes();
+<span class="o">// Tarifa:     1000,00 − 12,00 = 988,00
+// Rendimento:  988,00 + 19,76 = 1007,76</span>
+
+bruno.AdicionarRegra(new Rendimento(0.02m, 500m));   <span class="o">// upgrade: mesmo objeto, mesmo número, mesmo extrato</span></code></pre>
+
+<div class="fix"><p><strong>Uma classe por recurso, atrás de <code>IRegraMensal</code>.</strong> <span class="removes">Remove a explosão de combinações:</span> 3 recursos, 3 classes; o cashback será a quarta, e não mais oito.</p></div>
+<div class="fix"><p><strong>A conta guarda uma lista de regras.</strong> <span class="removes">Remove o limite da herança simples:</span> qualquer combinação cabe, sem copiar código de um galho para o outro.</p></div>
+<div class="fix"><p><strong><code>AdicionarRegra</code> em tempo de execução.</strong> <span class="removes">Remove a troca de objeto no upgrade:</span> a conta do cliente continua a mesma. O verbete observa que a composição <em>"may be changed on runtime, while sub-typing relations are static."</em></p></div>
+
+<h3>O que a composição custa</h3>
+<ul>
+<li><strong>A ordem passa a importar.</strong> Com <code>[Rendimento, Tarifa]</code>, a Ana termina com 1008,00 (1000 → 1020 → 1008), e não 1007,76. A ordem da lista é uma regra de negócio e precisa ser decidida.</li>
+<li><strong>Mais objetos e mais encaminhamento.</strong> Quando a peça composta tem muitos métodos, a classe que a usa pode precisar repassar chamadas uma a uma, algo que a herança dá de graça.</li>
+<li><strong>Não é lei.</strong> O próprio verbete diz que o princípio <em>"should not be interpreted as a literal mantra or law, but rather a selectively applicable suggestion."</em> Uma relação "é um" estável, com estado e construtor em comum, continua sendo um bom caso para herança ou classe abstrata.</li>
+</ul>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--purple)"><span class="ic"><svg><use href="#i-book"/></svg></span><span class="lbl">Termos</span></div>
+<h2>Vocabulário da lição</h2>
+<dl class="terms">
+<dt>Composição</dt><dd>Reaproveitar comportamento guardando outros objetos como campos e delegando trabalho a eles. <span class="avoid">Evite: "herança múltipla", que o C# não tem e que a composição não imita.</span></dd>
+<dt>"Tem um"</dt><dd>Relação em que um objeto contém ou usa outro (a conta <em>tem</em> uma tarifa), e que pede composição.</dd>
+<dt>"É um"</dt><dd>Relação de subtipo, fixa e única por classe no C# (a poupança <em>é uma</em> conta), e que pede herança.</dd>
+<dt>Delegação</dt><dd>Repassar uma operação para o objeto composto que sabe executá-la (<code>regra.Aplicar(this)</code>). <span class="avoid">Evite: confundir com o tipo <code>delegate</code> do C#.</span></dd>
+<dt>Explosão de combinações</dt><dd>O crescimento do número de classes, até 2<sup>n</sup> − 1, quando <em>n</em> recursos independentes são modelados por herança.</dd>
+<dt>Composição em vez de herança</dt><dd>Princípio de preferir montar comportamento com objetos menores a estender uma hierarquia, aplicado caso a caso.</dd>
+</dl>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--blue)"><span class="ic"><svg><use href="#i-help"/></svg></span><span class="lbl">Verifique</span></div>
+<h2>Aplique a um caso novo</h2>
+
+<div class="q">
+<p class="qt">1. Um app de entregas tem veículos com três opcionais independentes: refrigeração, rastreador e rampa. Quantas classes a herança precisaria para cobrir toda combinação com pelo menos um opcional? E a composição?</p>
+<button class="opt">3 e 3</button>
+<button class="opt" data-ok>7 e 3</button>
+<button class="opt">8 e 1</button>
+<div class="why" aria-live="polite"><p>Três recursos independentes dão 2³ − 1 = 7 combinações não vazias. Com composição, há um <code>IOpcional</code> e três implementações, e cada veículo guarda as que tiver.</p></div>
+</div>
+
+<div class="q">
+<p class="qt">2. Com as regras na ordem <code>[Rendimento(0.02m, 500m), Tarifa(12m)]</code>, quanto fica uma conta que começa o mês com R$ 1.000?</p>
+<button class="opt">1007,76</button>
+<button class="opt" data-ok>1008,00</button>
+<button class="opt">1020,00</button>
+<div class="why" aria-live="polite"><p>Primeiro rende 2% sobre 1000 (vai a 1020), depois desconta 12 (fica 1008). Na ordem inversa, o rendimento incide sobre 988 e o resultado é 1007,76.</p></div>
+</div>
+
+<div class="q">
+<p class="qt">3. Um cliente pede para tirar a tarifa da conta a partir de hoje. Qual modelo atende sem criar uma conta nova?</p>
+<button class="opt">Herança: trocar a classe do objeto para <code>ContaSemTarifa</code></button>
+<button class="opt" data-ok>Composição: remover a regra <code>Tarifa</code> da lista da conta existente</button>
+<div class="why" aria-live="polite"><p>Um objeto não muda de classe depois de criado. As peças que ele guarda podem ser trocadas a qualquer momento.</p></div>
+</div>
+
+<div class="q">
+<p class="qt">4. <code>Conta</code> e <code>ContaCredito</code> compartilham titular, saldo, número e construtor, e o crédito só muda o saldo mínimo, o que nunca varia durante a vida da conta. O princípio obriga a trocar essa herança por composição?</p>
+<button class="opt">Sim: herança deve sempre ser evitada</button>
+<button class="opt" data-ok>Não: é um "é um" estável com estado em comum, e a herança cabe bem; o princípio é seletivo</button>
+<div class="why" aria-live="polite"><p>Composição resolve recursos que se combinam ou mudam. Para uma variação estável de um mesmo tipo, a herança, ou um simples parâmetro de construtor, continua adequada.</p></div>
+</div>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--sandc)"><span class="ic"><svg><use href="#i-link"/></svg></span><span class="lbl">Fontes</span></div>
+<h2>Onde isto está escrito</h2>
+<ul class="src">
+<li><a href="https://en.wikipedia.org/wiki/Composition_over_inheritance">Composition over inheritance</a>, Wikipedia. O princípio, benefícios, custos e a referência ao livro <em>Design Patterns</em> (1994). <span class="next">Leia a seguir</span></li>
+<li><a href="https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/object-oriented/inheritance">Inheritance</a>, Microsoft Learn. Uma única classe base direta.</li>
+<li><a href="https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/types/interfaces">Interfaces</a>, Microsoft Learn. Várias interfaces por classe, e quando preferir classe abstrata.</li>
+</ul>
+</section>
+
+<nav class="series" aria-label="Série POO">
+<a href="../06-abstracao-interfaces/lesson.html">← 6 · Abstração e interfaces</a>
+<span></span>
+</nav>
+</main>
+<script>
+document.querySelectorAll('.q').forEach(function (q) {
+  var opts = q.querySelectorAll('.opt');
+  opts.forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (q.classList.contains('done')) return;
+      q.classList.add('done');
+      b.classList.add(b.hasAttribute('data-ok') ? 'right' : 'wrong');
+      var ok = q.querySelector('.opt[data-ok]');
+      if (ok) ok.classList.add('right');
+      opts.forEach(function (o) { o.setAttribute('aria-disabled', 'true'); });
+    });
+  });
+});
+</script>
+</body>
+</html>

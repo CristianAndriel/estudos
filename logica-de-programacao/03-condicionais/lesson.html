@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Aula 3: Condicionais · Lógica de programação</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>:root{--bg:#FFFFFF;--subtle:#F5F7F9;--ink-strong:#1B2632;--ink:#263444;--muted:#4A5D72;--soft:#677A8E;
+--line:#E3E8ED;--line-strong:#CBD3DB;--sand-bg:#FCFAF7;--sand-border:#E6D5C1;--sand-ink:#5B4630;
+--term:#5A4BD1;--term-bg:#ECEAFB;--right:#2F8A5B;--right-bg:#E3F3EA;--wrong:#B83A31;--wrong-bg:#FBE6E3;
+--focus:#3767A8;--blue:#3767A8;--amber:#B87A12;--purple:#5A4BD1;--green:#2F8A5B;--teal:#0E7C86;--sand:#8A6A3F;
+--out:#3767A8;--back:#C9A96E;--err:#B83A31;--code-bg:#0F161E;--code-ink:#D9DFE5;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Onest,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:760px;margin:0 auto;padding:44px 16px 72px}
+h1{font-size:clamp(24px,3.4vw,30px);font-weight:700;letter-spacing:-0.03em;line-height:1.2;color:var(--ink-strong);text-wrap:balance;margin:0 0 8px}
+.promise{color:var(--muted);font-size:17px;margin:0 0 22px}
+section{margin:48px 0 0}
+h2{display:flex;align-items:center;gap:10px;font:600 12px/1 Oxanium,ui-monospace,Consolas,monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--c);margin:0 0 12px}
+.ico{width:26px;height:26px;border-radius:4px;display:inline-grid;place-items:center;background:color-mix(in srgb,var(--c) 12%,transparent);color:var(--c);flex:none}
+.ico svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+h3{font-size:20px;font-weight:600;letter-spacing:-0.03em;line-height:1.3;color:var(--ink-strong);text-wrap:balance;margin:0 0 10px}
+p{margin:0 0 14px}
+ul,ol{margin:0 0 14px;padding-left:22px}li{margin:0 0 6px}
+strong{font-weight:600;color:var(--ink-strong)}
+q{font-style:italic}
+a{color:var(--blue);text-underline-offset:2px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+code{font:0.88em "JetBrains Mono",ui-monospace,Consolas,monospace;background:var(--subtle);border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--ink-strong);font-variant-numeric:tabular-nums}
+pre{background:var(--code-bg);color:var(--code-ink);font:14px/1.6 "JetBrains Mono",ui-monospace,Consolas,monospace;padding:14px 18px;border-radius:4px;overflow-x:auto;margin:0 0 16px;font-variant-numeric:tabular-nums}
+pre .k{color:#9CC3FF}pre .s{color:#E6C99A}pre .c{color:#8FA1B3}pre .b{color:#9BE0B8}pre .e{color:#F0857B}pre .n{color:#F2B880}
+pre.out{background:var(--subtle);color:var(--ink);border:1px solid var(--line)}pre.out .e{color:var(--wrong)}
+.fig{margin:6px 0 20px;border:1px solid var(--line);border-radius:4px;padding:16px;background:var(--bg)}
+.fig svg{display:block;width:100%;height:auto}
+svg .bx{fill:var(--subtle);stroke:var(--line-strong);stroke-width:1}
+svg .hl{fill:var(--sand-bg);stroke:var(--sand);stroke-width:2}
+svg .okb{fill:var(--right-bg);stroke:var(--right);stroke-width:1}
+svg .badb{fill:var(--wrong-bg);stroke:var(--wrong);stroke-width:1}
+svg text{font-family:Onest,system-ui,sans-serif;font-size:14px;font-weight:500;fill:var(--ink)}
+svg .th{fill:var(--sand-ink);font-weight:600}
+svg .sm{font-size:12.5px;font-weight:400;fill:var(--muted)}
+svg .mono{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace}
+svg .ttl{font-family:Oxanium,ui-monospace,monospace;font-size:12px;font-weight:600;letter-spacing:.08em;fill:var(--muted)}
+svg .ar{stroke:var(--out);stroke-width:1.6;fill:none}
+svg .arb{stroke:var(--back);stroke-width:1.6;fill:none}
+svg .are{stroke:var(--err);stroke-width:1.6;fill:none}
+svg .ah{fill:var(--out)}svg .ahb{fill:var(--back)}svg .ahe{fill:var(--err)}
+svg .errt{fill:var(--wrong)}svg .okt{fill:var(--right)}svg .backt{fill:var(--sand-ink)}
+svg .axis{stroke:var(--line-strong);stroke-width:1.5}
+svg .band{fill:color-mix(in srgb,var(--blue) 14%,transparent);stroke:var(--blue);stroke-width:1}
+svg .band2{fill:color-mix(in srgb,var(--amber) 16%,transparent);stroke:var(--amber);stroke-width:1}
+svg .dot{fill:var(--ink-strong)}svg .dotr{fill:var(--wrong)}
+table{width:100%;border-collapse:collapse;font-size:15px;margin:0 0 16px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--subtle);font-weight:500;color:var(--ink-strong)}
+td.m,th.m{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:14px;font-variant-numeric:tabular-nums}
+td.ok{color:var(--right);background:var(--right-bg)}td.bad{color:var(--wrong);background:var(--wrong-bg)}
+.tw{overflow-x:auto}
+.key{background:var(--sand-bg);border:1px solid var(--sand-border);border-radius:4px;padding:16px 18px;margin:22px 0;color:var(--sand-ink)}
+.key b{display:block;font-weight:600;margin-bottom:4px}
+dl{margin:0}dt{color:var(--term);font-weight:500;margin-top:14px}
+dt code{color:var(--term);background:var(--term-bg);border-color:transparent}
+dd{margin:2px 0 0}.avoid{display:block;color:var(--soft);font-size:14px}
+.q{border:1px solid var(--line);border-radius:4px;padding:16px;margin:0 0 14px}
+.q .ask{font-weight:500;color:var(--ink-strong);margin:0 0 4px}
+.q pre{margin:8px 0}
+.opt{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line-strong);border-radius:4px;padding:10px 12px;margin:8px 0 0;cursor:pointer}
+.opt:hover{background:var(--subtle)}
+.opt.right{border-color:var(--right);background:var(--right-bg);color:var(--right)}
+.opt.wrong{border-color:var(--wrong);background:var(--wrong-bg);color:var(--wrong)}
+.why{display:none;margin:10px 0 0;padding:10px 12px;background:var(--subtle);border:1px solid var(--line);border-radius:4px;font-size:15px}
+.q.done .why{display:block}
+.tag{font:500 12px "JetBrains Mono",ui-monospace,monospace;color:var(--sand-ink);background:var(--sand-bg);border:1px solid var(--sand-border);border-radius:4px;padding:1px 6px;margin-left:6px;white-space:nowrap}
+.sources li{margin-bottom:10px}
+.pager{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:56px;padding-top:16px;border-top:1px solid var(--line);font-weight:500}
+.cards{list-style:none;padding:0}.cards li{border:1px solid var(--line);border-radius:4px;padding:14px 16px;margin:0 0 12px}
+.cards a{font-weight:600;font-size:18px;letter-spacing:-0.02em}.cards p{margin:4px 0 0;color:var(--muted)}
+code,pre,td.m,th.m,svg .mono,.tag{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+@media print{main{padding:0;max-width:none}.why{display:block!important}.opt[data-right]{border-color:var(--right);color:var(--right)}
+pre{white-space:pre-wrap;break-inside:avoid}.fig,.q,table{break-inside:avoid}.pager{display:none}a{color:var(--ink)}}</style>
+</head>
+<body>
+<main>
+<h1>Condicionais: fazer o programa escolher um caminho</h1>
+<p class="promise">Por que a ordem dos testes num <code>if</code> decide se a Bia sai aprovada ou de recuperação, e como escrever decisões que não se atropelam.</p>
+
+<div class="fig"><svg viewBox="0 0 720 200" role="img" aria-label="Mapa: notas, média, decisão e três saídas">
+<defs><marker id="c0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+<marker id="c0b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahb" d="M0 0L10 5L0 10z"/></marker></defs>
+<rect class="bx" x="1" y="72" width="118" height="56" rx="4"/><text x="60" y="96" text-anchor="middle">Notas</text><text x="60" y="115" text-anchor="middle" class="sm">8 e 6</text>
+<path class="ar" d="M122 100 L156 100" marker-end="url(#c0)"/>
+<rect class="bx" x="161" y="72" width="118" height="56" rx="4"/><text x="220" y="96" text-anchor="middle">Média</text><text x="220" y="115" text-anchor="middle" class="sm">7.0</text>
+<path class="ar" d="M282 100 L316 100" marker-end="url(#c0)"/>
+<rect class="hl" x="321" y="72" width="138" height="56" rx="4"/><text x="390" y="96" text-anchor="middle" class="th">Decisão</text><text x="390" y="115" text-anchor="middle" class="sm">if · elif · else</text>
+<path class="arb" d="M462 96 L536 34" marker-end="url(#c0b)"/><path class="arb" d="M462 100 L536 100" marker-end="url(#c0b)"/><path class="arb" d="M462 104 L536 166" marker-end="url(#c0b)"/>
+<rect class="bx" x="541" y="12" width="178" height="40" rx="4"/><text x="630" y="37" text-anchor="middle">aprovado</text>
+<rect class="bx" x="541" y="80" width="178" height="40" rx="4"/><text x="630" y="105" text-anchor="middle">recuperação</text>
+<rect class="bx" x="541" y="148" width="178" height="40" rx="4"/><text x="630" y="173" text-anchor="middle">reprovado</text>
+</svg></div>
+
+<section>
+<h2 style="--c:var(--blue)"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>1 · Cenário</h2>
+<h3>A escola cria a recuperação</h3>
+<p>O programa da aula 2 já calcula a média. Agora a escola muda a regra e passa a ter três situações:</p>
+<div class="tw"><table>
+<tr><th>Média</th><th>Situação</th></tr>
+<tr><td class="m">7 ou mais</td><td>aprovado</td></tr>
+<tr><td class="m">de 5 até menos de 7</td><td>recuperação</td></tr>
+<tr><td class="m">menos de 5</td><td>reprovado</td></tr>
+</table></div>
+<p>Ana quer que o programa já escreva a situação de cada aluno, em vez de ela conferir cada média à mão.</p>
+</section>
+
+<section>
+<h2 style="--c:var(--amber)"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></span>2 · O que quebra</h2>
+<h3>O programa roda sem erro, e erra</h3>
+<p>Ana escreve as condições na ordem em que pensou nelas, do 5 para cima:</p>
+<pre class="py">media = (nota1 + nota2) / 2
+<span class="k">if</span> media &gt;= 5:
+    <span class="b">print</span>(<span class="s">"recuperação"</span>)
+<span class="k">elif</span> media &gt;= 7:
+    <span class="b">print</span>(<span class="s">"aprovado"</span>)
+<span class="k">else</span>:
+    <span class="b">print</span>(<span class="s">"reprovado"</span>)</pre>
+<p>Ela roda o programa para os quatro alunos:</p>
+<div class="tw"><table>
+<tr><th>Aluno</th><th class="m">Média</th><th>Deveria sair</th><th>O programa diz</th></tr>
+<tr><td>Bia</td><td class="m">7.0</td><td>aprovado</td><td class="bad">recuperação</td></tr>
+<tr><td>Caio</td><td class="m">4.5</td><td>reprovado</td><td class="ok">reprovado</td></tr>
+<tr><td>Davi</td><td class="m">9.5</td><td>aprovado</td><td class="bad">recuperação</td></tr>
+<tr><td>Eva</td><td class="m">5.5</td><td>recuperação</td><td class="ok">recuperação</td></tr>
+</table></div>
+<p>Nenhuma mensagem de erro apareceu. O programa terminou normalmente e mandou para a recuperação justamente os dois melhores alunos. Nenhum aluno da turma sai aprovado.</p>
+</section>
+
+<section>
+<h2 style="--c:var(--teal)"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>3 · Por que quebra</h2>
+<h3>As condições se sobrepõem, e só a primeira verdadeira conta</h3>
+<p>Cada condição é uma pergunta de sim ou não sobre um valor: <code>9.5 >= 5</code> é verdadeira, <code>4.5 >= 5</code> é falsa. Numa cadeia <code>if</code> / <code>elif</code> / <code>else</code>, o Python testa de cima para baixo e executa só o bloco da <strong>primeira</strong> condição verdadeira. As outras nem são testadas.</p>
+<div class="fig"><svg viewBox="0 0 720 190" role="img" aria-label="Reta de 0 a 10: a faixa média maior ou igual a 5 engole a faixa média maior ou igual a 7">
+<rect class="band" x="360" y="26" width="320" height="28" rx="4"/><text x="350" y="45" text-anchor="end" class="mono sm" style="fill:var(--blue)">1º teste: media >= 5</text>
+<rect class="band2" x="488" y="64" width="192" height="28" rx="4"/><text x="478" y="83" text-anchor="end" class="mono sm" style="fill:var(--sand-ink)">2º teste: media >= 7</text>
+<path class="are" d="M488 26 L488 122" stroke-dasharray="4 4"/><path class="are" d="M648 26 L648 122" stroke-dasharray="4 4"/>
+<line class="axis" x1="40" y1="130" x2="680" y2="130"/>
+<line class="axis" x1="40" y1="124" x2="40" y2="136"/><line class="axis" x1="360" y1="124" x2="360" y2="136"/><line class="axis" x1="488" y1="124" x2="488" y2="136"/><line class="axis" x1="680" y1="124" x2="680" y2="136"/>
+<text x="40" y="154" text-anchor="middle" class="sm mono">0</text><text x="360" y="154" text-anchor="middle" class="sm mono">5</text><text x="488" y="154" text-anchor="middle" class="sm mono">7</text><text x="680" y="154" text-anchor="middle" class="sm mono">10</text>
+<circle class="dot" cx="328" cy="130" r="6"/><circle class="dot" cx="392" cy="130" r="6"/><circle class="dotr" cx="488" cy="130" r="6"/><circle class="dotr" cx="648" cy="130" r="6"/>
+<text x="328" y="178" text-anchor="middle" class="sm">Caio 4.5</text><text x="392" y="178" text-anchor="middle" class="sm">Eva 5.5</text><text x="488" y="178" text-anchor="middle" class="errt" style="font-size:12.5px">Bia 7.0</text><text x="648" y="178" text-anchor="middle" class="errt" style="font-size:12.5px">Davi 9.5</text>
+</svg></div>
+<p>Toda média que é ≥ 7 também é ≥ 5. Para a Bia e o Davi, o primeiro teste já dá verdadeiro, então o Python executa <q>recuperação</q> e encerra a cadeia. A linha <code>media >= 7</code> nunca chega a ser testada para ninguém que a satisfaça. Ela virou código morto.</p>
+<p>Se Ana tivesse usado dois <code>if</code> separados em vez de <code>elif</code>, o defeito seria outro: cada <code>if</code> é testado por conta própria, e o Davi receberia as duas mensagens, <q>recuperação</q> e <q>aprovado</q>.</p>
+</section>
+
+<section>
+<h2 style="--c:var(--purple)"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></svg></span>4 · O nome</h2>
+<h3>Estrutura condicional e expressão booleana</h3>
+<p>Essa construção se chama <strong>estrutura condicional</strong>: o programa escolhe um caminho conforme uma condição. No Python ela é escrita com <code>if</code>, zero ou mais <code>elif</code> e, se quiser, um <code>else</code> no final. A palavra <code>elif</code> é <q>abreviação de <em>else if</em></q> (<q>senão, se</q>) e evita empilhar recuos.</p>
+<p>A condição é uma <strong>expressão booleana</strong>: uma expressão cujo resultado é <code>True</code> (verdadeiro) ou <code>False</code> (falso). Ela costuma ser montada com operadores de comparação:</p>
+<div class="tw"><table>
+<tr><th class="m">Operador</th><th>Significa</th><th>Exemplo com a Bia (7.0)</th></tr>
+<tr><td class="m">&lt;</td><td>menor que</td><td class="m">media &lt; 7 → False</td></tr>
+<tr><td class="m">&lt;=</td><td>menor ou igual</td><td class="m">media &lt;= 7 → True</td></tr>
+<tr><td class="m">&gt;</td><td>maior que</td><td class="m">media &gt; 7 → False</td></tr>
+<tr><td class="m">&gt;=</td><td>maior ou igual</td><td class="m">media &gt;= 7 → True</td></tr>
+<tr><td class="m">==</td><td>igual</td><td class="m">media == 7 → True</td></tr>
+<tr><td class="m">!=</td><td>diferente</td><td class="m">media != 7 → False</td></tr>
+</table></div>
+<p>Não confunda <code>=</code> (atribuição, aula 2) com <code>==</code> (comparação). As linhas recuadas abaixo de cada condição formam o <strong>bloco</strong> que só roda se ela for verdadeira.</p>
+</section>
+
+<section>
+<h2 style="--c:var(--green)"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span>5 · Como resolver</h2>
+<h3>Testar primeiro a condição mais restrita</h3>
+<p>Ana inverte a ordem: primeiro o teste que menos alunos satisfazem.</p>
+<pre class="py">media = (nota1 + nota2) / 2
+<span class="k">if</span> media &gt;= 7:
+    <span class="b">print</span>(<span class="s">"aprovado"</span>)
+<span class="k">elif</span> media &gt;= 5:
+    <span class="b">print</span>(<span class="s">"recuperação"</span>)
+<span class="k">else</span>:
+    <span class="b">print</span>(<span class="s">"reprovado"</span>)</pre>
+<div class="fig"><svg viewBox="0 0 720 214" role="img" aria-label="Fluxo: média ≥ 7? sim aprovado; não: média ≥ 5? sim recuperação; não reprovado">
+<defs><marker id="c2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
+<polygon class="bx" points="30,70 130,30 230,70 130,110"/><text x="130" y="75" text-anchor="middle" class="mono">média ≥ 7?</text>
+<path class="ar" d="M130 112 L130 157" marker-end="url(#c2)"/><text class="sm" x="138" y="140">sim</text>
+<rect class="okb" x="60" y="160" width="140" height="40" rx="4"/><text x="130" y="185" text-anchor="middle">aprovado</text>
+<path class="ar" d="M232 70 L317 70" marker-end="url(#c2)"/><text class="sm" x="274" y="62" text-anchor="middle">não</text>
+<polygon class="bx" points="320,70 420,30 520,70 420,110"/><text x="420" y="75" text-anchor="middle" class="mono">média ≥ 5?</text>
+<path class="ar" d="M420 112 L420 157" marker-end="url(#c2)"/><text class="sm" x="428" y="140">sim</text>
+<rect class="okb" x="350" y="160" width="140" height="40" rx="4"/><text x="420" y="185" text-anchor="middle">recuperação</text>
+<path class="ar" d="M522 70 L577 70" marker-end="url(#c2)"/><text class="sm" x="549" y="62" text-anchor="middle">não</text>
+<rect class="okb" x="580" y="50" width="130" height="40" rx="4"/><text x="645" y="75" text-anchor="middle">reprovado</text>
+</svg></div>
+<div class="tw"><table>
+<tr><th>Aluno</th><th class="m">Média</th><th>Primeiro teste verdadeiro</th><th>O programa diz</th></tr>
+<tr><td>Bia</td><td class="m">7.0</td><td class="m">media >= 7</td><td class="ok">aprovado</td></tr>
+<tr><td>Caio</td><td class="m">4.5</td><td>nenhum → <code>else</code></td><td class="ok">reprovado</td></tr>
+<tr><td>Davi</td><td class="m">9.5</td><td class="m">media >= 7</td><td class="ok">aprovado</td></tr>
+<tr><td>Eva</td><td class="m">5.5</td><td class="m">media >= 5</td><td class="ok">recuperação</td></tr>
+</table></div>
+<p>Cada parte da correção resolve uma coisa:</p>
+<ul>
+<li><strong>Testar ≥ 7 primeiro</strong> elimina a sobreposição. Quando o <code>elif media >= 5</code> é testado, todo mundo com 7 ou mais já saiu. Então, ali, <q>≥ 5</q> na prática quer dizer <q>de 5 até menos de 7</q>.</li>
+<li><strong>O <code>else</code></strong> cobre o que sobrou. Nenhum aluno termina sem situação.</li>
+<li><strong>Usar <code>>=</code>, e não <code>></code></strong>, decide o caso da fronteira. A Bia tem exatamente 7.0: com <code>media > 7</code> ela iria para a recuperação. Teste sempre os valores de fronteira (5.0 e 7.0).</li>
+</ul>
+<p>Outra saída é escrever a faixa completa: o Python aceita comparações encadeadas, e <code>5 &lt;= media &lt; 7</code> equivale a <code>5 &lt;= media and media &lt; 7</code>. Com faixas que não se sobrepõem, a ordem dos testes deixa de importar.</p>
+<div class="key"><b>A ideia central</b>Num <code>if</code> / <code>elif</code> / <code>else</code>, só roda o primeiro caminho cuja condição é verdadeira. Quando as condições se sobrepõem, a ordem passa a fazer parte da regra: teste a mais restrita primeiro e confira os valores de fronteira.</div>
+</section>
+
+<section>
+<h2 style="--c:var(--purple)"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg></span>Termos</h2>
+<dl>
+<dt>Estrutura condicional</dt><dd>Construção que executa um bloco ou outro conforme uma condição. É a <q>decisão</q> da aula 1.<span class="avoid">Evite: “loop de if” (não há repetição aqui).</span></dd>
+<dt><code>if</code> / <code>elif</code> / <code>else</code></dt><dd>Em português, <q>se</q> / <q>senão, se</q> / <q>senão</q>. Os testes são feitos em ordem e só roda o bloco da primeira condição verdadeira. O <code>else</code> pega todo o resto.</dd>
+<dt>Expressão booleana</dt><dd>Expressão cujo resultado é <code>True</code> ou <code>False</code>, como <code>media >= 7</code>.<span class="avoid">Evite: “pergunta” (a expressão não pergunta nada, ela é calculada).</span></dd>
+<dt>Operador de comparação</dt><dd>Símbolo que compara dois valores e dá um booleano: <code>&lt; &lt;= &gt; &gt;= == !=</code>.</dd>
+<dt>Bloco</dt><dd>Linhas recuadas logo abaixo de uma condição, que rodam juntas.<span class="avoid">Evite: “parágrafo”.</span></dd>
+<dt>Valor de fronteira</dt><dd>Valor exatamente no limite de uma regra (aqui, 5.0 e 7.0). É onde a escolha entre <code>&gt;</code> e <code>&gt;=</code> faz diferença.<span class="avoid">Evite: “caso raro” (a fronteira é o primeiro caso a testar, não o último).</span></dd>
+</dl>
+</section>
+
+<section>
+<h2 style="--c:var(--blue)"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></span>Verifique</h2>
+<div class="q"><p class="ask">Uma loja dá 10% de desconto em compras a partir de R$ 100 e 20% a partir de R$ 200. Uma cliente gasta R$ 250. Que desconto ela recebe com este código?</p>
+<pre class="py"><span class="k">if</span> total &gt;= 100:
+    desconto = 0.10
+<span class="k">elif</span> total &gt;= 200:
+    desconto = 0.20</pre>
+<button class="opt" data-why="Para chegar ao teste de 20%, o primeiro teste teria que dar falso. Mas 250 ≥ 100 é verdadeiro.">20%</button>
+<button class="opt" data-right data-why="250 ≥ 100 é verdadeiro, então o primeiro bloco roda e a cadeia acaba ali. É o mesmo defeito da Ana: o teste mais restrito (≥ 200) precisa vir primeiro.">10%</button>
+<button class="opt" data-why="Numa cadeia com elif, só um bloco roda.">30%, porque as duas condições valem</button>
+<div class="why" aria-live="polite"></div></div>
+
+<div class="q"><p class="ask">Ana troca o primeiro teste por <code>if media > 7:</code> e mantém o resto. Qual é a situação da Bia (média 7.0)?</p>
+<button class="opt" data-why="7.0 > 7 é falso: um número não é maior do que ele mesmo.">aprovado</button>
+<button class="opt" data-right data-why="7.0 > 7 é falso, então o Python vai para o elif: 7.0 ≥ 5 é verdadeiro. É um erro de fronteira, e a regra da escola diz “7 ou mais”.">recuperação</button>
+<button class="opt" data-why="O elif media >= 5 é verdadeiro para 7.0, então o else nem é alcançado.">reprovado</button>
+<div class="why" aria-live="polite"></div></div>
+
+<div class="q"><p class="ask">O que acontece com <code>if media = 7:</code>?</p>
+<button class="opt" data-why="= não compara. Para comparar, use ==.">Testa se a média é 7</button>
+<button class="opt" data-why="Uma atribuição não pode ficar no lugar de uma condição de if, então o Python nem começa a executar.">Troca a média para 7 e entra no bloco</button>
+<button class="opt" data-right data-why="= é atribuição e não pode ser a condição de um if. O Python recusa o texto antes de rodar. A forma certa é media == 7.">SyntaxError</button>
+<div class="why" aria-live="polite"></div></div>
+
+<div class="q"><p class="ask">Com dois <code>if</code> separados, o que é impresso para o Davi (média 9.5)?</p>
+<pre class="py"><span class="k">if</span> media &gt;= 7:
+    <span class="b">print</span>(<span class="s">"aprovado"</span>)
+<span class="k">if</span> media &gt;= 5:
+    <span class="b">print</span>(<span class="s">"recuperação"</span>)</pre>
+<button class="opt" data-why="Sem elif, o segundo if não depende do primeiro: ele também é testado.">Só “aprovado”</button>
+<button class="opt" data-right data-why="São duas decisões independentes, e as duas são verdadeiras para 9.5. Para que só uma rode, o segundo teste tem que ser elif.">“aprovado” e depois “recuperação”</button>
+<button class="opt" data-why="O primeiro if é testado primeiro e é verdadeiro.">Só “recuperação”</button>
+<div class="why" aria-live="polite"></div></div>
+</section>
+
+<section class="sources">
+<h2 style="--c:var(--sand)"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></span>Fontes</h2>
+<ul>
+<li><a href="https://docs.python.org/3/tutorial/controlflow.html#if-statements">Tutorial do Python, 4.1: o comando <code>if</code></a>. O exemplo com <code>if</code> / <code>elif</code> / <code>else</code> e por que <code>elif</code> existe. <span class="tag">próximo: leia</span></li>
+<li><a href="https://docs.python.org/3/library/stdtypes.html#comparisons">Tipos embutidos: comparações</a>. Os operadores de comparação e o encadeamento <code>x &lt; y &lt;= z</code>.</li>
+<li><a href="https://docs.python.org/3/library/stdtypes.html#truth-value-testing">Tipos embutidos: valor verdade</a>. O que conta como verdadeiro e como falso numa condição.</li>
+</ul>
+</section>
+<nav class="pager"><a href="../02-variaveis-e-tipos/lesson.html">← Aula 2: Variáveis e tipos</a><a href="../index.html">Índice</a><a href="../04-lacos-de-repeticao/lesson.html">Aula 4: Laços de repetição →</a></nav>
+</main>
+<script>document.querySelectorAll('.q').forEach(function(q){
+  var why=q.querySelector('.why'),opts=q.querySelectorAll('.opt'),right=q.querySelector('.opt[data-right]');
+  why.textContent='Resposta: '+right.textContent+' — '+right.dataset.why;
+  opts.forEach(function(b){b.addEventListener('click',function(){
+    opts.forEach(function(o){o.classList.remove('right','wrong')});
+    var ok=b.hasAttribute('data-right');
+    b.classList.add(ok?'right':'wrong');
+    why.textContent=(ok?'Isso. ':'Ainda não. ')+b.dataset.why;
+    q.classList.add('done');
+  })});
+});</script>
+</body>
+</html>

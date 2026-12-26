@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Viés de confirmação · Vieses cognitivos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>:root{--bg:#FFFFFF;--subtle:#F5F7F9;--ink-strong:#1B2632;--ink:#263444;--muted:#4A5D72;--soft:#677A8E;
+--line:#E3E8ED;--line-strong:#CBD3DB;--sand-bg:#FCFAF7;--sand-border:#E6D5C1;--sand-ink:#5B4630;
+--term:#5A4BD1;--term-bg:#ECEAFB;--right:#2F8A5B;--right-bg:#E3F3EA;--wrong:#B83A31;--wrong-bg:#FBE6E3;
+--focus:#3767A8;--blue:#3767A8;--amber:#B87A12;--purple:#5A4BD1;--green:#2F8A5B;--teal:#0E7C86;--sand:#8A6A3F;
+--out:#3767A8;--back:#C9A96E;--err:#B83A31;--code-bg:#0F161E;--code-ink:#D9DFE5;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Onest,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:760px;margin:0 auto;padding:44px 16px 72px}
+h1{font-size:clamp(24px,3.4vw,30px);font-weight:700;letter-spacing:-0.03em;line-height:1.2;color:var(--ink-strong);text-wrap:balance;margin:0 0 8px}
+.promise{color:var(--muted);font-size:17px;margin:0 0 22px}
+section{margin:48px 0 0}
+h2{display:flex;align-items:center;gap:10px;font:600 12px/1 Oxanium,ui-monospace,Consolas,monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--c);margin:0 0 12px}
+.ico{width:26px;height:26px;border-radius:4px;display:inline-grid;place-items:center;background:color-mix(in srgb,var(--c) 12%,transparent);color:var(--c);flex:none}
+.ico svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+h3{font-size:20px;font-weight:600;letter-spacing:-0.03em;line-height:1.3;color:var(--ink-strong);text-wrap:balance;margin:0 0 10px}
+p{margin:0 0 14px}
+ul,ol{margin:0 0 14px;padding-left:22px}li{margin:0 0 6px}
+strong{font-weight:600;color:var(--ink-strong)}
+q{font-style:italic}
+a{color:var(--blue);text-underline-offset:2px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+code{font:0.88em "JetBrains Mono",ui-monospace,Consolas,monospace;background:var(--subtle);border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--ink-strong);font-variant-numeric:tabular-nums}
+pre{background:var(--code-bg);color:var(--code-ink);font:14px/1.6 "JetBrains Mono",ui-monospace,Consolas,monospace;padding:14px 18px;border-radius:4px;overflow-x:auto;margin:0 0 16px;font-variant-numeric:tabular-nums}
+pre .k{color:#9CC3FF}pre .s{color:#E6C99A}pre .c{color:#8FA1B3}pre .b{color:#9BE0B8}pre .e{color:#F0857B}pre .n{color:#F2B880}
+pre.out{background:var(--subtle);color:var(--ink);border:1px solid var(--line)}pre.out .e{color:var(--wrong)}
+.fig{margin:6px 0 20px;border:1px solid var(--line);border-radius:4px;padding:16px;background:var(--bg)}
+.fig svg{display:block;width:100%;height:auto}
+svg .bx{fill:var(--subtle);stroke:var(--line-strong);stroke-width:1}
+svg .hl{fill:var(--sand-bg);stroke:var(--sand);stroke-width:2}
+svg .okb{fill:var(--right-bg);stroke:var(--right);stroke-width:1}
+svg .badb{fill:var(--wrong-bg);stroke:var(--wrong);stroke-width:1}
+svg text{font-family:Onest,system-ui,sans-serif;font-size:14px;font-weight:500;fill:var(--ink)}
+svg .th{fill:var(--sand-ink);font-weight:600}
+svg .sm{font-size:12.5px;font-weight:400;fill:var(--muted)}
+svg .mono{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace}
+svg .ttl{font-family:Oxanium,ui-monospace,monospace;font-size:12px;font-weight:600;letter-spacing:.08em;fill:var(--muted)}
+svg .ar{stroke:var(--out);stroke-width:1.6;fill:none}
+svg .arb{stroke:var(--back);stroke-width:1.6;fill:none}
+svg .are{stroke:var(--err);stroke-width:1.6;fill:none}
+svg .ah{fill:var(--out)}svg .ahb{fill:var(--back)}svg .ahe{fill:var(--err)}
+svg .errt{fill:var(--wrong)}svg .okt{fill:var(--right)}svg .backt{fill:var(--sand-ink)}
+svg .axis{stroke:var(--line-strong);stroke-width:1.5}
+svg .band{fill:color-mix(in srgb,var(--blue) 14%,transparent);stroke:var(--blue);stroke-width:1}
+svg .band2{fill:color-mix(in srgb,var(--amber) 16%,transparent);stroke:var(--amber);stroke-width:1}
+svg .dot{fill:var(--ink-strong)}svg .dotr{fill:var(--wrong)}
+table{width:100%;border-collapse:collapse;font-size:15px;margin:0 0 16px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--subtle);font-weight:500;color:var(--ink-strong)}
+td.m,th.m{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:14px;font-variant-numeric:tabular-nums}
+td.ok{color:var(--right);background:var(--right-bg)}td.bad{color:var(--wrong);background:var(--wrong-bg)}
+.tw{overflow-x:auto}
+.key{background:var(--sand-bg);border:1px solid var(--sand-border);border-radius:4px;padding:16px 18px;margin:22px 0;color:var(--sand-ink)}
+.key b{display:block;font-weight:600;margin-bottom:4px}
+dl{margin:0}dt{color:var(--term);font-weight:500;margin-top:14px}
+dt code{color:var(--term);background:var(--term-bg);border-color:transparent}
+dd{margin:2px 0 0}.avoid{display:block;color:var(--soft);font-size:14px}
+.q{border:1px solid var(--line);border-radius:4px;padding:16px;margin:0 0 14px}
+.q .ask{font-weight:500;color:var(--ink-strong);margin:0 0 4px}
+.q pre{margin:8px 0}
+.opt{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line-strong);border-radius:4px;padding:10px 12px;margin:8px 0 0;cursor:pointer}
+.opt:hover{background:var(--subtle)}
+.opt.right{border-color:var(--right);background:var(--right-bg);color:var(--right)}
+.opt.wrong{border-color:var(--wrong);background:var(--wrong-bg);color:var(--wrong)}
+.why{display:none;margin:10px 0 0;padding:10px 12px;background:var(--subtle);border:1px solid var(--line);border-radius:4px;font-size:15px}
+.q.done .why{display:block}
+.tag{font:500 12px "JetBrains Mono",ui-monospace,monospace;color:var(--sand-ink);background:var(--sand-bg);border:1px solid var(--sand-border);border-radius:4px;padding:1px 6px;margin-left:6px;white-space:nowrap}
+.sources li{margin-bottom:10px}
+.pager{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:56px;padding-top:16px;border-top:1px solid var(--line);font-weight:500}
+.cards{list-style:none;padding:0}.cards li{border:1px solid var(--line);border-radius:4px;padding:14px 16px;margin:0 0 12px}
+.cards a{font-weight:600;font-size:18px;letter-spacing:-0.02em}.cards p{margin:4px 0 0;color:var(--muted)}
+code,pre,td.m,th.m,svg .mono,.tag{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+@media print{main{padding:0;max-width:none}.why{display:block!important}.opt[data-right]{border-color:var(--right);color:var(--right)}
+pre{white-space:pre-wrap;break-inside:avoid}.fig,.q,table{break-inside:avoid}.pager{display:none}a{color:var(--ink)}}</style>
+</head>
+<body>
+<main>
+<h1>Viés de confirmação: procurar só o que concorda</h1>
+<p class="promise">Por que Rafa <q>confirmou</q> em dez minutos que o cache causava cobranças em dobro, e qual pergunta teria mostrado o erro antes do rollback.</p>
+
+<div class="fig"><svg viewBox="0 0 720 136" role="img" aria-label="Mapa: o ciclo de decisão do time, com a confirmação agindo sobre a informação"><defs><marker id="m4o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
+<rect class="hl" x="1" y="4" width="210" height="46" rx="4"/><text x="106" y="24" text-anchor="middle" class="th">Confirmação</text><text x="106" y="41" text-anchor="middle" class="sm">só busca o que concorda</text>
+<path d="M62 52 L62 80" stroke="var(--sand)" stroke-width="1.6" stroke-dasharray="4 3" fill="none"/>
+<rect class="bx" x="1" y="82" width="122" height="50" rx="4"/><text x="62" y="112" text-anchor="middle">Informação</text>
+<path class="ar" d="M126 107 L146 107" marker-end="url(#m4o)"/>
+<rect class="bx" x="150" y="82" width="122" height="50" rx="4"/><text x="211" y="112" text-anchor="middle">Julgamento</text>
+<path class="ar" d="M275 107 L295 107" marker-end="url(#m4o)"/>
+<rect class="bx" x="299" y="82" width="122" height="50" rx="4"/><text x="360" y="112" text-anchor="middle">Decisão</text>
+<path class="ar" d="M424 107 L444 107" marker-end="url(#m4o)"/>
+<rect class="bx" x="448" y="82" width="122" height="50" rx="4"/><text x="509" y="112" text-anchor="middle">Resultado</text>
+<path class="ar" d="M573 107 L593 107" marker-end="url(#m4o)"/>
+<rect class="bx" x="597" y="82" width="122" height="50" rx="4"/><text x="658" y="112" text-anchor="middle">Revisão</text>
+</svg></div>
+
+<section>
+<h2 style="--c:var(--blue)"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>1 · Cenário</h2>
+<h3>Cobranças em dobro desde terça</h3>
+<p>Sexta-feira, 10h. Marta, gerente de produto da loja Vento, chega com um número do suporte: <strong>14 clientes foram cobrados duas vezes</strong> pelo mesmo pedido desde terça. No mesmo período a loja processou 1.900 pedidos.</p>
+<p>Na terça entrou no ar a versão 3.8 do checkout, com duas mudanças:</p>
+<div class="tw"><table>
+<tr><th>Mudança</th><th>Quem pediu</th><th>Quanto se falou dela</th></tr>
+<tr><td>Cache de carrinho no Redis</td><td>Lia, para aliviar o banco</td><td>Muito: foi a grande entrega da versão</td></tr>
+<tr><td>Timeout do app caiu de <code>30 s</code> para <code>10 s</code></td><td>Marta, para o checkout não <q>parecer travado</q></td><td>Quase nada: uma linha no changelog</td></tr>
+</table></div>
+<p>Rafa, desenvolvedor do time, ouve <q>desde terça</q> e responde na hora: <q>É o cache novo.</q> Ele abre os logs para provar.</p>
+</section>
+
+<section>
+<h2 style="--c:var(--amber)"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></span>2 · O que quebra</h2>
+<h3>Dez minutos de busca, 12 acertos e um rollback</h3>
+<p>Rafa pega os IDs dos 14 pedidos duplicados e procura, nos logs do checkout, as requisições desses pedidos que foram respondidas pelo cache:</p>
+<pre><span class="c">$</span> ./busca-logs --pedidos pedidos_duplicados.txt --filtro <span class="s">"cache=HIT"</span>
+<span class="n">12</span> de <span class="n">14</span> pedidos com cache=HIT</pre>
+<div class="tw"><table>
+<tr><th>Passo</th><th>O que Rafa vê</th><th>Como ele lê</th></tr>
+<tr><td class="m">1</td><td>12 dos 14 pedidos duplicados passaram por <code>cache=HIT</code></td><td><q>Confirmado: é o cache.</q></td></tr>
+<tr><td class="m">2</td><td>2 pedidos duplicados não têm nenhum <code>cache=HIT</code></td><td><q>O log desses dois deve ter se perdido.</q></td></tr>
+<tr><td class="m">3</td><td>Nenhuma outra busca</td><td><q>Não precisa, os números falam.</q></td></tr>
+</table></div>
+<p>Às 16h o time desliga o cache em produção. O checkout fica mais lento, mas o incidente é fechado. No sábado, o suporte recebe <strong>mais 4 reclamações</strong> de cobrança em dobro, todas de pedidos feitos com o cache desligado.</p>
+</section>
+
+<section>
+<h2 style="--c:var(--teal)"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>3 · Por que quebra</h2>
+<h3>Os 12 acertos apareceriam de qualquer jeito</h3>
+<p>Na segunda, Lia faz a pergunta que Rafa não fez: quantos pedidos <em>normais</em>, sem cobrança dupla, também passaram pelo cache? O painel do Redis responde: o cache acerta em 85% das requisições de checkout. Dos 1.900 pedidos, cerca de 1.615 tiveram <code>cache=HIT</code>.</p>
+<div class="fig"><svg viewBox="0 0 720 136" role="img" aria-label="86% dos pedidos duplicados e 85% de todos os pedidos tiveram cache HIT">
+<text class="ttl" x="250" y="14">PEDIDOS COM CACHE=HIT</text>
+<text x="0" y="46">Com cobrança dupla</text><text x="0" y="64" class="sm">14 pedidos</text>
+<rect class="band2" x="250" y="28" width="344" height="36" rx="4"/><text x="604" y="51" class="mono">12 · 86%</text>
+<text x="0" y="98">Todos desde terça</text><text x="0" y="116" class="sm">1.900 pedidos</text>
+<rect class="band" x="250" y="80" width="340" height="36" rx="4"/><text x="600" y="103" class="mono">1.615 · 85%</text>
+</svg></div>
+<p>O dado que Rafa achou aparece quase na mesma proporção se o cache for culpado e se for inocente. Ele não separa uma hipótese da outra. Três coisas se somaram para que parecesse prova:</p>
+<ul>
+<li>Ele só olhou os casos em que o problema aconteceu, para ver se o cache estava lá. Nunca olhou os casos sem problema.</li>
+<li>Ele tinha uma hipótese só. O timeout de 10 s, a outra mudança da terça, nem entrou na conversa.</li>
+<li>Os 2 pedidos que contrariavam a ideia viraram <q>log perdido</q>. A evidência a favor foi aceita na hora; a contra precisou de uma desculpa.</li>
+</ul>
+<p>Nada disso foi desonesto. Rafa acreditava estar testando a hipótese. Ele só escolheu um teste que não tinha como dar errado para ela.</p>
+</section>
+
+<section>
+<h2 style="--c:var(--purple)"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></svg></span>4 · O nome</h2>
+<h3>Isso se chama viés de confirmação</h3>
+<p>Raymond Nickerson, num artigo de revisão de 1998, define <strong>viés de confirmação</strong> como a busca ou a interpretação de evidências de maneiras parciais às crenças existentes, às expectativas ou a uma hipótese em mãos. Ele insiste que, no sentido usado pelos psicólogos, trata-se de uma seletividade <em>involuntária</em>: a pessoa monta o caso a favor sem pretender e sem perceber.</p>
+<p>Nickerson descreve o viés em várias formas. Três delas estão na cena de Rafa:</p>
+<div class="tw"><table>
+<tr><th>Forma descrita por Nickerson</th><th>Na cena</th></tr>
+<tr><td>Restringir a atenção a uma hipótese favorita</td><td>Só o cache foi investigado</td></tr>
+<tr><td>Procurar apenas, ou principalmente, casos positivos</td><td>Só os pedidos com problema foram examinados</td></tr>
+<tr><td>Tratar melhor a evidência a favor: a contrária é desacreditada ou explicada</td><td>Os 2 casos contrários viraram <q>log perdido</q></td></tr>
+</table></div>
+<p>A revisão também cita estudos de Deanna Kuhn em que os participantes, ao relembrar suas teorias e as evidências apresentadas, lembravam das evidências como mais coerentes com a teoria do que elas eram. O viés age em três momentos: ao buscar, ao interpretar e ao lembrar.</p>
+<p>No experimento de Wason (1960), que deu origem a boa parte dessa pesquisa, 29 estudantes de psicologia ouviram que o trio <code>2, 4, 6</code> seguia uma regra simples. Cada um escrevia novos trios, com o motivo da escolha, e ouvia se o trio seguia a regra ou não. Quando estivesse muito confiante, anunciava a regra. A regra era só <q>três números em ordem crescente</q>.</p>
+<p>Só 6 dos 29 acertaram no primeiro anúncio. 13 anunciaram uma regra errada, 9 anunciaram duas ou mais erradas e 1 não anunciou nenhuma. A regra errada mais comum no primeiro anúncio foi <q>aumenta de 2 em 2</q>. Os cinco trios dentro do quadro claro são de uma mesma participante, cujo protocolo está no artigo: ela só chegou à regra certa no quinto anúncio, depois de 17 minutos.</p>
+<div class="fig"><svg viewBox="0 0 720 250" role="img" aria-label="Trios dentro da hipótese aumenta de 2 em 2 sempre recebem sim; 1 4 9 recebe sim e refuta; 6 4 2 recebe não e não decide">
+<rect class="bx" x="1" y="1" width="470" height="246" rx="4"/>
+<text class="ttl" x="18" y="26">REGRA REAL: QUALQUER TRIO CRESCENTE</text>
+<rect class="hl" x="18" y="44" width="262" height="186" rx="4"/>
+<text x="34" y="70" class="th">Hipótese: aumenta de 2 em 2</text>
+<text x="34" y="108" class="mono">8 10 12</text><text x="150" y="108" class="mono">14 16 18</text>
+<text x="34" y="142" class="mono">20 22 24</text><text x="150" y="142" class="mono">1 3 5</text>
+<text x="34" y="182" class="sm">todos recebem “sim”</text>
+<text x="34" y="200" class="sm">nenhum pode refutar</text>
+<text x="310" y="120" class="mono okt">1 4 9</text>
+<text x="310" y="140" class="sm">recebe “sim”</text>
+<text x="310" y="158" class="sm">a hipótese dizia não:</text>
+<text x="310" y="176" class="sm okt">refuta</text>
+<text x="510" y="120" class="mono">6 4 2</text>
+<text x="510" y="140" class="sm">recebe “não”</text>
+<text x="510" y="158" class="sm">as duas regras dizem não:</text>
+<text x="510" y="176" class="sm">não decide nada</text>
+</svg></div>
+<p>Todo trio escolhido para confirmar <q>aumenta de 2 em 2</q> também é crescente, então todos recebiam <q>sim</q>. Quem anunciou uma regra errada de primeira tinha testado em média 3,68 trios; quem acertou de primeira testou em média 8,0. Até o primeiro anúncio, 21% dos trios de quem acertou não seguiam a regra real; entre quem errou, 4%. E em 18 dos 22 primeiros anúncios errados, o motivo dado para o primeiro trio virou parte da regra anunciada: a primeira ideia ficou.</p>
+<p>Wason faz uma observação que vale para Rafa: um trio decrescente como <code>6, 4, 2</code> não elimina <q>aumenta de 2 em 2</q>, porque as duas regras dizem não. Uma regra só cai com um caso que recebe <q>sim</q> e que ela proibia. Bastava, escreveu ele, gerar um trio parecido com os anteriores que não seguisse a regra testada. Sua conclusão: muito poucos jovens adultos inteligentes testam espontaneamente suas crenças numa situação que não parece <q>científica</q>.</p>
+<p>Klayman e Ha (1987), como resume Nickerson, propuseram o nome <strong>estratégia de teste positivo</strong> para esse jeito de testar: examinar casos em que se espera que o fenômeno aconteça, ou casos conhecidos em que ele aconteceu, para ver se a condição suspeita estava presente. A estratégia nem sempre é ruim; ela falha quando os casos previstos pela hipótese são um subconjunto dos casos reais, como <q>aumenta de 2 em 2</q> dentro de <q>crescente</q>. Rafa fez a segunda versão: pegou os pedidos com problema e conferiu se o cache estava lá.</p>
+<p>Nickerson dá nome ao que faltou na seção 3: <strong>diagnosticidade</strong>. Uma observação compatível com mais de uma hipótese não é diagnóstica entre elas. Olhar só a chance do dado <em>se</em> a hipótese for verdadeira, sem a chance do mesmo dado se ela for falsa, não diz nada sobre ela. Os 86% contra 85% de <code>cache=HIT</code> são exatamente isso.</p>
+</section>
+
+<section>
+<h2 style="--c:var(--green)"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span>5 · Como resolver</h2>
+<h3>Escrever o que provaria o contrário, e rodar isso primeiro</h3>
+<p>Segunda-feira, Lia reabre o incidente e o time refaz a investigação em quatro passos. Cada um remove uma parte do que deu errado:</p>
+<div class="tw"><table>
+<tr><th>Passo</th><th>O que ele remove</th></tr>
+<tr><td>Escrever a hipótese com uma previsão: <q>se o cache causa a cobrança dupla, com o cache desligado ela não acontece</q></td><td>A hipótese vaga, que qualquer dado parece apoiar</td></tr>
+<tr><td>Perguntar <q>que resultado me provaria errado?</q> e comparar com os pedidos normais</td><td>A evidência não diagnóstica: os 85% de HIT em todo pedido</td></tr>
+<tr><td>Rodar primeiro o teste que pode refutar: em staging, cache desligado, gateway respondendo em 12 s</td><td>O teste positivo, que só olhava casos em que o problema já tinha acontecido</td></tr>
+<tr><td>Marta defende a alternativa: o timeout de 10 s</td><td>A atenção presa a uma hipótese só</td></tr>
+</table></div>
+<p>Em staging, com o cache desligado, o gateway leva 12 s para responder, o app desiste aos 10 s e manda o pagamento de novo. O gateway aprova as duas cobranças. A hipótese do cache cai em 20 minutos, e a alternativa de Marta explica o que sobrou:</p>
+<div class="fig"><svg viewBox="0 0 720 300" role="img" aria-label="O app desiste após 10 segundos e repete o pagamento sem chave, e o gateway cobra duas vezes">
+<defs><marker id="s5o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker><marker id="s5b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahb" d="M0 0L10 5L0 10z"/></marker><marker id="s5e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahe" d="M0 0L10 5L0 10z"/></marker></defs>
+<rect class="bx" x="20" y="4" width="160" height="40" rx="4"/><text x="100" y="29" text-anchor="middle">App Vento</text>
+<rect class="bx" x="280" y="4" width="160" height="40" rx="4"/><text x="360" y="29" text-anchor="middle">API de pedidos</text>
+<rect class="bx" x="540" y="4" width="160" height="40" rx="4"/><text x="620" y="29" text-anchor="middle">Gateway</text>
+<path class="axis" d="M100 46 L100 296" stroke-dasharray="3 4"/><path class="axis" d="M360 46 L360 296" stroke-dasharray="3 4"/><path class="axis" d="M620 46 L620 296" stroke-dasharray="3 4"/>
+<text x="230" y="72" text-anchor="middle" class="sm mono">POST /pagamentos · 48213</text>
+<path class="ar" d="M102 80 L356 80" marker-end="url(#s5o)"/>
+<text x="490" y="105" text-anchor="middle" class="sm">cobrar R$ 289,90</text>
+<path class="ar" d="M362 113 L616 113" marker-end="url(#s5o)"/>
+<text x="112" y="150" class="sm errt">10 s sem resposta: timeout</text>
+<text x="230" y="177" text-anchor="middle" class="sm errt">POST de novo, sem chave</text>
+<path class="are" d="M102 185 L356 185" marker-end="url(#s5e)"/>
+<text x="490" y="210" text-anchor="middle" class="sm errt">cobrar R$ 289,90 outra vez</text>
+<path class="are" d="M362 218 L616 218" marker-end="url(#s5e)"/>
+<text x="490" y="243" text-anchor="middle" class="sm backt">2 cobranças aprovadas</text>
+<path class="arb" d="M618 251 L364 251" marker-end="url(#s5b)"/>
+<text x="230" y="276" text-anchor="middle" class="sm backt">pedido pago</text>
+<path class="arb" d="M358 284 L104 284" marker-end="url(#s5b)"/>
+</svg></div>
+<p>Antes da terça, com timeout de 30 s, a resposta lenta do gateway chegava antes de o app desistir. Com 10 s, o app repete o pagamento e a API não tem como saber que é o mesmo. Isso explica também os 2 pedidos <q>sem log</q>: eles nunca passaram pelo cache e mesmo assim foram cobrados duas vezes.</p>
+<p>A correção: o app gera uma chave de idempotência por tentativa de pagamento e reenvia a mesma chave no retry. A API guarda a chave; se ela chegar de novo, devolve o resultado do primeiro pagamento em vez de cobrar outra vez. O cache volta a ser ligado.</p>
+<pre><span class="k">POST</span> /pagamentos
+Idempotency-Key: <span class="s">7f3c9a2e-48213</span>
+<span class="c"># 1ª vez:  cobra e guarda o resultado com a chave</span>
+<span class="c"># retry:   mesma chave → devolve o resultado guardado, sem cobrar</span></pre>
+<p>Por que o quarto passo é uma função, e não uma boa intenção: Nickerson relata que a tendência ao teste positivo diminui quando se pede às pessoas que considerem alternativas, mas que elas tendem a não fazer isso espontaneamente. Ele sugere treinar o hábito de pensar em hipóteses alternativas cedo e de buscar razões pelas quais o contrário da hipótese poderia ser verdade. Também registra que dar razões contra a própria posição reduziu o excesso de confiança em alguns estudos, mas não o eliminou. O procedimento ajuda; não torna ninguém imune.</p>
+<div class="key"><b>A ideia central</b>Uma evidência que apareceria tanto se a hipótese for verdadeira quanto se for falsa não confirma nada. O teste que vale é o que poderia dar errado para ela: escreva antes qual resultado provaria que você está errado, rode esse teste primeiro e deixe alguém defender a alternativa.</div>
+</section>
+
+<section>
+<h2 style="--c:var(--purple)"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg></span>Termos</h2>
+<dl>
+<dt>Viés de confirmação</dt><dd>Tendência a buscar, interpretar e lembrar evidências de modo parcial à crença ou hipótese que já se tem.<span class="avoid">Evite: “teimosia” ou “desonestidade” (o viés é, em geral, involuntário).</span></dd>
+<dt>Hipótese</dt><dd>Explicação proposta que faz uma previsão que pode falhar.<span class="avoid">Evite: “certeza” e “palpite” (palpite sem previsão não pode ser testado).</span></dd>
+<dt>Estratégia de teste positivo</dt><dd>Testar uma hipótese só com casos em que se espera que ela valha, ou só com casos em que o fenômeno já aconteceu. Nome dado por Klayman e Ha (1987).<span class="avoid">Evite: “validar a hipótese” como sinônimo de testá-la.</span></dd>
+<dt>Teste de refutação</dt><dd>Teste cujo resultado pode mostrar que a hipótese está errada, porque ela prevê uma coisa e o mundo pode mostrar outra.<span class="avoid">Evite: “teste negativo” (o trio 6, 4, 2 é negativo e não refuta nada).</span></dd>
+<dt>Evidência diagnóstica</dt><dd>Dado bem mais provável se a hipótese for verdadeira do que se for falsa.<span class="avoid">Evite: “evidência” sem perguntar se ela apareceria de qualquer jeito.</span></dd>
+<dt>Taxa de base</dt><dd>Com que frequência um dado aparece em todos os casos, não só nos que têm o problema. Na cena, os 85% de <code>cache=HIT</code>.<span class="avoid">Evite: “média” (a taxa de base é a referência de comparação, não um resumo dos dados).</span></dd>
+<dt>Indução enumerativa</dt><dd>Concluir uma regra a partir de casos que a confirmam. Termo usado por Wason.<span class="avoid">Evite: “dedução” (aqui não há prova lógica).</span></dd>
+<dt>Indução eliminativa</dt><dd>Buscar casos que eliminem hipóteses e aceitar, provisoriamente, só as que sobram.</dd>
+<dt><code>cache=HIT</code></dt><dd>Registro de que a requisição foi respondida pelo cache, sem ir ao banco.</dd>
+<dt>Retry</dt><dd>Reenvio automático de uma requisição depois de uma falha ou de um timeout.</dd>
+<dt>Chave de idempotência</dt><dd>Identificador enviado com a requisição para que repeti-la não repita o efeito, como uma segunda cobrança.<span class="avoid">Evite: “ID do pedido” (o mesmo pedido pode ter mais de uma tentativa legítima de pagamento).</span></dd>
+</dl>
+</section>
+
+<section>
+<h2 style="--c:var(--blue)"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></span>Verifique</h2>
+<div class="q"><p class="ask">Numa tarefa como a de Wason, o trio inicial é <code>3, 6, 9</code> e você acha que a regra é <q>múltiplos de 3 crescentes</q>. Qual trio testa melhor a sua ideia?</p>
+<button class="opt" data-why="A sua hipótese diz sim e a regra real provavelmente também. Vem “sim” e você não aprende nada novo.">12, 15, 18</button>
+<button class="opt" data-why="Como o 6, 4, 2 de Wason: se vier “não”, isso é compatível com a sua hipótese e com várias outras, como “qualquer trio crescente”.">9, 6, 3</button>
+<button class="opt" data-right data-why="A sua hipótese diz que este trio não segue a regra. Se vier “sim”, ela cai. Se vier “não”, ela sobreviveu a um teste que podia derrubá-la.">4, 7, 11</button>
+<div class="why" aria-live="polite"></div></div>
+
+<div class="q"><p class="ask">Marta acredita que o novo selo <q>frete grátis</q> aumentou as vendas. Ela mostra que 70% dos pedidos da semana vieram de páginas com o selo. O que falta para isso ser evidência?</p>
+<button class="opt" data-why="Mais casos positivos repetem o mesmo dado. Não respondem se ele apareceria sem o selo fazer efeito.">Mais pedidos vindos de páginas com o selo</button>
+<button class="opt" data-right data-why="É a taxa de base. Se 70% das visitas já iam para páginas com o selo, os 70% de pedidos aparecem com ou sem efeito, como os 85% de cache=HIT.">Saber que fração das visitas foi para páginas com o selo</button>
+<button class="opt" data-why="Depoimentos favoráveis são casos escolhidos por concordar. Eles não comparam com o que aconteceria sem o selo.">Depoimentos de clientes que gostaram do selo</button>
+<div class="why" aria-live="polite"></div></div>
+
+<div class="q"><p class="ask">Lia suspeita que a lentidão da busca vem do servidor <code>api-03</code>, um de três atrás do balanceador. Qual teste ela deve rodar primeiro?</p>
+<button class="opt" data-why="É o teste positivo de Rafa: com três servidores, cerca de um terço das requisições lentas passaria pelo api-03 de qualquer jeito.">Listar as requisições lentas e contar quantas passaram pelo api-03</button>
+<button class="opt" data-right data-why="A hipótese prevê que, sem o api-03, a lentidão some. Se ela continuar, a hipótese cai. É o teste que pode dar errado para a ideia.">Tirar o api-03 do balanceador e ver se a lentidão continua</button>
+<button class="opt" data-why="Concordância do time não é evidência sobre o servidor. Pode até reforçar a mesma hipótese única.">Perguntar ao time se mais alguém acha que é o api-03</button>
+<div class="why" aria-live="polite"></div></div>
+
+<div class="q"><p class="ask">Um analista acha que o novo fornecedor atrasa as entregas. Quando uma entrega do fornecedor antigo atrasa, ele diz: <q>Exceção, choveu naquele dia.</q> Que forma do viés é essa?</p>
+<button class="opt" data-why="Ele até tem uma hipótese só, mas o que a frase mostra é outra coisa: como ele trata o caso que contraria a ideia.">Restringir a atenção a uma hipótese favorita</button>
+<button class="opt" data-right data-why="A evidência contra recebe uma explicação que a anula, enquanto a evidência a favor é aceita sem pergunta. É o mesmo movimento do “log perdido”.">Tratar melhor a evidência a favor e explicar a contrária</button>
+<button class="opt" data-why="O teste positivo é sobre quais casos se escolhe examinar. Aqui o caso contrário já apareceu; o problema é como ele foi interpretado.">Estratégia de teste positivo</button>
+<div class="why" aria-live="polite"></div></div>
+</section>
+
+<section class="sources">
+<h2 style="--c:var(--sand)"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></span>Fontes</h2>
+<ul>
+<li><a href="https://bear.warrington.ufl.edu/brenner/mar7588/Papers/wason-qjep1960.pdf">On the failure to eliminate hypotheses in a conceptual task</a>, P. C. Wason, <em>Quarterly Journal of Experimental Psychology</em> 12(3), 129–140, 1960 (<a href="https://doi.org/10.1080/17470216008416717">DOI</a>). A tarefa 2-4-6, os números de anúncios certos e errados e os protocolos dos participantes. Doze páginas, lidas numa sentada. <span class="tag">próxima leitura</span></li>
+<li><a href="https://pages.ucsd.edu/~cmckenzie/nickersonConfirmationBias.pdf">Confirmation Bias: A Ubiquitous Phenomenon in Many Guises</a>, Raymond S. Nickerson, <em>Review of General Psychology</em> 2(2), 175–220, 1998. A definição, as formas do viés, a diagnosticidade, o resumo de Klayman e Ha (1987) sobre o teste positivo e o que se sabe sobre reduzi-lo.</li>
+</ul>
+</section>
+<nav class="pager"><a href="../03-disponibilidade/lesson.html">← Aula 3: Disponibilidade</a><a href="../index.html">Índice</a><a href="../05-falacia-do-planejamento/lesson.html">Aula 5: Falácia do planejamento →</a></nav>
+</main>
+<script>document.querySelectorAll('.q').forEach(function(q){
+  var why=q.querySelector('.why'),opts=q.querySelectorAll('.opt'),right=q.querySelector('.opt[data-right]');
+  why.textContent='Resposta: '+right.textContent+' — '+right.dataset.why;
+  opts.forEach(function(b){b.addEventListener('click',function(){
+    opts.forEach(function(o){o.classList.remove('right','wrong')});
+    var ok=b.hasAttribute('data-right');
+    b.classList.add(ok?'right':'wrong');
+    why.textContent=(ok?'Isso. ':'Ainda não. ')+b.dataset.why;
+    q.classList.add('done');
+  })});
+});</script>
+</body>
+</html>

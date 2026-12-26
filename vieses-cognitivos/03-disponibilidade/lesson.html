@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Disponibilidade · Vieses cognitivos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>:root{--bg:#FFFFFF;--subtle:#F5F7F9;--ink-strong:#1B2632;--ink:#263444;--muted:#4A5D72;--soft:#677A8E;
+--line:#E3E8ED;--line-strong:#CBD3DB;--sand-bg:#FCFAF7;--sand-border:#E6D5C1;--sand-ink:#5B4630;
+--term:#5A4BD1;--term-bg:#ECEAFB;--right:#2F8A5B;--right-bg:#E3F3EA;--wrong:#B83A31;--wrong-bg:#FBE6E3;
+--focus:#3767A8;--blue:#3767A8;--amber:#B87A12;--purple:#5A4BD1;--green:#2F8A5B;--teal:#0E7C86;--sand:#8A6A3F;
+--out:#3767A8;--back:#C9A96E;--err:#B83A31;--code-bg:#0F161E;--code-ink:#D9DFE5;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Onest,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:760px;margin:0 auto;padding:44px 16px 72px}
+h1{font-size:clamp(24px,3.4vw,30px);font-weight:700;letter-spacing:-0.03em;line-height:1.2;color:var(--ink-strong);text-wrap:balance;margin:0 0 8px}
+.promise{color:var(--muted);font-size:17px;margin:0 0 22px}
+section{margin:48px 0 0}
+h2{display:flex;align-items:center;gap:10px;font:600 12px/1 Oxanium,ui-monospace,Consolas,monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--c);margin:0 0 12px}
+.ico{width:26px;height:26px;border-radius:4px;display:inline-grid;place-items:center;background:color-mix(in srgb,var(--c) 12%,transparent);color:var(--c);flex:none}
+.ico svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+h3{font-size:20px;font-weight:600;letter-spacing:-0.03em;line-height:1.3;color:var(--ink-strong);text-wrap:balance;margin:0 0 10px}
+p{margin:0 0 14px}
+ul,ol{margin:0 0 14px;padding-left:22px}li{margin:0 0 6px}
+strong{font-weight:600;color:var(--ink-strong)}
+q{font-style:italic}
+a{color:var(--blue);text-underline-offset:2px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+code{font:0.88em "JetBrains Mono",ui-monospace,Consolas,monospace;background:var(--subtle);border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--ink-strong);font-variant-numeric:tabular-nums}
+pre{background:var(--code-bg);color:var(--code-ink);font:14px/1.6 "JetBrains Mono",ui-monospace,Consolas,monospace;padding:14px 18px;border-radius:4px;overflow-x:auto;margin:0 0 16px;font-variant-numeric:tabular-nums}
+pre .k{color:#9CC3FF}pre .s{color:#E6C99A}pre .c{color:#8FA1B3}pre .b{color:#9BE0B8}pre .e{color:#F0857B}pre .n{color:#F2B880}
+pre.out{background:var(--subtle);color:var(--ink);border:1px solid var(--line)}pre.out .e{color:var(--wrong)}
+.fig{margin:6px 0 20px;border:1px solid var(--line);border-radius:4px;padding:16px;background:var(--bg)}
+.fig svg{display:block;width:100%;height:auto}
+svg .bx{fill:var(--subtle);stroke:var(--line-strong);stroke-width:1}
+svg .hl{fill:var(--sand-bg);stroke:var(--sand);stroke-width:2}
+svg .okb{fill:var(--right-bg);stroke:var(--right);stroke-width:1}
+svg .badb{fill:var(--wrong-bg);stroke:var(--wrong);stroke-width:1}
+svg text{font-family:Onest,system-ui,sans-serif;font-size:14px;font-weight:500;fill:var(--ink)}
+svg .th{fill:var(--sand-ink);font-weight:600}
+svg .sm{font-size:12.5px;font-weight:400;fill:var(--muted)}
+svg .mono{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace}
+svg .ttl{font-family:Oxanium,ui-monospace,monospace;font-size:12px;font-weight:600;letter-spacing:.08em;fill:var(--muted)}
+svg .ar{stroke:var(--out);stroke-width:1.6;fill:none}
+svg .arb{stroke:var(--back);stroke-width:1.6;fill:none}
+svg .are{stroke:var(--err);stroke-width:1.6;fill:none}
+svg .ah{fill:var(--out)}svg .ahb{fill:var(--back)}svg .ahe{fill:var(--err)}
+svg .errt{fill:var(--wrong)}svg .okt{fill:var(--right)}svg .backt{fill:var(--sand-ink)}
+svg .axis{stroke:var(--line-strong);stroke-width:1.5}
+svg .band{fill:color-mix(in srgb,var(--blue) 14%,transparent);stroke:var(--blue);stroke-width:1}
+svg .band2{fill:color-mix(in srgb,var(--amber) 16%,transparent);stroke:var(--amber);stroke-width:1}
+svg .dot{fill:var(--ink-strong)}svg .dotr{fill:var(--wrong)}
+table{width:100%;border-collapse:collapse;font-size:15px;margin:0 0 16px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--subtle);font-weight:500;color:var(--ink-strong)}
+td.m,th.m{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:14px;font-variant-numeric:tabular-nums}
+td.ok{color:var(--right);background:var(--right-bg)}td.bad{color:var(--wrong);background:var(--wrong-bg)}
+.tw{overflow-x:auto}
+.key{background:var(--sand-bg);border:1px solid var(--sand-border);border-radius:4px;padding:16px 18px;margin:22px 0;color:var(--sand-ink)}
+.key b{display:block;font-weight:600;margin-bottom:4px}
+dl{margin:0}dt{color:var(--term);font-weight:500;margin-top:14px}
+dt code{color:var(--term);background:var(--term-bg);border-color:transparent}
+dd{margin:2px 0 0}.avoid{display:block;color:var(--soft);font-size:14px}
+.q{border:1px solid var(--line);border-radius:4px;padding:16px;margin:0 0 14px}
+.q .ask{font-weight:500;color:var(--ink-strong);margin:0 0 4px}
+.q pre{margin:8px 0}
+.opt{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line-strong);border-radius:4px;padding:10px 12px;margin:8px 0 0;cursor:pointer}
+.opt:hover{background:var(--subtle)}
+.opt.right{border-color:var(--right);background:var(--right-bg);color:var(--right)}
+.opt.wrong{border-color:var(--wrong);background:var(--wrong-bg);color:var(--wrong)}
+.why{display:none;margin:10px 0 0;padding:10px 12px;background:var(--subtle);border:1px solid var(--line);border-radius:4px;font-size:15px}
+.q.done .why{display:block}
+.tag{font:500 12px "JetBrains Mono",ui-monospace,monospace;color:var(--sand-ink);background:var(--sand-bg);border:1px solid var(--sand-border);border-radius:4px;padding:1px 6px;margin-left:6px;white-space:nowrap}
+.sources li{margin-bottom:10px}
+.pager{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:56px;padding-top:16px;border-top:1px solid var(--line);font-weight:500}
+.cards{list-style:none;padding:0}.cards li{border:1px solid var(--line);border-radius:4px;padding:14px 16px;margin:0 0 12px}
+.cards a{font-weight:600;font-size:18px;letter-spacing:-0.02em}.cards p{margin:4px 0 0;color:var(--muted)}
+code,pre,td.m,th.m,svg .mono,.tag{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+@media print{main{padding:0;max-width:none}.why{display:block!important}.opt[data-right]{border-color:var(--right);color:var(--right)}
+pre{white-space:pre-wrap;break-inside:avoid}.fig,.q,table{break-inside:avoid}.pager{display:none}a{color:var(--ink)}}</style>
+</head>
+<body>
+<main>
+<h1>Disponibilidade: o que lembramos parece mais frequente</h1>
+<p class="promise">Por que uma queda dramática da semana passada parece a maior causa de pedidos perdidos, e por que a resposta é contar antes de decidir.</p>
+
+<div class="fig"><svg viewBox="0 0 720 150" role="img" aria-label="Mapa: Informação, Julgamento, Decisão, Resultado e Revisão; a disponibilidade age sobre a Informação"><defs><marker id="m3o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
+<rect class="bx" x="1" y="16" width="118" height="48" rx="4"/><text x="60" y="45" text-anchor="middle">Informação</text>
+<path class="ar" d="M122 40 L146 40" marker-end="url(#m3o)"/>
+<rect class="bx" x="151" y="16" width="118" height="48" rx="4"/><text x="210" y="45" text-anchor="middle">Julgamento</text>
+<path class="ar" d="M272 40 L296 40" marker-end="url(#m3o)"/>
+<rect class="bx" x="301" y="16" width="118" height="48" rx="4"/><text x="360" y="45" text-anchor="middle">Decisão</text>
+<path class="ar" d="M422 40 L446 40" marker-end="url(#m3o)"/>
+<rect class="bx" x="451" y="16" width="118" height="48" rx="4"/><text x="510" y="45" text-anchor="middle">Resultado</text>
+<path class="ar" d="M572 40 L596 40" marker-end="url(#m3o)"/>
+<rect class="bx" x="601" y="16" width="118" height="48" rx="4"/><text x="660" y="45" text-anchor="middle">Revisão</text>
+<path d="M60 66 L60 96" stroke="var(--sand)" stroke-width="2"/>
+<rect class="hl" x="1" y="96" width="240" height="50" rx="4"/><text x="121" y="117" text-anchor="middle" class="th">Disponibilidade</text><text x="121" y="136" text-anchor="middle" class="sm">o que vem à mente</text>
+</svg></div>
+
+<section>
+<h2 style="--c:var(--blue)"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>1 · Cenário</h2>
+<h3>A sexta-feira em que o pagamento parou</h3>
+<p>A cena é fictícia; a pesquisa citada nas seções 4 e 5 não é. A equipe de produto da loja Vento cuida do checkout: Lia é a tech lead, Rafa é desenvolvedor e Marta é a gerente de produto.</p>
+<p>Na sexta passada, às 20h12, o gateway de pagamento (o serviço externo que cobra o cartão) parou de responder. Durante 40 minutos, todo cliente que clicou em <q>Pagar</q> recebeu erro. O alarme tocou, Rafa foi chamado pelo plantão, o canal de incidentes passou de 200 mensagens e o diretor ligou para Marta perguntando o que estava acontecendo. Às 20h52 o gateway voltou. Saldo: <strong>312 pedidos falhos</strong>.</p>
+<p>Na segunda, no planejamento do trimestre, Marta abre a reunião:</p>
+<p><q>Não podemos passar por aquilo de novo. Proponho dedicar o trimestre inteiro, 12 semanas, a um segundo gateway com troca automática.</q></p>
+<p>Rafa concorda na hora: <q>O gateway é o que mais derruba pedido aqui.</q> Ninguém discorda. Antes de votar, Lia pede uma coisa: cada um escreve num papel, sem olhar dado nenhum, que fração dos pedidos falhos dos últimos 90 dias veio de cada causa.</p>
+</section>
+
+<section>
+<h2 style="--c:var(--amber)"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></span>2 · O que quebra</h2>
+<h3>Os palpites contra a contagem</h3>
+<p>Os três papéis dizem quase a mesma coisa:</p>
+<div class="tw"><table>
+<tr><th>Causa do pedido falho</th><th class="m">Marta</th><th class="m">Rafa</th><th class="m">Lia</th><th class="m">Média</th></tr>
+<tr><td>Gateway fora do ar</td><td class="m">60%</td><td class="m">55%</td><td class="m">50%</td><td class="m">55%</td></tr>
+<tr><td>Timeout no banco</td><td class="m">15%</td><td class="m">20%</td><td class="m">25%</td><td class="m">20%</td></tr>
+<tr><td>Erro no cálculo de frete</td><td class="m">15%</td><td class="m">15%</td><td class="m">15%</td><td class="m">15%</td></tr>
+<tr><td>Outros</td><td class="m">10%</td><td class="m">10%</td><td class="m">10%</td><td class="m">10%</td></tr>
+</table></div>
+<p>Depois, Lia abre o registro de pedidos. Todo pedido que falha grava um código de erro, então dá para contar os últimos 90 dias por causa:</p>
+<div class="tw"><table>
+<tr><th>Causa</th><th class="m">Pedidos falhos</th><th class="m">Parcela</th><th class="m">Palpite médio</th></tr>
+<tr><td>Timeout no banco (consulta de estoque lenta)</td><td class="m">2.140</td><td class="m">68%</td><td class="m bad">20%</td></tr>
+<tr><td>Erro no cálculo de frete</td><td class="m">510</td><td class="m">16%</td><td class="m">15%</td></tr>
+<tr><td>Gateway fora do ar</td><td class="m">312</td><td class="m">10%</td><td class="m bad">55%</td></tr>
+<tr><td>Outros</td><td class="m">188</td><td class="m">6%</td><td class="m">10%</td></tr>
+<tr><th>Total</th><th class="m">3.150</th><th class="m">100%</th><th></th></tr>
+</table></div>
+<div class="fig"><svg viewBox="0 0 720 270" role="img" aria-label="Palpite médio da equipe comparado com a contagem do registro, por causa">
+<rect class="band2" x="210" y="6" width="14" height="12" rx="2"/><text x="230" y="17" class="sm">palpite médio (lembrado)</text>
+<rect class="band" x="420" y="6" width="14" height="12" rx="2"/><text x="440" y="17" class="sm">registro de pedidos (contado)</text>
+<text x="0" y="63">Timeout no banco</text>
+<rect class="band2" x="210" y="40" width="130" height="16" rx="2"/><text x="348" y="53" class="sm mono">20%</text>
+<rect class="band" x="210" y="60" width="442" height="16" rx="2"/><text x="660" y="73" class="sm mono">68%</text>
+<text x="0" y="119">Erro no cálculo de frete</text>
+<rect class="band2" x="210" y="96" width="97.5" height="16" rx="2"/><text x="315" y="109" class="sm mono">15%</text>
+<rect class="band" x="210" y="116" width="104" height="16" rx="2"/><text x="322" y="129" class="sm mono">16%</text>
+<text x="0" y="175">Gateway fora do ar</text>
+<rect class="band2" x="210" y="152" width="357.5" height="16" rx="2"/><text x="575" y="165" class="sm mono">55%</text>
+<rect class="band" x="210" y="172" width="65" height="16" rx="2"/><text x="283" y="185" class="sm mono">10%</text>
+<text x="0" y="231">Outros</text>
+<rect class="band2" x="210" y="208" width="65" height="16" rx="2"/><text x="283" y="221" class="sm mono">10%</text>
+<rect class="band" x="210" y="228" width="39" height="16" rx="2"/><text x="257" y="241" class="sm mono">6%</text>
+<path class="axis" d="M210 34 L210 252"/>
+</svg></div>
+<p>Os palpites erraram em duas linhas, e sempre na mesma direção: superestimaram em mais de cinco vezes a causa dramática e subestimaram em mais de três vezes a causa silenciosa. Frete e <q>outros</q>, causas sobre as quais ninguém tinha uma história marcante, ficaram perto do real.</p>
+<p>Agora veja o que a proposta de Marta faria. As 12 semanas iriam para uma causa que gerou 10% das perdas. O timeout continuaria como está: se o ritmo dos últimos 90 dias se mantiver, são mais uns 2.000 pedidos falhos no trimestre, enquanto a equipe trabalha em outra coisa.</p>
+</section>
+
+<section>
+<h2 style="--c:var(--teal)"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>3 · Por que quebra</h2>
+<h3>A memória guarda episódios, não contagens</h3>
+<p>Ninguém na reunião tinha um contador de falhas na cabeça. Diante da pergunta <q>o que mais derruba pedido?</q>, cada um procurou exemplos na memória e usou a rapidez com que eles apareciam como resposta. O problema é que as duas causas deixaram rastros muito diferentes:</p>
+<div class="fig"><svg viewBox="0 0 720 240" role="img" aria-label="Pedidos falhos por dia nos últimos 90 dias: um pico único do gateway e dezenas de dias com timeouts pequenos">
+<text x="622" y="44" text-anchor="end">Gateway fora do ar: 312 pedidos em 40 min</text>
+<text x="622" y="62" text-anchor="end" class="sm">sexta passada · alarme, plantão, ligação do diretor</text>
+<text x="50" y="150">Timeout no banco: 2.140 pedidos em 61 dos 90 dias</text>
+<text x="50" y="168" class="sm">no máximo 50 num dia · nenhum alarme, nenhum incidente aberto</text>
+<rect class="badb" x="64" y="186.9" width="5" height="23.1"/><rect class="badb" x="71" y="189.2" width="5" height="20.8"/><rect class="badb" x="78" y="191.5" width="5" height="18.5"/><rect class="badb" x="92" y="193.8" width="5" height="16.2"/><rect class="badb" x="99" y="191.5" width="5" height="18.5"/><rect class="badb" x="106" y="197.3" width="5" height="12.7"/><rect class="badb" x="113" y="189.2" width="5" height="20.8"/><rect class="badb" x="127" y="181.2" width="5" height="28.8"/><rect class="badb" x="134" y="182.3" width="5" height="27.7"/><rect class="badb" x="141" y="188.1" width="5" height="21.9"/><rect class="badb" x="148" y="184.0" width="5" height="26.0"/><rect class="badb" x="155" y="189.8" width="5" height="20.2"/><rect class="badb" x="176" y="197.9" width="5" height="12.1"/><rect class="badb" x="183" y="196.2" width="5" height="13.8"/><rect class="badb" x="190" y="181.7" width="5" height="28.3"/><rect class="badb" x="211" y="185.2" width="5" height="24.8"/><rect class="badb" x="232" y="194.4" width="5" height="15.6"/><rect class="badb" x="239" y="188.1" width="5" height="21.9"/><rect class="badb" x="246" y="195.0" width="5" height="15.0"/><rect class="badb" x="253" y="182.3" width="5" height="27.7"/><rect class="badb" x="260" y="185.2" width="5" height="24.8"/><rect class="badb" x="267" y="199.0" width="5" height="11.0"/><rect class="badb" x="288" y="197.9" width="5" height="12.1"/><rect class="badb" x="295" y="188.7" width="5" height="21.3"/><rect class="badb" x="302" y="188.1" width="5" height="21.9"/><rect class="badb" x="309" y="187.5" width="5" height="22.5"/><rect class="badb" x="330" y="182.3" width="5" height="27.7"/><rect class="badb" x="337" y="183.5" width="5" height="26.5"/><rect class="badb" x="351" y="197.9" width="5" height="12.1"/><rect class="badb" x="358" y="197.3" width="5" height="12.7"/><rect class="badb" x="372" y="190.4" width="5" height="19.6"/><rect class="badb" x="393" y="182.9" width="5" height="27.1"/><rect class="badb" x="400" y="197.9" width="5" height="12.1"/><rect class="badb" x="407" y="198.5" width="5" height="11.5"/><rect class="badb" x="421" y="189.2" width="5" height="20.8"/><rect class="badb" x="428" y="184.0" width="5" height="26.0"/><rect class="badb" x="435" y="189.8" width="5" height="20.2"/><rect class="badb" x="442" y="186.3" width="5" height="23.7"/><rect class="badb" x="463" y="187.5" width="5" height="22.5"/><rect class="badb" x="477" y="199.6" width="5" height="10.4"/><rect class="badb" x="484" y="182.9" width="5" height="27.1"/><rect class="badb" x="498" y="186.9" width="5" height="23.1"/><rect class="badb" x="519" y="193.8" width="5" height="16.2"/><rect class="badb" x="526" y="195.6" width="5" height="14.4"/><rect class="badb" x="533" y="181.7" width="5" height="28.3"/><rect class="badb" x="547" y="197.9" width="5" height="12.1"/><rect class="badb" x="554" y="192.1" width="5" height="17.9"/><rect class="badb" x="568" y="189.2" width="5" height="20.8"/><rect class="badb" x="575" y="195.0" width="5" height="15.0"/><rect class="badb" x="582" y="191.0" width="5" height="19.0"/><rect class="badb" x="589" y="185.2" width="5" height="24.8"/><rect class="badb" x="596" y="185.2" width="5" height="24.8"/><rect class="badb" x="603" y="181.7" width="5" height="28.3"/><rect class="badb" x="610" y="196.7" width="5" height="13.3"/><rect class="badb" x="617" y="193.8" width="5" height="16.2"/><rect class="badb" x="624" y="183.5" width="5" height="26.5"/><rect class="badb" x="638" y="185.2" width="5" height="24.8"/><rect class="badb" x="645" y="189.8" width="5" height="20.2"/><rect class="badb" x="652" y="195.0" width="5" height="15.0"/><rect class="badb" x="659" y="184.0" width="5" height="26.0"/><rect class="badb" x="666" y="189.8" width="5" height="20.2"/><rect style="fill:var(--err)" x="631" y="30" width="5" height="180"/>
+<path class="axis" d="M48 210.5 L676 210.5"/>
+<text x="50" y="230" class="sm">há 90 dias</text><text x="674" y="230" text-anchor="end" class="sm">hoje</text>
+</svg></div>
+<ul>
+<li><strong>O gateway virou um episódio.</strong> Tem data, horário, nome (<q>a queda de sexta</q>), um alarme, uma noite de plantão e uma ligação do diretor. E foi há uma semana. É o primeiro exemplo que aparece.</li>
+<li><strong>O timeout virou ruído.</strong> Foram 2.140 falhas, mas cada uma é um cliente sozinho vendo <q>Não foi possível finalizar, tente novamente</q>. Espalhadas em dezenas de dias, nunca passaram do limite do alarme, nunca abriram incidente e nunca geraram reunião. Na memória, não há quase nada para recuperar.</li>
+</ul>
+<p>Então a pergunta que a equipe respondeu não foi <q>qual causa gerou mais falhas?</q>. Foi <q>de qual causa eu me lembro mais fácil?</q>. Quando Rafa disse <q>o gateway é o que mais derruba pedido</q>, ele foi sincero: o gateway é o que ele mais <em>lembra</em> derrubando pedido. A facilidade de lembrar mediu o drama e a recência do evento, não a frequência.</p>
+</section>
+
+<section>
+<h2 style="--c:var(--purple)"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></svg></span>4 · O nome</h2>
+<h3>Isso se chama heurística da disponibilidade</h3>
+<p>Amos Tversky e Daniel Kahneman descreveram esse atalho em 1973: a pessoa avalia a frequência de uma classe ou a probabilidade de um evento <q>pela facilidade com que exemplos relevantes vêm à mente</q>. Eles chamaram isso de <strong>disponibilidade</strong>.</p>
+<p>Como na Aula 1, é uma heurística antes de ser um viés. Os autores notam que a disponibilidade em geral acompanha a frequência real: coisas comuns costumam ser lembradas mais rápido. Mas ela também é afetada por outros fatores. Quando um desses fatores pesa, o erro tem direção previsível, e aí vira o <strong>viés de disponibilidade</strong>.</p>
+<p><strong>As letras.</strong> No experimento de Tversky e Kahneman (1973), uma das perguntas era: numa palavra tirada ao acaso de um texto em inglês, é mais provável que ela comece com K ou que tenha K como terceira letra? Procurar palavras pela primeira letra é fácil; pela terceira, difícil. Os autores escolheram cinco consoantes (K, L, N, R e V) que, segundo uma contagem extensa de palavras, aparecem mais na terceira posição do que na primeira. Dos 152 participantes, 105 julgaram a primeira posição mais provável para a maioria das letras. Cada uma das cinco letras foi julgada mais frequente na primeira posição pela maioria, com razão mediana estimada de 2 para 1. Em outra versão do estudo, pagar pelo acerto não mudou nada.</p>
+<p><strong>Os nomes famosos.</strong> No mesmo artigo, os participantes ouviram uma gravação com 39 nomes de personalidades, um a cada 2 segundos. Numa versão, a lista tinha 19 mulheres muito famosas e 20 homens menos famosos; na outra, o contrário. Quem tentou lembrar os nomes recuperou, em média, 12,3 dos 19 famosos e 8,4 dos 20 menos famosos. E dos 99 que julgaram se havia mais homens ou mulheres, 80 escolheram, errado, o grupo dos famosos. É a reunião da Vento em miniatura: o gateway é o nome famoso; os timeouts são os 20 nomes que ninguém lembra.</p>
+<p><strong>As causas de morte.</strong> Sarah Lichtenstein e colegas (1978) pediram a estudantes e a membros da Liga das Mulheres Eleitoras de Eugene, nos Estados Unidos, que comparassem pares de causas de morte. Pelas estatísticas oficiais usadas no estudo, o AVC matava 85% mais do que todos os acidentes somados. Mesmo assim, só 20% dos estudantes e 23% das integrantes da Liga apontaram o AVC como mais provável. Acidentes de carro matavam só 1,4 vez mais que diabetes; a média (geométrica) das estimativas dos estudantes foi 356 vezes. Os autores ligam esses erros à exposição desigual, à memorabilidade e à facilidade de imaginar cada evento: causas dramáticas e muito noticiadas tendem a ser superestimadas.</p>
+<p>A recência entra pelo mesmo caminho. No artigo de 1974 na <em>Science</em>, os autores observam que ocorrências recentes tendem a estar mais disponíveis do que as antigas. No de 1973, citam um estudo de Kates (1962) sobre áreas de enchente: <q>as enchentes vividas recentemente parecem definir um teto para o tamanho da perda</q> que os gestores acham que precisam considerar. A queda de sexta ainda está fresca; o timeout de dois meses atrás, não.</p>
+</section>
+
+<section>
+<h2 style="--c:var(--green)"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span>5 · Como resolver</h2>
+<h3>Contar antes de decidir</h3>
+<p>A primeira ideia costuma ser <q>agora que sabemos do viés, vamos tomar cuidado</q>. A pesquisa diz que isso não basta. No Experimento 5 de Lichtenstein e colegas (1978), um grupo de 30 estudantes recebeu, antes de responder, o aviso explícito: as pessoas erram porque julgam pela facilidade de imaginar, pelos casos que lembram e pelo que sai na imprensa; não se deixem levar por isso. O grupo avisado não se saiu melhor do que o grupo de controle. O aviso diz que a memória engana, mas não põe no lugar dela o dado que falta.</p>
+<p>Por isso a correção é um procedimento, não força de vontade. Lia propõe quatro regras para a equipe, cada uma tirando uma parte do problema:</p>
+<div class="tw"><table>
+<tr><th>Parte do problema</th><th>O que a remove</th></tr>
+<tr><td>A estimativa vinha da memória</td><td><strong>Contar no registro</strong>: pedidos falhos por código de erro. A facilidade de lembrar sai da conta; entra a frequência.</td></tr>
+<tr><td>A semana passada pesava mais que os outros meses</td><td><strong>Janela fixa, escolhida antes</strong>: sempre os últimos 90 dias, nunca <q>desde a queda</q>. Remove o peso da recência.</td></tr>
+<tr><td>Só o que fez barulho virava incidente</td><td><strong>Contar a unidade que importa</strong>: pedidos falhos e valor perdido, não incidentes abertos. Em incidentes, o placar seria gateway 1, timeout 0, e o erro se repetiria com cara de dado.</td></tr>
+<tr><td>A causa silenciosa continuaria invisível</td><td><strong>Painel semanal por causa</strong> e alarme pela soma do dia, não só por pico. Assim, na próxima revisão, o timeout também tem rastro.</td></tr>
+</table></div>
+<p>Com a contagem na mesa, a decisão muda de forma, mas o gateway não some dela. Uma queda total de 40 minutos é grave e pode voltar a acontecer. A diferença é que agora as duas causas estão na mesma unidade. A equipe põe as primeiras semanas do trimestre na consulta de estoque que estoura o tempo, com meta medida no mesmo registro, e dá ao gateway uma fatia menor, dimensionada pelos 312 pedidos, e não pelo susto. Na revisão do fim do trimestre, contam de novo.</p>
+<div class="key"><b>A ideia central</b>Quando a pergunta é <q>com que frequência?</q>, a memória responde a outra: <q>com que facilidade eu lembro?</q>. As duas coincidem quando nada além da frequência tornou o caso memorável. Drama e recência separam uma da outra. Antes de dividir o tempo da equipe, conte num registro, numa janela fixa e na unidade que importa.</div>
+</section>
+
+<section>
+<h2 style="--c:var(--purple)"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg></span>Termos</h2>
+<dl>
+<dt>Heurística da disponibilidade</dt><dd>Julgar a frequência ou a probabilidade de algo pela facilidade com que exemplos vêm à mente.<span class="avoid">Evite: “memória ruim” (a memória funciona; o atalho troca a pergunta) e “achismo” (o atalho é sistemático, não um palpite solto).</span></dd>
+<dt>Viés de disponibilidade</dt><dd>O erro previsível que a heurística produz quando algo além da frequência, como drama ou recência, deixa um caso mais fácil de lembrar.<span class="avoid">Evite: “erro aleatório” (o viés tem direção: superestima o marcante, subestima o silencioso).</span></dd>
+<dt>Saliência</dt><dd>O quanto um caso se destaca na experiência: alarme, gente envolvida, consequência visível.<span class="avoid">Evite: “importância” (saliente não quer dizer grande; o gateway era saliente e representava 10% das perdas).</span></dd>
+<dt>Recência</dt><dd>A tendência de ocorrências recentes estarem mais disponíveis na memória do que as antigas.<span class="avoid">Evite: “tendência” no sentido de dado subindo (recência é sobre a memória, não sobre os números).</span></dd>
+<dt>Conjunto de busca</dt><dd>O caminho que a memória usa para procurar exemplos. Pela primeira letra é fácil; pela terceira, difícil. Por incidente com nome é fácil; por falha avulsa, difícil.</dd>
+<dt>Frequência contada</dt><dd>Quantas vezes algo aconteceu, medido num registro com janela e unidade definidas antes de olhar.<span class="avoid">Evite: “percepção do time” ou “sensação” como se fossem medida.</span></dd>
+<dt>Gateway de pagamento</dt><dd>Serviço externo que processa a cobrança do cartão para a loja.</dd>
+<dt>Timeout</dt><dd>Interrupção de uma operação que passou do tempo máximo de espera; aqui, a consulta de estoque que demorava demais e derrubava o pedido.<span class="avoid">Evite: “lentidão” (lentidão é o sintoma; o timeout é a falha que ela causa).</span></dd>
+</dl>
+</section>
+
+<section>
+<h2 style="--c:var(--blue)"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></span>Verifique</h2>
+<div class="q"><p class="ask">Um cliente da Vento posta um vídeo que viraliza: a entrega dele chegou com 15 dias de atraso. Marta quer trocar de transportadora já. O que a equipe deveria fazer primeiro?</p>
+<button class="opt" data-why="Ouvir o cliente é bom, mas um caso, por mais visível que seja, não diz se atrasos são comuns nem com qual transportadora acontecem mais.">Entrevistar o cliente para entender o atraso</button>
+<button class="opt" data-right data-why="O vídeo é o “nome famoso”: fácil de lembrar, mas uma única ocorrência. Contar atrasos por transportadora numa janela fixa mostra se o problema é frequente e onde ele está.">Contar os atrasos por transportadora nos últimos 90 dias, em pedidos atrasados</button>
+<button class="opt" data-why="Perguntar a lembrança da equipe reproduz exatamente o viés: o vídeo vai dominar as respostas.">Perguntar ao time de suporte qual transportadora mais atrasa</button>
+<div class="why" aria-live="polite"></div></div>
+
+<div class="q"><p class="ask">Rafa acha que deploy na sexta quebra mais que deploy na terça, porque lembra de duas sextas terríveis. Que dado separa disponibilidade de fato?</p>
+<button class="opt" data-why="Postmortems só existem para as falhas marcantes. Contar postmortems é contar o que já foi selecionado por ser memorável.">O número de postmortems escritos sobre deploys de sexta</button>
+<button class="opt" data-why="Saber que duas sextas deram errado não basta: falta saber quantos deploys houve em cada dia e quantos falharam.">A data exata das duas sextas que Rafa lembra</button>
+<button class="opt" data-right data-why="Com o total de deploys de cada dia e as falhas de cada um, dá para comparar taxas. Talvez a sexta falhe mais; talvez só tenha falhado de forma mais lembrada.">A taxa de falha por dia da semana: deploys que falharam dividido por deploys feitos, no registro</button>
+<div class="why" aria-live="polite"></div></div>
+
+<div class="q"><p class="ask">Para evitar a armadilha, um gestor manda o time ler um texto sobre o viés de disponibilidade antes de cada planejamento, sem mudar mais nada. Por que isso deve ajudar pouco?</p>
+<button class="opt" data-right data-why="No estudo de Lichtenstein e colegas (1978), o grupo avisado das causas do erro não se saiu melhor que o controle. Saber do viés não fornece a frequência; só o registro fornece.">Porque o aviso não põe no lugar da memória o dado que falta</button>
+<button class="opt" data-why="O problema não é falta de interesse. Mesmo com atenção total, quem só tem a memória como fonte continua respondendo pela facilidade de lembrar.">Porque as pessoas não vão ler o texto com atenção</button>
+<button class="opt" data-why="O viés não é sobre falta de inteligência. Os participantes dos estudos eram estudantes universitários e cidadãos bem-informados, e erraram do mesmo jeito.">Porque só especialistas em estatística conseguem corrigir o viés</button>
+<div class="why" aria-live="polite"></div></div>
+
+<div class="q"><p class="ask">A Vento cria um painel que conta incidentes abertos por causa. Por que isso ainda esconderia o timeout?</p>
+<button class="opt" data-why="O painel é recente, mas o problema não é a idade. É o que ele conta.">Porque o painel só mostra o último mês</button>
+<button class="opt" data-right data-why="Um incidente só é aberto quando algo faz barulho. O timeout nunca disparou alarme, então teria zero incidentes, embora tenha causado 68% das falhas. A unidade certa é o pedido falho.">Porque só vira incidente o que dispara alarme, e o timeout nunca disparou</button>
+<button class="opt" data-why="O timeout tem código de erro no registro de pedidos. O que falta é contá-lo na unidade certa.">Porque timeouts não podem ser medidos</button>
+<div class="why" aria-live="polite"></div></div>
+
+<div class="q"><p class="ask">Marta lembra de muitas reclamações sobre cupom inválido nesta semana. Lia conta, e o cupom é mesmo a segunda maior causa de falha do mês. Marta caiu no viés?</p>
+<button class="opt" data-why="Lembrar com facilidade não é sempre erro. Aqui a lembrança e a contagem coincidiram.">Sim, porque julgou pela memória</button>
+<button class="opt" data-right data-why="Ela usou a heurística, e dessa vez a facilidade de lembrar acompanhou a frequência, como costuma acontecer. Só deu para saber disso porque Lia contou.">Não: a heurística acertou, e a contagem é o que confirma</button>
+<button class="opt" data-why="O fato de ser recente pede cuidado, mas não torna a lembrança errada. A contagem mostrou que estava certa.">Sim, porque é um evento recente</button>
+<div class="why" aria-live="polite"></div></div>
+</section>
+
+<section class="sources">
+<h2 style="--c:var(--sand)"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></span>Fontes</h2>
+<ul>
+<li><a href="https://doi.org/10.1016/0010-0285(73)90033-9">Availability: A heuristic for judging frequency and probability</a>, Amos Tversky e Daniel Kahneman, <em>Cognitive Psychology</em> 5, 207–232 (1973). O artigo que define a heurística, com os estudos das letras K, L, N, R, V e dos nomes famosos. <span class="tag">Próxima leitura</span></li>
+<li><a href="https://doi.org/10.1126/science.185.4157.1124">Judgment under Uncertainty: Heuristics and Biases</a>, Amos Tversky e Daniel Kahneman, <em>Science</em> 185, 1124–1131 (1974). A seção <q>Availability</q> resume os vieses de recuperação, de busca e de imaginação, incluindo a recência.</li>
+<li><a href="https://scholarsbank.uoregon.edu/items/6e84075e-f186-4dfb-bbb1-380229907c3f/full">Judged frequency of lethal events</a>, Sarah Lichtenstein, Paul Slovic, Baruch Fischhoff, Mark Layman e Barbara Combs, <em>Journal of Experimental Psychology: Human Learning and Memory</em> 4, 551–578 (1978). Causas de morte superestimadas e subestimadas, e o experimento em que avisar sobre o viés não corrigiu o erro.</li>
+</ul>
+</section>
+<nav class="pager"><a href="../02-ancoragem/lesson.html">← Aula 2: Ancoragem</a><a href="../index.html">Índice</a><a href="../04-vies-de-confirmacao/lesson.html">Aula 4: Viés de confirmação →</a></nav>
+</main>
+<script>document.querySelectorAll('.q').forEach(function(q){
+  var why=q.querySelector('.why'),opts=q.querySelectorAll('.opt'),right=q.querySelector('.opt[data-right]');
+  why.textContent='Resposta: '+right.textContent+' — '+right.dataset.why;
+  opts.forEach(function(b){b.addEventListener('click',function(){
+    opts.forEach(function(o){o.classList.remove('right','wrong')});
+    var ok=b.hasAttribute('data-right');
+    b.classList.add(ok?'right':'wrong');
+    why.textContent=(ok?'Isso. ':'Ainda não. ')+b.dataset.why;
+    q.classList.add('done');
+  })});
+});</script>
+</body>
+</html>

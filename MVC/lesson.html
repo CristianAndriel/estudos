@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>MVC no ASP.NET Core</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#FFFFFF; --subtle:#F5F7F9;
+    --ink:#1B2632; --body:#263444; --muted:#4A5D72; --faint:#677A8E;
+    --line:#E3E8ED; --line2:#CBD3DB;
+    --sand-bg:#FCFAF7; --sand-bd:#E6D5C1; --sand-ink:#5B4630;
+    --term:#5A4BD1; --term-bg:#ECEAFB;
+    --ok:#2F8A5B; --ok-bg:#E3F3EA; --bad:#B83A31; --bad-bg:#FBE6E3;
+    --focus:#3767A8;
+    --blue:#3767A8; --amber:#B87A12; --purple:#5A4BD1; --green:#2F8A5B; --teal:#0E7C86; --sand:#8A6A3F;
+    --r:4px;
+    --sans:"Onest",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    --head:"Oxanium","Onest",system-ui,sans-serif;
+    --mono:"JetBrains Mono",ui-monospace,"Cascadia Code",Consolas,monospace;
+    color-scheme:light;
+  }
+  *{box-sizing:border-box}
+  html{background:var(--bg)}
+  body{margin:0;background:var(--bg);color:var(--body);font:16px/1.65 var(--sans)}
+  main{max-width:760px;margin:0 auto;padding:48px 16px 80px}
+  h1{font-weight:700;font-size:clamp(24px,3.4vw,30px);letter-spacing:-0.03em;line-height:1.2;color:var(--ink);margin:0 0 8px;text-wrap:balance}
+  .promise{color:var(--muted);margin:0 0 28px;font-size:17px}
+  h2{font-weight:600;font-size:20px;letter-spacing:-0.03em;color:var(--ink);margin:6px 0 12px;text-wrap:balance}
+  h3{font-weight:600;font-size:16px;color:var(--ink);margin:24px 0 6px}
+  section{margin-top:52px}
+  .sh{display:flex;align-items:center;gap:10px;font:600 12px/1 var(--head);text-transform:uppercase;letter-spacing:.08em;color:var(--c)}
+  .sh .ic{width:26px;height:26px;border-radius:var(--r);display:grid;place-items:center;background:color-mix(in srgb,var(--c) 12%,transparent)}
+  .sh svg{width:16px;height:16px;fill:none;stroke:var(--c);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  p{margin:0 0 14px}
+  strong{font-weight:600;color:var(--ink)}
+  code{font-family:var(--mono);font-size:.88em;background:var(--subtle);border:1px solid var(--line);border-radius:var(--r);padding:0 4px}
+  pre{background:#0F161E;color:#D9DFE5;border-radius:var(--r);padding:14px 16px;overflow-x:auto;font:13px/1.6 var(--mono);margin:0 0 16px}
+  pre code{background:none;border:0;padding:0;font-size:inherit;color:inherit}
+  .c{color:#7D8FA2}.k{color:#9CC1F0}.s{color:#E6C99A}.t{color:#8FD3B6}
+  .num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  figure{margin:20px 0 22px;border:1px solid var(--line);border-radius:var(--r);padding:16px;background:var(--bg)}
+  figure svg{display:block;width:100%;height:auto}
+  .map{border-color:var(--line2)}
+  .key{background:var(--sand-bg);border:1px solid var(--sand-bd);border-radius:var(--r);padding:16px 18px;margin:18px 0}
+  .key h3{margin:0 0 6px;color:var(--sand-ink);font-weight:600}
+  .key p:last-child{margin:0}
+  table{width:100%;border-collapse:collapse;margin:8px 0 18px;font-size:15px}
+  th,td{text-align:left;vertical-align:top;padding:9px 10px;border-top:1px solid var(--line)}
+  th{font-weight:500;color:var(--muted);font-size:13px;border-top:0}
+  ol.steps{padding-left:20px;margin:0 0 16px}
+  ol.steps li{margin-bottom:6px}
+  dl{margin:0}
+  dl div{padding:10px 0;border-top:1px solid var(--line)}
+  dt{display:inline;font-weight:600;color:var(--term)}
+  dd{display:inline;margin:0}
+  dd .avoid{display:block;color:var(--faint);font-size:14px}
+  .q{border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:14px 0}
+  .q p.ask{color:var(--ink);font-weight:500;margin-bottom:12px}
+  .q button{display:block;width:100%;text-align:left;font:15px/1.45 var(--sans);color:var(--body);background:var(--bg);border:1px solid var(--line2);border-radius:var(--r);padding:10px 12px;margin:8px 0;cursor:pointer}
+  .q button:hover{background:var(--subtle)}
+  .q button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+  .q button.right{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+  .q button.wrong{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+  .why{display:none;margin:10px 0 0;font-size:15px}
+  .why.show{display:block}
+  .why.right{color:var(--ok)} .why.wrong{color:var(--bad)}
+  .answer{display:none}
+  .src li{margin-bottom:10px}
+  .next{display:inline-block;font:500 12px/1 var(--sans);color:var(--sand-ink);background:var(--sand-bg);border:1px solid var(--sand-bd);border-radius:var(--r);padding:4px 7px;margin-left:6px}
+  a{color:var(--blue)}
+  a:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+  svg text{font-family:var(--sans)}
+  svg .m{font-family:var(--mono)}
+  @media print{
+    main{padding:0}
+    figure,.q,pre,.key{break-inside:avoid}
+    .q button{display:none}
+    .why{display:none !important}
+    .answer{display:block;color:var(--ok)}
+    a{color:var(--ink)}
+  }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="a-out" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3767A8"/></marker>
+    <marker id="a-back" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#C9A96E"/></marker>
+    <marker id="a-err" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B83A31"/></marker>
+    <marker id="a-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4A5D72"/></marker>
+  </defs>
+</svg>
+
+<main>
+<h1>MVC no ASP.NET Core</h1>
+<p class="promise">Por que uma página que mistura banco, regra de negócio e HTML acaba cobrando o preço errado, e como Model, View e Controller dão a cada coisa um só lugar.</p>
+
+<figure class="map" aria-label="Mapa: o navegador faz uma requisição, o roteamento escolhe o Controller, que usa o Model e escolhe a View, que devolve HTML ao navegador">
+<svg viewBox="0 0 760 258" role="img">
+  <rect x="350" y="20" width="400" height="200" rx="4" fill="#FCFAF7" stroke="#E6D5C1"/>
+  <text x="368" y="44" fill="#5B4630" style="font:600 12px var(--head);letter-spacing:.08em">MVC</text>
+
+  <rect x="10" y="95" width="110" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="65" y="125" text-anchor="middle" fill="#1B2632" font-size="14" font-weight="500">Navegador</text>
+
+  <rect x="200" y="95" width="120" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="260" y="125" text-anchor="middle" fill="#1B2632" font-size="14" font-weight="500">Roteamento</text>
+
+  <rect x="370" y="95" width="130" height="50" rx="4" fill="#FFFFFF" stroke="#8A6A3F"/>
+  <text x="435" y="125" text-anchor="middle" fill="#1B2632" font-size="14" font-weight="600">Controller</text>
+
+  <rect x="590" y="45" width="140" height="50" rx="4" fill="#FFFFFF" stroke="#8A6A3F"/>
+  <text x="660" y="75" text-anchor="middle" fill="#1B2632" font-size="14" font-weight="600">Model</text>
+
+  <rect x="590" y="145" width="140" height="50" rx="4" fill="#FFFFFF" stroke="#8A6A3F"/>
+  <text x="660" y="175" text-anchor="middle" fill="#1B2632" font-size="14" font-weight="600">View</text>
+
+  <line x1="120" y1="120" x2="196" y2="120" stroke="#3767A8" stroke-width="1.6" marker-end="url(#a-out)"/>
+  <text x="160" y="110" text-anchor="middle" fill="#4A5D72" font-size="11">requisição</text>
+  <line x1="320" y1="120" x2="366" y2="120" stroke="#3767A8" stroke-width="1.6" marker-end="url(#a-out)"/>
+  <line x1="500" y1="110" x2="586" y2="78" stroke="#3767A8" stroke-width="1.6" marker-end="url(#a-out)"/>
+  <text x="532" y="84" text-anchor="middle" fill="#4A5D72" font-size="11">usa</text>
+  <line x1="500" y1="130" x2="586" y2="162" stroke="#3767A8" stroke-width="1.6" marker-end="url(#a-out)"/>
+  <text x="540" y="168" text-anchor="middle" fill="#4A5D72" font-size="11">escolhe</text>
+
+  <path d="M660 195 V238 H65 V149" fill="none" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#a-back)"/>
+  <text x="360" y="254" text-anchor="middle" fill="#5B4630" font-size="11">resposta HTML</text>
+</svg>
+</figure>
+
+<!-- 1. Cenário -->
+<section style="--c:var(--blue)">
+  <div class="sh"><span class="ic"><svg viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></span>O cenário</div>
+  <h2>Uma padaria com site e aplicativo</h2>
+  <p>A padaria vende encomendas pela web. A página <code>/Pedidos/Detalhes/42</code> mostra o pedido 42 ao cliente. A regra da casa: <strong>pedidos acima de R$ 100 ganham desconto</strong>.</p>
+  <p>O pedido 42 tem subtotal de <span class="num">R$ 120,00</span>. Com 10% de desconto, a página mostra <span class="num">R$ 108,00</span>. Tudo funciona, e o código cabe num método só:</p>
+<pre><code><span class="c">// PedidoPagina.cs: banco, regra e HTML no mesmo lugar</span>
+<span class="k">public string</span> Detalhes(<span class="k">int</span> id)
+{
+    <span class="k">var</span> pedido = db.Pedidos.Find(id);               <span class="c">// dados</span>
+    <span class="k">decimal</span> total = pedido.Subtotal;
+    <span class="k">if</span> (total &gt; <span class="s">100</span>) total *= <span class="s">0.90m</span>;          <span class="c">// regra de negócio</span>
+    <span class="k">return</span> <span class="s">"&lt;h1&gt;Pedido "</span> + id + <span class="s">"&lt;/h1&gt;"</span>          <span class="c">// apresentação</span>
+         + <span class="s">"&lt;p&gt;Total: R$ "</span> + total + <span class="s">"&lt;/p&gt;"</span>;
+}</code></pre>
+  <p>Depois a padaria lança um aplicativo de celular. Ele precisa do mesmo pedido em JSON, então alguém copia o método, troca o HTML por JSON e cria <code>ApiPedido(int id)</code>.</p>
+</section>
+
+<!-- 2. O que quebra -->
+<section style="--c:var(--amber)">
+  <div class="sh"><span class="ic"><svg viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></span>O que quebra</div>
+  <h2>O desconto sobe para 15%, e só o site fica sabendo</h2>
+  <p>A gerente decide: desconto de <strong>15%</strong>. O desenvolvedor abre <code>Detalhes()</code>, troca <code>0.90m</code> por <code>0.85m</code> e publica. Não lembra que existe uma cópia em <code>ApiPedido()</code>.</p>
+  <figure aria-label="O mesmo pedido de 120 reais sai com 102 reais no site e 108 reais no aplicativo">
+  <svg viewBox="0 0 720 292" role="img">
+    <rect x="235" y="10" width="250" height="52" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+    <text x="360" y="32" text-anchor="middle" fill="#1B2632" font-size="14" font-weight="500">Banco</text>
+    <text x="360" y="51" text-anchor="middle" fill="#4A5D72" font-size="12" class="m">pedido 42 · subtotal 120,00</text>
+
+    <rect x="40" y="110" width="280" height="96" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+    <text x="180" y="134" text-anchor="middle" fill="#1B2632" font-size="14" font-weight="600">Detalhes() · site</text>
+    <text x="180" y="158" text-anchor="middle" fill="#263444" font-size="12" class="m">busca pedido</text>
+    <text x="180" y="177" text-anchor="middle" fill="#263444" font-size="12" class="m">if &gt; 100: −15%</text>
+    <text x="180" y="196" text-anchor="middle" fill="#263444" font-size="12" class="m">monta HTML</text>
+
+    <rect x="400" y="110" width="280" height="96" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+    <text x="540" y="134" text-anchor="middle" fill="#1B2632" font-size="14" font-weight="600">ApiPedido() · app</text>
+    <text x="540" y="158" text-anchor="middle" fill="#263444" font-size="12" class="m">busca pedido</text>
+    <text x="540" y="177" text-anchor="middle" fill="#B83A31" font-size="12" class="m">if &gt; 100: −10%</text>
+    <text x="540" y="196" text-anchor="middle" fill="#263444" font-size="12" class="m">monta JSON</text>
+
+    <line x1="320" y1="62" x2="200" y2="106" stroke="#3767A8" stroke-width="1.6" marker-end="url(#a-out)"/>
+    <line x1="400" y1="62" x2="520" y2="106" stroke="#3767A8" stroke-width="1.6" marker-end="url(#a-out)"/>
+
+    <line x1="180" y1="206" x2="180" y2="238" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#a-back)"/>
+    <rect x="80" y="242" width="200" height="40" rx="4" fill="#FCFAF7" stroke="#E6D5C1"/>
+    <text x="180" y="267" text-anchor="middle" fill="#5B4630" font-size="13" class="m">Total: R$ 102,00</text>
+
+    <line x1="540" y1="206" x2="540" y2="238" stroke="#B83A31" stroke-width="1.6" marker-end="url(#a-err)"/>
+    <rect x="440" y="242" width="200" height="40" rx="4" fill="#FBE6E3" stroke="#B83A31"/>
+    <text x="540" y="267" text-anchor="middle" fill="#B83A31" font-size="13" class="m">"total": 108.00</text>
+  </svg>
+  </figure>
+  <ol class="steps">
+    <li>A cliente abre o site: o pedido 42 custa <span class="num">R$ 102,00</span>.</li>
+    <li>Ela paga pelo aplicativo: são cobrados <span class="num">R$ 108,00</span>.</li>
+    <li>Ela reclama da diferença de <span class="num">R$ 6,00</span>. O bug não está em nenhuma linha errada: cada cópia está certa para a regra que conhecia.</li>
+  </ol>
+  <p>Na mesma semana, o designer pede para trocar o <code>&lt;p&gt;</code> do total por um card. Para mexer numa tag, ele precisa editar o método que também contém o desconto e o acesso ao banco. E para testar se o desconto de 15% está certo, não há como chamar a regra sozinha: só dá para chamar <code>Detalhes()</code>, que exige um banco e devolve uma string de HTML.</p>
+</section>
+
+<!-- 3. Por que quebra -->
+<section style="--c:var(--purple)">
+  <div class="sh"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>Por que quebra</div>
+  <h2>Três motivos para mudar moram no mesmo método</h2>
+  <figure aria-label="Designer, gerente e DBA precisam alterar o mesmo método Detalhes">
+  <svg viewBox="0 0 720 200" role="img">
+    <rect x="20" y="10" width="200" height="46" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+    <text x="120" y="38" text-anchor="middle" fill="#1B2632" font-size="13">Designer: novo layout</text>
+    <rect x="260" y="10" width="200" height="46" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+    <text x="360" y="38" text-anchor="middle" fill="#1B2632" font-size="13">Gerente: desconto 15%</text>
+    <rect x="500" y="10" width="200" height="46" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+    <text x="600" y="38" text-anchor="middle" fill="#1B2632" font-size="13">DBA: renomeia coluna</text>
+
+    <line x1="120" y1="56" x2="300" y2="128" stroke="#4A5D72" stroke-width="1.4" marker-end="url(#a-ink)"/>
+    <line x1="360" y1="56" x2="360" y2="128" stroke="#4A5D72" stroke-width="1.4" marker-end="url(#a-ink)"/>
+    <line x1="600" y1="56" x2="420" y2="128" stroke="#4A5D72" stroke-width="1.4" marker-end="url(#a-ink)"/>
+
+    <rect x="210" y="132" width="300" height="58" rx="4" fill="#FBE6E3" stroke="#B83A31"/>
+    <text x="360" y="157" text-anchor="middle" fill="#B83A31" font-size="14" font-weight="600" class="m">Detalhes()</text>
+    <text x="360" y="177" text-anchor="middle" fill="#B83A31" font-size="12">HTML + regra + banco</text>
+  </svg>
+  </figure>
+  <p>O código mistura três trabalhos diferentes: <strong>buscar e calcular os dados</strong>, <strong>mostrar os dados</strong> e <strong>atender a requisição</strong>. Disso saem os três sintomas:</p>
+  <table>
+    <tr><th>Sintoma</th><th>Causa</th></tr>
+    <tr><td>Site com R$ 102, app com R$ 108</td><td>A regra do desconto não tem um lugar próprio. Ela está presa dentro de uma tela, então cada tela nova recebe uma cópia.</td></tr>
+    <tr><td>Mudar uma tag exige mexer no desconto</td><td>Apresentação e regra estão no mesmo objeto. A documentação da Microsoft descreve exatamente isso: se os dois ficam juntos, o objeto com a regra de negócio precisa ser modificado toda vez que a interface muda.</td></tr>
+    <tr><td>Não dá para testar a regra sozinha</td><td>A regra depende do banco e da montagem do HTML. Não existe um pedaço de código que só calcule.</td></tr>
+  </table>
+</section>
+
+<!-- 4. O nome -->
+<section style="--c:var(--sand)">
+  <div class="sh"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5"/></svg></span>O nome</div>
+  <h2>Model-View-Controller</h2>
+  <p>O padrão que separa esses três trabalhos se chama <strong>Model-View-Controller (MVC)</strong>. O <strong>ASP.NET Core MVC</strong> é o framework da Microsoft que implementa esse padrão para aplicações web e APIs.</p>
+  <div class="key">
+    <h3>A ideia central</h3>
+    <p>O MVC separa a aplicação em três grupos de componentes:</p>
+    <p><strong>Model</strong>: o estado da aplicação e as regras de negócio. Aqui, o <code>Pedido</code> e o cálculo do total.<br>
+    <strong>View</strong>: apresenta o conteúdo na interface, com o mínimo de lógica, e só lógica de apresentação.<br>
+    <strong>Controller</strong>: recebe a requisição, trabalha com o Model e escolhe qual View mostrar.</p>
+    <p>A View e o Controller dependem do Model. <strong>O Model não depende de nenhum dos dois.</strong> Por isso dá para construir e testar o Model sem nenhuma tela.</p>
+  </div>
+  <p>Com uma separação dessas, cada parte tem um só trabalho, e por isso é mais fácil de escrever, depurar e testar. Esse princípio se chama <strong>separação de responsabilidades</strong>.</p>
+</section>
+
+<!-- 5. A solução -->
+<section style="--c:var(--green)">
+  <div class="sh"><span class="ic"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span>Como resolve</div>
+  <h2>A padaria reescrita em três peças</h2>
+
+  <h3>1. A URL chega no Controller certo</h3>
+  <p>O roteamento lê a URL e compara com um formato. O formato padrão é <code>{controller=Home}/{action=Index}/{id?}</code>: o primeiro segmento diz o controller, o segundo diz a action (o método), o terceiro é um <code>id</code> opcional. Quando um segmento falta, valem os padrões <code>Home</code> e <code>Index</code>.</p>
+  <figure aria-label="A URL /Pedidos/Detalhes/42 vira PedidosController, método Detalhes, id igual a 42">
+  <svg viewBox="0 0 720 186" role="img">
+    <rect x="40" y="10" width="180" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+    <text x="130" y="35" text-anchor="middle" fill="#1B2632" font-size="13" class="m">/Pedidos</text>
+    <rect x="270" y="10" width="180" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+    <text x="360" y="35" text-anchor="middle" fill="#1B2632" font-size="13" class="m">/Detalhes</text>
+    <rect x="500" y="10" width="180" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+    <text x="590" y="35" text-anchor="middle" fill="#1B2632" font-size="13" class="m">/42</text>
+
+    <rect x="40" y="73" width="180" height="40" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+    <text x="130" y="98" text-anchor="middle" fill="#4A5D72" font-size="12" class="m">{controller=Home}</text>
+    <rect x="270" y="73" width="180" height="40" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+    <text x="360" y="98" text-anchor="middle" fill="#4A5D72" font-size="12" class="m">{action=Index}</text>
+    <rect x="500" y="73" width="180" height="40" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+    <text x="590" y="98" text-anchor="middle" fill="#4A5D72" font-size="12" class="m">{id?}</text>
+
+    <rect x="40" y="136" width="180" height="40" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+    <text x="130" y="161" text-anchor="middle" fill="#1B2632" font-size="12" class="m">PedidosController</text>
+    <rect x="270" y="136" width="180" height="40" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+    <text x="360" y="161" text-anchor="middle" fill="#1B2632" font-size="12" class="m">Detalhes(...)</text>
+    <rect x="500" y="136" width="180" height="40" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+    <text x="590" y="161" text-anchor="middle" fill="#1B2632" font-size="12" class="m">int id = 42</text>
+
+    <line x1="130" y1="50" x2="130" y2="69" stroke="#3767A8" stroke-width="1.6" marker-end="url(#a-out)"/>
+    <line x1="360" y1="50" x2="360" y2="69" stroke="#3767A8" stroke-width="1.6" marker-end="url(#a-out)"/>
+    <line x1="590" y1="50" x2="590" y2="69" stroke="#3767A8" stroke-width="1.6" marker-end="url(#a-out)"/>
+    <line x1="130" y1="113" x2="130" y2="132" stroke="#3767A8" stroke-width="1.6" marker-end="url(#a-out)"/>
+    <line x1="360" y1="113" x2="360" y2="132" stroke="#3767A8" stroke-width="1.6" marker-end="url(#a-out)"/>
+    <line x1="590" y1="113" x2="590" y2="132" stroke="#3767A8" stroke-width="1.6" marker-end="url(#a-out)"/>
+  </svg>
+  </figure>
+  <p>O <code>42</code> chega como um <code>int</code> pronto. Converter dados da requisição (rota, query string, formulário, headers) em parâmetros da action é o <strong>model binding</strong>: o controller não precisa ler a URL na mão.</p>
+
+  <h3>2. O Model guarda a regra, uma vez só</h3>
+<pre><code><span class="c">// Models/Pedido.cs</span>
+<span class="k">public class</span> <span class="t">Pedido</span>
+{
+    <span class="k">public int</span> Id { <span class="k">get</span>; <span class="k">init</span>; }
+    <span class="k">public decimal</span> Subtotal { <span class="k">get</span>; <span class="k">init</span>; }
+
+    <span class="k">public decimal</span> Total() =&gt;
+        Subtotal &gt; <span class="s">100</span> ? Subtotal * <span class="s">0.85m</span> : Subtotal;
+}</code></pre>
+  <p><code>Pedido</code> não sabe que existe HTML, JSON, URL ou controller. Por isso dá para testar a regra com duas linhas, sem servidor e sem tela:</p>
+<pre><code><span class="k">var</span> pedido = <span class="k">new</span> <span class="t">Pedido</span> { Id = <span class="s">42</span>, Subtotal = <span class="s">120m</span> };
+Assert.Equal(<span class="s">102m</span>, pedido.Total());</code></pre>
+
+  <h3>3. O Controller atende, mas não decide preço</h3>
+<pre><code><span class="c">// Controllers/PedidosController.cs</span>
+<span class="k">public class</span> <span class="t">PedidosController</span> : <span class="t">Controller</span>
+{
+    <span class="k">private readonly</span> <span class="t">IPedidoRepositorio</span> _pedidos;
+
+    <span class="c">// o repositório chega por injeção de dependência</span>
+    <span class="k">public</span> PedidosController(<span class="t">IPedidoRepositorio</span> pedidos) =&gt; _pedidos = pedidos;
+
+    <span class="c">// GET /Pedidos/Detalhes/42</span>
+    <span class="k">public</span> <span class="t">IActionResult</span> Detalhes(<span class="k">int</span> id)
+    {
+        <span class="t">Pedido</span>? pedido = _pedidos.Buscar(id);
+        <span class="k">if</span> (pedido <span class="k">is null</span>) <span class="k">return</span> NotFound();   <span class="c">// 404</span>
+        <span class="k">return</span> View(pedido);                         <span class="c">// escolhe a View e entrega o Model</span>
+    }
+
+    <span class="c">// GET /Pedidos/ApiPedido/42: o app usa o MESMO Total()</span>
+    <span class="k">public</span> <span class="t">IActionResult</span> ApiPedido(<span class="k">int</span> id)
+    {
+        <span class="t">Pedido</span>? pedido = _pedidos.Buscar(id);
+        <span class="k">if</span> (pedido <span class="k">is null</span>) <span class="k">return</span> NotFound();
+        <span class="k">return</span> Json(<span class="k">new</span> { total = pedido.Total() });
+    }
+}</code></pre>
+  <p>Cada método público do controller é uma <strong>action</strong>. A action escolhe <em>que tipo</em> de resposta dar (<code>View</code>, <code>NotFound</code>, <code>Json</code>, <code>RedirectToAction</code>); o <code>IActionResult</code> devolvido é quem de fato responde.</p>
+
+  <h3>4. A View só apresenta</h3>
+<pre><code>@* Views/Pedidos/Detalhes.cshtml *@
+<span class="k">@model</span> <span class="t">Pedido</span>
+
+&lt;h1&gt;Pedido @Model.Id&lt;/h1&gt;
+&lt;p&gt;Total: @Model.Total().ToString(<span class="s">"C"</span>)&lt;/p&gt;</code></pre>
+  <p>A View é escrita em <strong>Razor</strong>: HTML com C# embutido. O <code>@model Pedido</code> a torna fortemente tipada, então o compilador avisa se você escrever <code>@Model.Totl</code>. Ela chama <code>Total()</code>, mas não sabe como ele é calculado.</p>
+
+  <figure aria-label="Controller e View apontam para o Model; o Model não aponta para ninguém">
+  <svg viewBox="0 0 720 190" role="img">
+    <rect x="40" y="20" width="180" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+    <text x="130" y="50" text-anchor="middle" fill="#1B2632" font-size="14" font-weight="500">PedidosController</text>
+    <rect x="500" y="20" width="180" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+    <text x="590" y="50" text-anchor="middle" fill="#1B2632" font-size="14" font-weight="500">Detalhes.cshtml</text>
+    <rect x="260" y="122" width="200" height="56" rx="4" fill="#FCFAF7" stroke="#E6D5C1"/>
+    <text x="360" y="146" text-anchor="middle" fill="#5B4630" font-size="14" font-weight="600">Pedido</text>
+    <text x="360" y="166" text-anchor="middle" fill="#5B4630" font-size="12" class="m">Total()</text>
+    <line x1="150" y1="70" x2="290" y2="118" stroke="#4A5D72" stroke-width="1.4" marker-end="url(#a-ink)"/>
+    <line x1="570" y1="70" x2="430" y2="118" stroke="#4A5D72" stroke-width="1.4" marker-end="url(#a-ink)"/>
+    <text x="196" y="112" text-anchor="middle" fill="#4A5D72" font-size="11">depende de</text>
+    <text x="524" y="112" text-anchor="middle" fill="#4A5D72" font-size="11">depende de</text>
+  </svg>
+  </figure>
+
+  <h3>Qual parte do problema cada peça remove</h3>
+  <table>
+    <tr><th>Mudança</th><th>O que deixa de acontecer</th></tr>
+    <tr><td>Regra do desconto em <code>Pedido.Total()</code></td><td>Acaba a cópia. Site e app chamam o mesmo método; passar de 10% para 15% é uma linha, e o pedido 42 custa <span class="num">R$ 102,00</span> nos dois.</td></tr>
+    <tr><td>View com lógica só de apresentação</td><td>O designer troca o <code>&lt;p&gt;</code> por um card editando um arquivo <code>.cshtml</code>, sem chegar perto do desconto.</td></tr>
+    <tr><td>Model sem dependência de View ou Controller</td><td>A regra é testada sozinha (o <code>Assert</code> acima), sem banco e sem HTML.</td></tr>
+    <tr><td>Controller fino, com o repositório injetado</td><td>O acesso a dados sai do meio do HTML. A documentação diz: o controller é uma abstração da interface; garante que os dados da requisição são válidos e escolhe a resposta, e delega dados e regra a serviços.</td></tr>
+    <tr><td>Roteamento e model binding</td><td>Ninguém mais quebra a URL na mão: <code>/Pedidos/Detalhes/42</code> chega como <code>Detalhes(42)</code>.</td></tr>
+  </table>
+
+  <h3>Bônus: receber um formulário</h3>
+  <p>Para criar pedidos, a action recebe um <strong>ViewModel</strong>, uma classe feita para os dados de uma tela. Atributos como <code>[Required]</code> são verificados antes da action rodar, e o resultado fica em <code>ModelState</code>:</p>
+<pre><code><span class="k">public class</span> <span class="t">NovoPedido</span>
+{
+    [<span class="t">Required</span>] <span class="k">public string</span> Cliente { <span class="k">get</span>; <span class="k">set</span>; } = <span class="s">""</span>;
+    <span class="k">public decimal</span> Subtotal { <span class="k">get</span>; <span class="k">set</span>; }
+}
+
+[<span class="t">HttpPost</span>]
+<span class="k">public</span> <span class="t">IActionResult</span> Criar(<span class="t">NovoPedido</span> form)
+{
+    <span class="k">if</span> (!ModelState.IsValid) <span class="k">return</span> View(form);       <span class="c">// reexibe o formulário com os erros</span>
+    <span class="k">int</span> id = _pedidos.Criar(form);
+    <span class="k">return</span> RedirectToAction(<span class="s">"Detalhes"</span>, <span class="k">new</span> { id });  <span class="c">// vai para /Pedidos/Detalhes/{id}</span>
+}</code></pre>
+  <p>Se várias actions começarem a repetir o mesmo trabalho (checar login, registrar log), a documentação recomenda tirar isso delas e colocar num <strong>filtro</strong>, como <code>[Authorize]</code>.</p>
+</section>
+
+<!-- Termos -->
+<section style="--c:var(--purple)">
+  <div class="sh"><span class="ic"><svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span>Termos</div>
+  <h2>O vocabulário da lição</h2>
+  <dl>
+    <div><dt>MVC (Model-View-Controller)</dt> <dd>padrão que separa uma aplicação em três grupos de componentes: Model, View e Controller.<span class="avoid">Evite: usar "MVC" e "ASP.NET Core MVC" como sinônimos. O primeiro é o padrão; o segundo, o framework.</span></dd></div>
+    <div><dt>Model</dt> <dd>o estado da aplicação e as regras de negócio que operam sobre ele (aqui, <code>Pedido</code> e <code>Total()</code>).<span class="avoid">Evite: "a tabela do banco". O Model inclui a regra, não só os campos.</span></dd></div>
+    <div><dt>View</dt> <dd>o template que apresenta o conteúdo na interface, com lógica mínima e só de apresentação.<span class="avoid">Evite: "o front-end".</span></dd></div>
+    <div><dt>Controller</dt> <dd>a classe que recebe a requisição, trabalha com o Model e escolhe a View ou o resultado.<span class="avoid">Evite: "o cérebro da aplicação". Regra de negócio não mora nele.</span></dd></div>
+    <div><dt>Action</dt> <dd>um método público do controller que trata uma requisição.<span class="avoid">Evite: "rota". A rota é o formato que leva até a action.</span></dd></div>
+    <div><dt>IActionResult</dt> <dd>o objeto que a action devolve e que produz a resposta: <code>View()</code>, <code>NotFound()</code>, <code>Json()</code>, <code>RedirectToAction()</code>.</dd></div>
+    <div><dt>Roteamento</dt> <dd>o mecanismo que compara a URL com formatos como <code>{controller=Home}/{action=Index}/{id?}</code> e chama a action correspondente.</dd></div>
+    <div><dt>Model binding</dt> <dd>a conversão automática dos dados da requisição (rota, query string, formulário, headers) em parâmetros da action.</dd></div>
+    <div><dt>ModelState</dt> <dd>o resultado do model binding e da validação; <code>ModelState.IsValid</code> diz se os atributos como <code>[Required]</code> foram respeitados.</dd></div>
+    <div><dt>ViewModel</dt> <dd>um tipo criado para carregar os dados que uma View específica mostra ou recebe (aqui, <code>NovoPedido</code>).<span class="avoid">Evite: chamar de "Model" sem qualificar; ele serve à tela, não à regra.</span></dd></div>
+    <div><dt>Razor</dt> <dd>a linguagem de template que embute C# em HTML nos arquivos <code>.cshtml</code>.</dd></div>
+    <div><dt>Separação de responsabilidades</dt> <dd>o princípio de dar a cada parte do código um só trabalho.<span class="avoid">Evite: "organizar em pastas". Separar pastas não separa dependências.</span></dd></div>
+    <div><dt>Injeção de dependência</dt> <dd>o controller recebe os serviços de que precisa (como <code>IPedidoRepositorio</code>) pelo construtor, em vez de criá-los.</dd></div>
+    <div><dt>Filtro</dt> <dd>código que roda antes ou depois de uma action, como <code>[Authorize]</code>, para tarefas que se repetem entre actions.</dd></div>
+  </dl>
+</section>
+
+<!-- Check -->
+<section style="--c:var(--teal)">
+  <div class="sh"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg></span>Verifique</div>
+  <h2>Aplique em casos novos</h2>
+
+  <div class="q">
+    <p class="ask">1. A padaria quer enviar por e-mail um resumo do pedido com o total. Onde o e-mail deve obter o total?</p>
+    <button data-why="Isso recria o bug dos R$ 108: duas cópias da regra que vão divergir na próxima mudança.">Copiar o <code>if</code> do desconto para o código que monta o e-mail.</button>
+    <button data-ok="1" data-why="Certo. A regra mora no Model; o e-mail é só mais um consumidor, como o site e o app.">Chamar <code>pedido.Total()</code>, que já está no Model.</button>
+    <button data-why="A View só apresenta. Fazer o e-mail depender de uma página HTML amarra a regra à tela de novo.">Calcular na View <code>Detalhes.cshtml</code> e reaproveitar o HTML.</button>
+    <p class="why" aria-live="polite"></p>
+    <p class="answer">Resposta: chamar <code>pedido.Total()</code> no Model.</p>
+  </div>
+
+  <div class="q">
+    <p class="ask">2. O designer quer mostrar o pedido como cards em vez de tabela. Quais arquivos mudam?</p>
+    <button data-ok="1" data-why="Certo. Apresentação é trabalho da View; Model e Controller não sabem como o HTML é.">Só <code>Views/Pedidos/Detalhes.cshtml</code>.</button>
+    <button data-why="O Model não depende da View. Layout não toca a regra.">A View e o <code>Pedido.cs</code>.</button>
+    <button data-why="Esse era exatamente o problema do método único que o MVC remove.">View, Controller e Model.</button>
+    <p class="why" aria-live="polite"></p>
+    <p class="answer">Resposta: só a View.</p>
+  </div>
+
+  <div class="q">
+    <p class="ask">3. Você encontra uma action <code>Finalizar</code> com 80 linhas: abre conexão com o banco, calcula o frete, aplica cupom e no fim faz <code>return View()</code>. O que fazer?</p>
+    <button data-why="A documentação descreve o controller como abstração da interface que, bem fatorado, não contém acesso a dados nem regra de negócio.">Nada: o controller é o lugar das decisões no MVC.</button>
+    <button data-ok="1" data-why="Certo. Frete e cupom vão para o Model ou para serviços injetados no construtor; a action valida a entrada, chama esses serviços e escolhe o resultado.">Mover frete, cupom e banco para o Model ou serviços injetados; a action só valida, chama e escolhe a resposta.</button>
+    <button data-why="A View deve ter lógica mínima e só de apresentação. Seria trocar um método inchado por uma View inchada.">Mover os cálculos para a View, que já recebe o Model.</button>
+    <p class="why" aria-live="polite"></p>
+    <p class="answer">Resposta: levar a regra e o acesso a dados para o Model e serviços; a action fica fina.</p>
+  </div>
+
+  <div class="q">
+    <p class="ask">4. Com a rota <code>{controller=Home}/{action=Index}/{id?}</code>, quem responde a <code>/Clientes/Editar/7</code>?</p>
+    <button data-ok="1" data-why="Certo. 1º segmento = controller, 2º = action, 3º = id.">O método <code>Editar</code> do <code>ClientesController</code>, com <code>id = 7</code>.</button>
+    <button data-why="Home e Index são só os padrões para quando o segmento falta, como na URL /.">O método <code>Index</code> do <code>HomeController</code>, com <code>id = 7</code>.</button>
+    <button data-why="A ordem é controller e depois action: Clientes é o controller, Editar é a action.">O método <code>Clientes</code> do <code>EditarController</code>, com <code>id = 7</code>.</button>
+    <p class="why" aria-live="polite"></p>
+    <p class="answer">Resposta: <code>ClientesController.Editar(7)</code>.</p>
+  </div>
+
+  <div class="q">
+    <p class="ask">5. Um formulário chega com <code>Cliente</code> vazio, e <code>NovoPedido.Cliente</code> tem <code>[Required]</code>. O que acontece em <code>Criar(NovoPedido form)</code> do exemplo?</p>
+    <button data-why="Num controller como o da lição, a validação roda antes, mas a action é chamada e lê o resultado em ModelState.">A action não é chamada e o servidor devolve erro 500.</button>
+    <button data-ok="1" data-why="Certo. A validação marca o erro em ModelState; a action vê IsValid == false e reexibe o formulário com a mensagem."><code>ModelState.IsValid</code> é <code>false</code> e a action devolve <code>View(form)</code>, reexibindo o formulário.</button>
+    <button data-why="O [Required] é checado antes da action; o if com ModelState.IsValid impede que o pedido seja salvo.">O pedido é salvo com cliente vazio.</button>
+    <p class="why" aria-live="polite"></p>
+    <p class="answer">Resposta: <code>IsValid</code> é false e o formulário é reexibido.</p>
+  </div>
+</section>
+
+<!-- Fontes -->
+<section style="--c:var(--sand)">
+  <div class="sh"><span class="ic"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></span>Fontes</div>
+  <h2>Onde isto foi verificado</h2>
+  <ul class="src">
+    <li><a href="https://learn.microsoft.com/pt-br/aspnet/core/mvc/overview">Visão geral do ASP.NET Core MVC</a> (Microsoft Learn). Responsabilidades de Model, View e Controller, direção das dependências, roteamento, model binding, validação, Razor.<span class="next">Leia a seguir</span></li>
+    <li><a href="https://learn.microsoft.com/pt-br/aspnet/core/mvc/controllers/actions">Tratar solicitações com controladores no ASP.NET Core MVC</a> (Microsoft Learn). O que é controller e action, controller como abstração da interface, métodos auxiliares <code>View</code>, <code>NotFound</code>, <code>RedirectToAction</code>, <code>Json</code>, filtros.</li>
+  </ul>
+</section>
+</main>
+
+<script>
+document.querySelectorAll('.q').forEach(function (q) {
+  var why = q.querySelector('.why');
+  var buttons = q.querySelectorAll('button');
+  buttons.forEach(function (b) {
+    b.addEventListener('click', function () {
+      buttons.forEach(function (x) { x.classList.remove('right', 'wrong'); });
+      var ok = b.dataset.ok === '1';
+      b.classList.add(ok ? 'right' : 'wrong');
+      why.textContent = b.dataset.why;
+      why.className = 'why show ' + (ok ? 'right' : 'wrong');
+    });
+  });
+});
+</script>
+</body>
+</html>

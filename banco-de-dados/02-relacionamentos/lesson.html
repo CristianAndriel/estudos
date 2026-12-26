@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Relacionamentos — Banco de dados 2/3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FFFFFF;--subtle:#F5F7F9;
+  --ink:#1B2632;--body:#263444;--muted:#4A5D72;--faint:#677A8E;
+  --line:#E3E8ED;--line2:#CBD3DB;
+  --sand-bg:#FCFAF7;--sand-line:#E6D5C1;--sand-ink:#5B4630;
+  --term:#5A4BD1;--term-bg:#ECEAFB;
+  --ok:#2F8A5B;--ok-bg:#E3F3EA;--bad:#B83A31;--bad-bg:#FBE6E3;--focus:#3767A8;
+  --blue:#3767A8;--amber:#B87A12;--purple:#5A4BD1;--green:#2F8A5B;--teal:#0E7C86;--sand:#8A6A3F;
+  --out:#3767A8;--back:#C9A96E;--err:#B83A31;
+  --code-bg:#0F161E;--code-ink:#D9DFE5;
+  --sans:"Onest",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
+  --label:"Oxanium","Onest",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{color-scheme:light;background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--body);font:400 16.5px/1.65 var(--sans);-webkit-font-smoothing:antialiased}
+main{max-width:760px;margin:0 auto;padding:36px 16px 88px}
+h1{font-weight:700;font-size:clamp(24px,3.4vw,30px);line-height:1.2;letter-spacing:-0.03em;color:var(--ink);text-wrap:balance;margin:22px 0 10px}
+h2{font-weight:600;font-size:20px;line-height:1.3;letter-spacing:-0.03em;color:var(--ink);text-wrap:balance;margin:10px 0 12px}
+h3{font-weight:600;font-size:16.5px;color:var(--ink);margin:26px 0 8px;letter-spacing:-0.01em}
+p{margin:0 0 14px}
+ul,ol{margin:0 0 14px;padding-left:22px}
+li{margin:4px 0}
+strong{font-weight:600;color:var(--ink)}
+a{color:var(--blue)}
+.promise{color:var(--muted);font-size:17.5px;margin:0 0 22px}
+.series{font-size:14px;color:var(--faint);display:flex;flex-wrap:wrap;gap:6px 16px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.series a{color:var(--muted);text-decoration:none}
+.series a:hover{color:var(--ink)}
+.series a[aria-current]{color:var(--ink);font-weight:500}
+section{margin-top:56px}
+.sh{display:flex;align-items:center;gap:10px;font:600 12px/1 var(--label);text-transform:uppercase;letter-spacing:.08em;color:var(--c)}
+.sh .ic{width:26px;height:26px;border-radius:4px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 12%,transparent)}
+.sh svg{width:15px;height:15px;stroke:var(--c);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+code{font-variant-ligatures:none;font-family:var(--mono);font-size:.86em;background:var(--subtle);border:1px solid var(--line);border-radius:4px;padding:.05em .35em;color:var(--ink)}
+pre{font-variant-ligatures:none;margin:0 0 16px;background:var(--code-bg);color:var(--code-ink);border-radius:4px;padding:14px 16px;overflow-x:auto;font:400 13.5px/1.6 var(--mono);font-variant-numeric:tabular-nums}
+pre code{background:none;border:0;padding:0;color:inherit;font-size:inherit}
+pre .k{color:#7FA8E6} pre .s{color:#E6C998} pre .n{color:#E0A63C} pre .c{color:#8696A7}
+pre.out{background:var(--subtle);color:var(--body);border:1px solid var(--line)}
+pre.out::before{content:"resultado";display:block;font:600 11px/1 var(--label);letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-bottom:10px}
+pre.out .e{color:var(--bad)}
+.tbl{overflow-x:auto;margin:0 0 18px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--subtle);color:var(--ink);font-weight:500}
+td.m,th.m{font-family:var(--mono);font-size:13.5px;font-variant-numeric:tabular-nums}
+tr.hit td{background:var(--bad-bg)}
+.key{background:var(--sand-bg);border:1px solid var(--sand-line);border-radius:4px;padding:16px 18px;margin:22px 0}
+.key h3{color:var(--sand-ink);margin:0 0 6px;font-size:15.5px}
+.key p{margin:0;color:var(--sand-ink)}
+.causes{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:10px}
+.causes li{border:1px solid var(--line);border-radius:4px;padding:12px 14px;margin:0}
+.causes b{font:500 13px var(--mono);color:var(--teal);margin-right:6px}
+.fix{border:1px solid var(--line);border-radius:4px;padding:14px 16px 4px;margin:0 0 14px}
+.fix h3{margin:0 0 8px;display:flex;flex-wrap:wrap;gap:8px;align-items:baseline}
+.chip{font:500 12px/1.4 var(--mono);color:var(--ok);background:var(--ok-bg);border:1px solid color-mix(in srgb,var(--ok) 35%,transparent);border-radius:4px;padding:1px 7px}
+figure{margin:20px 0 26px}
+figure svg{width:100%;height:auto;display:block}
+figure.map{border:1px solid var(--line);border-radius:4px;padding:14px;margin-top:4px}
+svg text{font-family:var(--sans);font-size:13px;fill:var(--body)}
+svg .ti{fill:var(--ink);font-weight:500}
+svg .tm{font-family:var(--mono);font-size:12px}
+svg .tf{fill:var(--muted);font-size:11.5px}
+svg .tb{fill:var(--bad)}
+svg .to{fill:var(--ok)}
+svg .ts{fill:var(--sand-ink)}
+svg .box{fill:var(--subtle);stroke:var(--line2);stroke-width:1}
+svg .plain{fill:var(--bg);stroke:var(--line2);stroke-width:1}
+svg .hl{fill:var(--sand-bg);stroke:var(--sand-line);stroke-width:1.5}
+svg .bad{fill:var(--bad-bg);stroke:var(--bad);stroke-width:1.2}
+svg .ok{fill:var(--ok-bg);stroke:var(--ok);stroke-width:1.2}
+svg .a-out{stroke:var(--out);stroke-width:1.6;fill:none;marker-end:url(#m-out)}
+svg .a-back{stroke:var(--back);stroke-width:1.6;fill:none;marker-end:url(#m-back)}
+svg .a-err{stroke:var(--err);stroke-width:1.6;fill:none;marker-end:url(#m-err)}
+dl.terms{margin:0;border-top:1px solid var(--line)}
+.terms div{padding:12px 0;border-bottom:1px solid var(--line)}
+.terms dt{color:var(--term);font-weight:600}
+.terms dd{margin:2px 0 0}
+.terms .avoid{display:block;color:var(--faint);font-size:14.5px;margin-top:2px}
+.q{border:1px solid var(--line);border-radius:4px;padding:16px 18px;margin:0 0 14px}
+.q .ask{color:var(--ink);font-weight:500;margin:0 0 4px}
+.q button{display:block;width:100%;text-align:left;font:400 15.5px/1.45 var(--sans);color:var(--body);background:var(--bg);border:1px solid var(--line2);border-radius:4px;padding:10px 12px;margin:8px 0 0;cursor:pointer}
+.q button:hover{background:var(--subtle)}
+.q button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.q button.right{background:var(--ok-bg);border-color:var(--ok)}
+.q button.wrong{background:var(--bad-bg);border-color:var(--bad)}
+.q .why{margin:12px 0 2px;padding:10px 12px;background:var(--subtle);border:1px solid var(--line);border-radius:4px;font-size:15px}
+.src li{margin:8px 0}
+.next{background:var(--sand-bg);border:1px solid var(--sand-line);border-radius:4px;padding:12px 14px;list-style:none;margin-left:-22px}
+.next::before{content:"Próxima leitura";display:block;font:600 11px/1 var(--label);letter-spacing:.08em;text-transform:uppercase;color:var(--sand-ink);margin-bottom:6px}
+.foot{margin-top:40px;padding-top:14px;border-top:1px solid var(--line);font-size:14px;color:var(--faint)}
+.navnext{display:flex;justify-content:space-between;gap:12px;margin-top:28px;font-size:15px}
+.navnext a{border:1px solid var(--line2);border-radius:4px;padding:10px 14px;text-decoration:none;color:var(--ink)}
+.navnext a:hover{background:var(--subtle)}
+@media print{
+  body{font-size:11pt}
+  main{max-width:none;padding:0}
+  .q .why[hidden]{display:block!important}
+  .q button[data-ok]{background:var(--ok-bg);border-color:var(--ok)}
+  pre{white-space:pre-wrap}
+  figure,pre,.q,.fix,.key{break-inside:avoid}
+  .navnext{display:none}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="m-out" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3767A8"/></marker>
+    <marker id="m-back" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#C9A96E"/></marker>
+    <marker id="m-err" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B83A31"/></marker>
+  </defs>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/></symbol>
+  <symbol id="i-bag" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r="1"/></symbol>
+  <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.940-7.94l-3.76 3.76z"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+</svg>
+
+<main>
+<nav class="series" aria-label="Série Banco de dados">
+  <span>Banco de dados</span>
+  <a href="../01-crud/lesson.html">1 · CRUD em SQL</a>
+  <a href="lesson.html" aria-current="page">2 · Relacionamentos</a>
+  <a href="../03-transacoes-acid/lesson.html">3 · Transações e ACID</a>
+</nav>
+
+<h1>Relacionamentos: cada fato guardado uma vez, tabelas ligadas por chaves</h1>
+<p class="promise">Ao terminar, você sabe por que um pedido não guarda o e-mail do cliente, o que uma chave estrangeira impede e como o <code>JOIN</code> remonta os dados espalhados em várias tabelas.</p>
+
+<figure class="map" aria-label="Mapa: tabelas clientes, pedidos, itens_pedido e produtos ligadas por chaves estrangeiras">
+<svg viewBox="0 0 760 200" role="img">
+  <defs><marker id="m-rel" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8A6A3F"/></marker></defs>
+  <!-- clientes -->
+  <rect class="plain" x="16" y="30" width="150" height="108" rx="4"/>
+  <rect class="box" x="16" y="30" width="150" height="30" rx="4"/>
+  <text class="ti tm" x="91" y="50" text-anchor="middle">clientes</text>
+  <text class="tm" x="28" y="77">id</text><text class="tf" x="154" y="77" text-anchor="end">PK</text>
+  <text class="tm" x="28" y="103">nome</text>
+  <text class="tm" x="28" y="129">email</text>
+  <!-- pedidos -->
+  <rect class="plain" x="210" y="30" width="150" height="108" rx="4"/>
+  <rect class="box" x="210" y="30" width="150" height="30" rx="4"/>
+  <text class="ti tm" x="285" y="50" text-anchor="middle">pedidos</text>
+  <text class="tm" x="222" y="77">id</text><text class="tf" x="348" y="77" text-anchor="end">PK</text>
+  <rect class="hl" x="211" y="86" width="148" height="26"/>
+  <text class="tm ts" x="222" y="103">cliente_id</text><text class="tf ts" x="348" y="103" text-anchor="end">FK</text>
+  <text class="tm" x="222" y="129">criado_em</text>
+  <!-- itens_pedido -->
+  <rect class="plain" x="404" y="30" width="150" height="108" rx="4"/>
+  <rect class="box" x="404" y="30" width="150" height="30" rx="4"/>
+  <text class="ti tm" x="479" y="50" text-anchor="middle">itens_pedido</text>
+  <rect class="hl" x="405" y="60" width="148" height="26"/>
+  <text class="tm ts" x="416" y="77">pedido_id</text><text class="tf ts" x="542" y="77" text-anchor="end">FK</text>
+  <rect class="hl" x="405" y="86" width="148" height="26"/>
+  <text class="tm ts" x="416" y="103">produto_id</text><text class="tf ts" x="542" y="103" text-anchor="end">FK</text>
+  <text class="tm" x="416" y="129">quantidade</text>
+  <!-- produtos -->
+  <rect class="plain" x="598" y="30" width="146" height="134" rx="4"/>
+  <rect class="box" x="598" y="30" width="146" height="30" rx="4"/>
+  <text class="ti tm" x="671" y="50" text-anchor="middle">produtos</text>
+  <text class="tm" x="610" y="77">id</text><text class="tf" x="732" y="77" text-anchor="end">PK</text>
+  <text class="tm" x="610" y="103">nome</text>
+  <text class="tm" x="610" y="129">preco</text>
+  <text class="tm" x="610" y="155">estoque</text>
+  <!-- ligações -->
+  <path d="M211 99 C188 99 190 73 168 73" stroke="#8A6A3F" stroke-width="1.6" fill="none" marker-end="url(#m-rel)"/>
+  <path d="M405 73 L362 73" stroke="#8A6A3F" stroke-width="1.6" fill="none" marker-end="url(#m-rel)"/>
+  <path d="M553 99 C576 99 574 73 596 73" stroke="#8A6A3F" stroke-width="1.6" fill="none" marker-end="url(#m-rel)"/>
+  <text class="tf ts" x="188" y="22" text-anchor="middle">1 : N</text>
+  <text class="tf ts" x="382" y="22" text-anchor="middle">1 : N</text>
+  <text class="tf ts" x="576" y="22" text-anchor="middle">N : 1</text>
+  <text class="tf" x="479" y="160" text-anchor="middle">junção N : N</text>
+  <text class="tf" x="479" y="176" text-anchor="middle">pedidos ↔ produtos</text>
+</svg>
+</figure>
+
+<!-- 1 -->
+<section style="--c:var(--blue)">
+  <div class="sh"><span class="ic"><svg><use href="#i-bag"/></svg></span>1 · O cenário</div>
+  <h2>A padaria começa a aceitar encomendas</h2>
+  <p>A tabela <code>produtos</code> da <a href="../01-crud/lesson.html">lição 1</a> funciona. Agora o site recebe encomendas, e a primeira versão guarda tudo numa tabela só: quem pediu, o e-mail, o produto e a quantidade.</p>
+<pre class="sql"><code>CREATE TABLE pedidos_planos (
+  id            serial PRIMARY KEY,
+  cliente_nome  text,
+  cliente_email text,
+  produto       text,
+  qtd           integer
+);</code></pre>
+  <div class="tbl"><table>
+    <thead><tr><th class="m">id</th><th>cliente_nome</th><th>cliente_email</th><th>produto</th><th class="m">qtd</th></tr></thead>
+    <tbody>
+      <tr><td class="m">1</td><td>Ana Souza</td><td class="m">ana@ex.com</td><td>Pão francês</td><td class="m">10</td></tr>
+      <tr><td class="m">2</td><td>Ana Souza</td><td class="m">ana@ex.com</td><td>Café 500g</td><td class="m">1</td></tr>
+      <tr><td class="m">3</td><td>Ana Sousa</td><td class="m">ana@ex.com</td><td>Pão de queijo (kg)</td><td class="m">1</td></tr>
+    </tbody>
+  </table></div>
+  <p>Na terceira encomenda, a atendente digitou “Sousa” com S. Parece detalhe.</p>
+</section>
+
+<!-- 2 -->
+<section style="--c:var(--amber)">
+  <div class="sh"><span class="ic"><svg><use href="#i-alert"/></svg></span>2 · O que quebra</div>
+  <h2>Ana troca de e-mail e passa a ter dois</h2>
+  <p>Ana pede para usar o endereço novo, <code>ana.souza@ex.com</code>. O sistema atualiza as encomendas dela:</p>
+<pre class="sql"><code>UPDATE pedidos_planos SET cliente_email = 'ana.souza@ex.com'
+WHERE cliente_nome = 'Ana Souza';</code></pre>
+<pre class="out"><code>UPDATE 2
+ id | cliente_nome |  cliente_email   |      produto       | qtd
+----+--------------+------------------+--------------------+-----
+  1 | Ana Souza    | ana.souza@ex.com | Pão francês        |  10
+  2 | Ana Souza    | ana.souza@ex.com | Café 500g          |   1
+  3 | Ana Sousa    | ana@ex.com       | Pão de queijo (kg) |   1</code></pre>
+  <figure aria-label="O UPDATE atinge as duas linhas com Ana Souza; a linha com Ana Sousa continua com o e-mail antigo">
+  <svg viewBox="0 0 760 178" role="img">
+    <rect class="box" x="16" y="48" width="320" height="84" rx="4"/>
+    <text class="tm ti" x="30" y="78">UPDATE pedidos_planos</text>
+    <text class="tm ti" x="30" y="96">SET cliente_email = 'ana.souza@ex.com'</text>
+    <text class="tm ti" x="30" y="114">WHERE cliente_nome = 'Ana Souza'</text>
+    <rect class="box" x="390" y="14" width="354" height="42" rx="4"/>
+    <text class="tm" x="404" y="40">1 · Ana Souza · Pão francês</text>
+    <text class="tm ti" x="732" y="40" text-anchor="end">ana.souza@…</text>
+    <rect class="box" x="390" y="68" width="354" height="42" rx="4"/>
+    <text class="tm" x="404" y="94">2 · Ana Souza · Café 500g</text>
+    <text class="tm ti" x="732" y="94" text-anchor="end">ana.souza@…</text>
+    <rect class="bad" x="390" y="122" width="354" height="42" rx="4"/>
+    <text class="tm ti" x="404" y="148">3 · Ana Sousa · Pão de queijo</text>
+    <text class="tm tb" x="732" y="148" text-anchor="end">ana@ex.com</text>
+    <path class="a-out" d="M336 76 C364 76 360 35 386 35"/>
+    <path class="a-out" d="M336 96 C362 96 362 89 386 89"/>
+  </svg>
+  </figure>
+  <ol>
+    <li>O <code>WHERE</code> procura o texto exato <code>'Ana Souza'</code>.</li>
+    <li>As linhas 1 e 2 casam e recebem o e-mail novo.</li>
+    <li>A linha 3 diz “Ana Sousa”, não casa e fica com <code>ana@ex.com</code>.</li>
+    <li>Agora a mesma pessoa tem dois e-mails no banco. O aviso de “encomenda pronta” do pão de queijo vai para o endereço antigo.</li>
+  </ol>
+  <p>Os outros comandos do CRUD sofrem do mesmo jeito. Carla quer se cadastrar para receber promoções, mas ainda não encomendou nada: sem um pedido, não há linha onde guardar o nome e o e-mail dela. E se o único pedido de um cliente for apagado, o cliente some junto.</p>
+</section>
+
+<!-- 3 -->
+<section style="--c:var(--teal)">
+  <div class="sh"><span class="ic"><svg><use href="#i-search"/></svg></span>3 · Por que quebra</div>
+  <h2>O mesmo fato copiado em vários lugares, sem nada que ligue as cópias</h2>
+  <ul class="causes">
+    <li><b>A</b>“O e-mail da Ana é X” é <strong>um fato só</strong>, mas está guardado em <strong>uma cópia por encomenda</strong>. Toda alteração precisa acertar todas as cópias, e basta errar uma para o banco passar a se contradizer.</li>
+    <li><b>B</b>As cópias são achadas por <strong>texto digitado</strong>. Nada diz ao banco que “Ana Souza” e “Ana Sousa” são a mesma cliente, porque nenhum valor identifica a pessoa.</li>
+    <li><b>C</b>A tabela mistura <strong>dois assuntos</strong>: quem é o cliente e o que foi encomendado. Por isso um não existe sem o outro: não há cliente sem pedido, e quando o pedido some o cliente some junto.</li>
+  </ul>
+</section>
+
+<!-- 4 -->
+<section style="--c:var(--sand)">
+  <div class="sh"><span class="ic"><svg><use href="#i-tag"/></svg></span>4 · O nome</div>
+  <h2>Relacionamento por chave estrangeira</h2>
+  <p>A saída é dar a cada assunto a sua tabela, cada uma com chave primária, e ligar as tabelas por um <strong>relacionamento</strong>. O pedido deixa de copiar os dados da cliente e guarda só o <code>id</code> dela, numa coluna que é uma <strong>chave estrangeira</strong>.</p>
+  <p>Na definição do PostgreSQL, uma chave estrangeira <em>“specifies that the values in a column (or a group of columns) must match the values appearing in some row of another table”</em>. Manter essa correspondência se chama <strong>integridade referencial</strong>.</p>
+  <p>Os relacionamentos variam pela quantidade de cada lado:</p>
+  <ul>
+    <li><strong>1 : N</strong>: uma cliente tem vários pedidos, e cada pedido é de uma cliente só. A chave estrangeira fica do lado N: <code>pedidos.cliente_id</code>.</li>
+    <li><strong>N : N</strong>: um pedido tem vários produtos, e um produto aparece em vários pedidos. Nenhuma das duas tabelas comporta isso sozinha, então surge uma <strong>tabela de junção</strong>, <code>itens_pedido</code>, com uma chave estrangeira para cada lado.</li>
+  </ul>
+  <div class="key">
+    <h3>A ideia central</h3>
+    <p>Cada fato fica guardado numa única linha, identificada pela chave primária. As outras tabelas apontam para essa linha pela chave estrangeira, e o <code>JOIN</code> junta as peças na hora da leitura.</p>
+  </div>
+</section>
+
+<!-- 5 -->
+<section style="--c:var(--green)">
+  <div class="sh"><span class="ic"><svg><use href="#i-wrench"/></svg></span>5 · Como resolve</div>
+  <h2>Três tabelas novas, e o banco vigiando as ligações</h2>
+
+  <div class="fix">
+    <h3>Uma tabela por assunto <span class="chip">remove as causas B e C</span></h3>
+    <p>Clientes passam a existir por conta própria, com uma chave que as identifica. <code>UNIQUE</code> no e-mail impede uma segunda “Ana” com o mesmo endereço.</p>
+<pre class="sql"><code>CREATE TABLE clientes (
+  id    serial PRIMARY KEY,
+  nome  text NOT NULL,
+  email text NOT NULL UNIQUE
+);
+
+INSERT INTO clientes (nome, email) VALUES
+  ('Ana Souza',  'ana@ex.com'),
+  ('Bruno Lima', 'bruno@ex.com'),
+  ('Carla Dias', 'carla@ex.com');   -- Carla existe sem ter pedido nada</code></pre>
+  </div>
+
+  <div class="fix">
+    <h3>O pedido aponta para a cliente <span class="chip">remove a causa A</span></h3>
+    <p>Em vez de nome e e-mail, o pedido guarda só <code>cliente_id</code>. <code>REFERENCES clientes (id)</code> faz dela uma chave estrangeira, e <code>NOT NULL</code> obriga todo pedido a ter dona (sem ele, um <code>cliente_id</code> nulo passaria pela checagem).</p>
+<pre class="sql"><code>CREATE TABLE pedidos (
+  id         serial PRIMARY KEY,
+  cliente_id integer NOT NULL REFERENCES clientes (id),
+  criado_em  date NOT NULL DEFAULT current_date
+);
+
+INSERT INTO pedidos (cliente_id, criado_em) VALUES
+  (1, '2026-12-20'), (1, '2026-12-22'), (2, '2026-12-23');</code></pre>
+    <p>A troca de e-mail agora mexe em <strong>uma</strong> linha, e todos os pedidos da Ana passam a mostrar o endereço novo, porque nenhum deles guardava uma cópia:</p>
+<pre class="sql"><code>UPDATE clientes SET email = 'ana.souza@ex.com' WHERE id = 1;
+
+SELECT p.id AS pedido, c.nome, c.email, p.criado_em
+FROM pedidos p
+JOIN clientes c ON c.id = p.cliente_id
+ORDER BY p.id;</code></pre>
+<pre class="out"><code>UPDATE 1
+ pedido |    nome    |      email       | criado_em
+--------+------------+------------------+------------
+      1 | Ana Souza  | ana.souza@ex.com | 2026-12-20
+      2 | Ana Souza  | ana.souza@ex.com | 2026-12-22
+      3 | Bruno Lima | bruno@ex.com     | 2026-12-23</code></pre>
+    <p>E o banco recusa um pedido que aponta para uma cliente inexistente:</p>
+<pre class="sql"><code>INSERT INTO pedidos (cliente_id) VALUES (99);</code></pre>
+<pre class="out"><code><span class="e">ERROR:  insert or update on table "pedidos" violates foreign key constraint "pedidos_cliente_id_fkey"</span>
+DETAIL:  Key (cliente_id)=(99) is not present in table "clientes".</code></pre>
+  </div>
+
+  <div class="fix">
+    <h3><code>JOIN</code> e <code>LEFT JOIN</code>: remontar na leitura</h3>
+    <figure aria-label="Cada pedido aponta para uma linha de clientes; Carla não tem nenhum pedido apontando para ela">
+    <svg viewBox="0 0 760 196" role="img">
+      <text class="tf" x="16" y="20">clientes</text>
+      <text class="tf" x="440" y="20">pedidos</text>
+      <rect class="box" x="16" y="32" width="320" height="40" rx="4"/>
+      <text class="tm ti" x="30" y="57">1 · Ana Souza · ana.souza@ex.com</text>
+      <rect class="box" x="16" y="84" width="320" height="40" rx="4"/>
+      <text class="tm ti" x="30" y="109">2 · Bruno Lima · bruno@ex.com</text>
+      <rect class="plain" x="16" y="136" width="320" height="40" rx="4" stroke-dasharray="4 3"/>
+      <text class="tm" x="30" y="161">3 · Carla Dias · carla@ex.com</text>
+      <rect class="box" x="440" y="32" width="304" height="40" rx="4"/>
+      <text class="tm" x="454" y="57">pedido 1 · cliente_id <tspan class="ts" style="font-weight:600">1</tspan></text>
+      <rect class="box" x="440" y="84" width="304" height="40" rx="4"/>
+      <text class="tm" x="454" y="109">pedido 2 · cliente_id <tspan class="ts" style="font-weight:600">1</tspan></text>
+      <rect class="box" x="440" y="136" width="304" height="40" rx="4"/>
+      <text class="tm" x="454" y="161">pedido 3 · cliente_id <tspan class="ts" style="font-weight:600">2</tspan></text>
+      <path d="M440 52 L340 52" stroke="#8A6A3F" stroke-width="1.6" fill="none" marker-end="url(#m-rel)"/>
+      <path d="M440 104 C392 104 390 58 340 58" stroke="#8A6A3F" stroke-width="1.6" fill="none" marker-end="url(#m-rel)"/>
+      <path d="M440 156 C392 156 390 110 340 110" stroke="#8A6A3F" stroke-width="1.6" fill="none" marker-end="url(#m-rel)"/>
+    </svg>
+    </figure>
+    <p>O <code>JOIN</code> (ou <code>INNER JOIN</code>) devolve só os pares que casam pela condição do <code>ON</code>. Carla não tem pedido, então some do resultado. O <code>LEFT JOIN</code> mantém todas as linhas da tabela da esquerda e preenche com nulo as colunas da direita que não casaram. Aqui, <code>count(p.id)</code> conta os pedidos de cada cliente agrupada pelo <code>GROUP BY</code>, e os nulos contam como zero:</p>
+<pre class="sql"><code>SELECT c.nome FROM clientes c
+JOIN pedidos p ON p.cliente_id = c.id
+GROUP BY c.nome ORDER BY c.nome;
+
+SELECT c.nome, count(p.id) AS pedidos FROM clientes c
+LEFT JOIN pedidos p ON p.cliente_id = c.id
+GROUP BY c.nome ORDER BY c.nome;</code></pre>
+<pre class="out"><code>    nome
+------------
+ Ana Souza
+ Bruno Lima
+
+    nome    | pedidos
+------------+---------
+ Ana Souza  |       2
+ Bruno Lima |       1
+ Carla Dias |       0</code></pre>
+  </div>
+
+  <div class="fix">
+    <h3>N : N com uma tabela de junção</h3>
+    <p>Cada linha de <code>itens_pedido</code> diz “este pedido leva esta quantidade deste produto”. A chave primária composta <code>(pedido_id, produto_id)</code> impede que o mesmo produto apareça duas vezes no mesmo pedido.</p>
+<pre class="sql"><code>CREATE TABLE itens_pedido (
+  pedido_id  integer REFERENCES pedidos  ON DELETE CASCADE,
+  produto_id integer REFERENCES produtos ON DELETE RESTRICT,
+  quantidade integer NOT NULL,
+  PRIMARY KEY (pedido_id, produto_id)
+);
+
+INSERT INTO itens_pedido VALUES (1,1,10), (1,2,1), (2,3,1), (3,1,6), (3,2,2);
+
+SELECT p.id AS pedido, pr.nome AS produto, i.quantidade,
+       pr.preco * i.quantidade AS subtotal
+FROM pedidos p
+JOIN itens_pedido i ON i.pedido_id = p.id
+JOIN produtos pr    ON pr.id = i.produto_id
+ORDER BY p.id, pr.nome;</code></pre>
+<pre class="out"><code> pedido |      produto       | quantidade | subtotal
+--------+--------------------+------------+----------
+      1 | Café 500g          |          1 |    18.90
+      1 | Pão francês        |         10 |     9.00
+      2 | Pão de queijo (kg) |          1 |    12.50
+      3 | Café 500g          |          2 |    37.80
+      3 | Pão francês        |          6 |     5.40</code></pre>
+  </div>
+
+  <div class="fix">
+    <h3>O que acontece ao apagar a linha apontada</h3>
+    <p>A cláusula <code>ON DELETE</code> diz o que fazer quando alguém apaga uma linha que outras apontam. As três escolhas desta loja, executadas:</p>
+<pre class="sql"><code>DELETE FROM produtos WHERE id = 2;   -- RESTRICT: café ainda está em pedidos
+DELETE FROM clientes WHERE id = 1;   -- padrão (NO ACTION): Ana ainda tem pedidos
+DELETE FROM pedidos  WHERE id = 2;   -- CASCADE: leva os itens junto</code></pre>
+<pre class="out"><code><span class="e">ERROR:  update or delete on table "produtos" violates foreign key constraint "itens_pedido_produto_id_fkey" on table "itens_pedido"</span>
+DETAIL:  Key (id)=(2) is still referenced from table "itens_pedido".
+<span class="e">ERROR:  update or delete on table "clientes" violates foreign key constraint "pedidos_cliente_id_fkey" on table "pedidos"</span>
+DETAIL:  Key (id)=(1) is still referenced from table "pedidos".
+DELETE 1</code></pre>
+    <div class="tbl"><table>
+      <thead><tr><th>Ação</th><th>Ao apagar a linha apontada</th></tr></thead>
+      <tbody>
+        <tr><td class="m">NO ACTION</td><td>Padrão. Dá erro se ainda houver referências, mas a checagem pode ser adiada até o fim da transação.</td></tr>
+        <tr><td class="m">RESTRICT</td><td>Dá erro na hora, sem adiamento.</td></tr>
+        <tr><td class="m">CASCADE</td><td>Apaga também as linhas que apontam para ela (os itens do pedido 2 sumiram).</td></tr>
+        <tr><td class="m">SET NULL / SET DEFAULT</td><td>Troca a referência por nulo ou pelo valor padrão.</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="fix">
+    <h3>Um detalhe de desempenho</h3>
+    <p>A chave primária ganha um índice automático, mas a coluna que <em>aponta</em> não ganha. A documentação explica que apagar ou alterar uma linha apontada exige varrer a tabela que aponta, e por isso <em>“it is often a good idea to index the referencing columns too”</em>.</p>
+<pre class="sql"><code>CREATE INDEX pedidos_cliente_id_idx ON pedidos (cliente_id);</code></pre>
+  </div>
+</section>
+
+<!-- Termos -->
+<section style="--c:var(--purple)">
+  <div class="sh"><span class="ic"><svg><use href="#i-book"/></svg></span>Termos</div>
+  <h2>O vocabulário desta lição</h2>
+  <dl class="terms">
+    <div><dt>Relacionamento</dt><dd>Ligação entre linhas de tabelas diferentes, feita por uma coluna que guarda a chave da outra tabela. <span class="avoid">Evite: “relação” como sinônimo — em SQL, “relação” é a própria tabela.</span></dd></div>
+    <div><dt>Chave primária (PK)</dt><dd>Coluna ou grupo de colunas com valores únicos e não nulos que identifica cada linha.</dd></div>
+    <div><dt>Chave estrangeira (FK)</dt><dd>Coluna cujos valores precisam existir na chave de outra tabela; o banco recusa o que não existir. <span class="avoid">Evite: “coluna de ligação” — sem <code>REFERENCES</code>, o banco não verifica nada.</span></dd></div>
+    <div><dt>Integridade referencial</dt><dd>A garantia de que toda referência aponta para uma linha que existe.</dd></div>
+    <div><dt>1 : N</dt><dd>Relacionamento em que uma linha de A se liga a várias de B, e cada linha de B a uma só de A; a FK fica em B.</dd></div>
+    <div><dt>N : N</dt><dd>Relacionamento em que várias linhas de A se ligam a várias de B; exige uma tabela de junção.</dd></div>
+    <div><dt>Tabela de junção</dt><dd>Tabela com uma FK para cada lado de um relacionamento N : N, mais os dados do par (como a quantidade). <span class="avoid">Evite: “tabela auxiliar” — ela guarda fatos de verdade.</span></dd></div>
+    <div><dt>JOIN (INNER JOIN)</dt><dd>Combina linhas de duas tabelas e devolve só os pares que satisfazem a condição do <code>ON</code>.</dd></div>
+    <div><dt>LEFT JOIN</dt><dd>Como o <code>JOIN</code>, mas mantém toda linha da esquerda sem par, com nulos nas colunas da direita.</dd></div>
+    <div><dt>ON DELETE</dt><dd>Regra da FK para quando a linha apontada é apagada: <code>NO ACTION</code>, <code>RESTRICT</code>, <code>CASCADE</code>, <code>SET NULL</code>, <code>SET DEFAULT</code>.</dd></div>
+    <div><dt>UNIQUE</dt><dd>Restrição que proíbe valores repetidos numa coluna (nulos não contam como iguais entre si).</dd></div>
+    <div><dt>Índice</dt><dd>Estrutura que o banco mantém para achar linhas por uma coluna sem varrer a tabela inteira.</dd></div>
+  </dl>
+</section>
+
+<!-- Teste -->
+<section style="--c:var(--blue)">
+  <div class="sh"><span class="ic"><svg><use href="#i-help"/></svg></span>Teste</div>
+  <h2>Aplique em casos novos</h2>
+
+  <div class="q">
+    <p class="ask">1. Numa escola, um aluno faz várias disciplinas e cada disciplina tem vários alunos. Onde fica a chave estrangeira?</p>
+    <button type="button">Em <code>alunos</code>, numa coluna <code>disciplina_id</code>.</button>
+    <button type="button">Em <code>disciplinas</code>, numa coluna <code>aluno_id</code>.</button>
+    <button type="button" data-ok>Numa tabela nova, <code>matriculas (aluno_id, disciplina_id)</code>, com uma FK para cada lado.</button>
+    <p class="why" hidden aria-live="polite">É um relacionamento N : N. Uma coluna em <code>alunos</code> só caberia uma disciplina por aluno, e o inverso valeria para a outra opção. A tabela de junção guarda um par por linha e pode ter chave primária <code>(aluno_id, disciplina_id)</code>, como <code>itens_pedido</code>.</p>
+  </div>
+
+  <div class="q">
+    <p class="ask">2. O relatório “clientes e total de pedidos” usa <code>JOIN</code> e não mostra quem nunca comprou. Qual é a correção?</p>
+    <button type="button" data-ok>Trocar por <code>clientes LEFT JOIN pedidos</code>, com <code>clientes</code> à esquerda.</button>
+    <button type="button">Trocar por <code>pedidos LEFT JOIN clientes</code>.</button>
+    <button type="button">Remover a chave estrangeira, que está escondendo linhas.</button>
+    <p class="why" hidden aria-live="polite">O <code>JOIN</code> só devolve pares que casam. O <code>LEFT JOIN</code> mantém toda linha da tabela da <em>esquerda</em>, então a que não pode faltar (clientes) tem de ficar à esquerda. Com <code>pedidos</code> à esquerda, ninguém sem pedido apareceria.</p>
+  </div>
+
+  <div class="q">
+    <p class="ask">3. Você tenta <code>DELETE FROM categorias WHERE id = 7;</code> e recebe <code>Key (id)=(7) is still referenced from table "produtos"</code>. O que isso significa?</p>
+    <button type="button">A categoria 7 não existe.</button>
+    <button type="button" data-ok>Há produtos com FK apontando para a categoria 7, e a regra <code>ON DELETE</code> dessa FK (o padrão <code>NO ACTION</code> ou <code>RESTRICT</code>) bloqueia o apagamento.</button>
+    <button type="button">O banco apagou a categoria e os produtos ficaram com nulo.</button>
+    <p class="why" hidden aria-live="polite">É a integridade referencial agindo: apagar deixaria produtos apontando para o nada. Ou você move esses produtos para outra categoria antes, ou define na FK uma regra diferente (<code>CASCADE</code>, <code>SET NULL</code>), sabendo o que ela faz.</p>
+  </div>
+
+  <div class="q">
+    <p class="ask">4. Amanhã o café sobe de 18,90 para 20,00. O subtotal do pedido 1, calculado pelo <code>JOIN</code> com <code>pr.preco * i.quantidade</code>, muda?</p>
+    <button type="button">Não; o pedido é de ontem.</button>
+    <button type="button" data-ok>Sim. Para congelar o valor cobrado, guarde <code>preco_unitario</code> em <code>itens_pedido</code> no momento da compra.</button>
+    <button type="button">Só se o pedido for apagado e recriado.</button>
+    <p class="why" hidden aria-live="polite">O <code>JOIN</code> lê o preço <em>atual</em> do produto. “Quanto custou nesta compra” é outro fato, que pertence ao item do pedido, e guardá-lo ali não é duplicação. Antes de remover uma cópia, pergunte se ela é mesmo o mesmo fato.</p>
+  </div>
+
+  <div class="q">
+    <p class="ask">5. Se <code>pedidos.cliente_id</code> tivesse só <code>REFERENCES clientes (id)</code>, sem <code>NOT NULL</code>, o comando <code>INSERT INTO pedidos (cliente_id) VALUES (NULL);</code> passaria?</p>
+    <button type="button">Não; a FK recusa qualquer valor que não esteja em <code>clientes</code>.</button>
+    <button type="button" data-ok>Sim; por padrão, uma linha com a coluna da FK nula não é checada.</button>
+    <button type="button">Sim, e o banco cria uma cliente vazia para o pedido.</button>
+    <p class="why" hidden aria-live="polite">A documentação diz que uma linha <em>“need not satisfy the foreign key constraint if any of its referencing columns are null”</em>. Por isso a lição declara <code>cliente_id integer NOT NULL REFERENCES …</code>: a FK verifica o valor e o <code>NOT NULL</code> obriga que ele exista.</p>
+  </div>
+</section>
+
+<!-- Fontes -->
+<section style="--c:var(--sand)">
+  <div class="sh"><span class="ic"><svg><use href="#i-link"/></svg></span>Fontes</div>
+  <h2>De onde vem cada afirmação</h2>
+  <ul class="src">
+    <li class="next"><a href="https://www.postgresql.org/docs/current/ddl-constraints.html#DDL-CONSTRAINTS-FK">PostgreSQL — 5.5.5 Foreign Keys</a>: definição, o exemplo de pedidos e produtos N : N, <code>ON DELETE</code>, nulos e a dica do índice.</li>
+    <li><a href="https://www.postgresql.org/docs/current/tutorial-fk.html">PostgreSQL — Tutorial 3.3, Foreign Keys</a>: integridade referencial e a mensagem de erro de FK.</li>
+    <li><a href="https://www.postgresql.org/docs/current/tutorial-join.html">PostgreSQL — Tutorial 2.6, Joins Between Tables</a>: <code>JOIN</code> e <code>LEFT OUTER JOIN</code>.</li>
+    <li><a href="https://www.postgresql.org/docs/current/queries-table-expressions.html">PostgreSQL — 7.2.1.1 Joined Tables</a>: definição formal de <code>INNER</code>, <code>LEFT</code>, <code>RIGHT</code> e <code>FULL</code>.</li>
+  </ul>
+  <p class="foot">Documentação consultada: PostgreSQL 19. Os exemplos foram executados no PostgreSQL 17.12, sobre a tabela <code>produtos</code> da lição 1, com mensagens em inglês (<code>lc_messages = 'C'</code>).</p>
+  <nav class="navnext"><a href="../01-crud/lesson.html">← 1 · CRUD em SQL</a><a href="../03-transacoes-acid/lesson.html">Próxima: 3 · Transações e ACID →</a></nav>
+</section>
+</main>
+
+<script>
+(function(){
+  var KW=new Set("SELECT FROM WHERE INSERT INTO VALUES UPDATE SET DELETE RETURNING CREATE TABLE INDEX PRIMARY KEY NOT NULL DEFAULT REFERENCES ON JOIN LEFT INNER ORDER BY GROUP AND OR AS BEGIN COMMIT ROLLBACK SAVEPOINT TO CHECK UNIQUE CASCADE RESTRICT DISTINCT SHOW".split(" "));
+  var esc=function(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");};
+  var re=/(--[^\n]*)|('(?:[^']|'')*')|\b(\d+(?:\.\d+)?)\b|\b([A-Za-z_]+)\b/g;
+  document.querySelectorAll("pre.sql code").forEach(function(el){
+    el.innerHTML=esc(el.textContent).replace(re,function(m,c,s,n,w){
+      if(c)return '<span class="c">'+c+'</span>';
+      if(s)return '<span class="s">'+s+'</span>';
+      if(n)return '<span class="n">'+n+'</span>';
+      return KW.has(w)?'<span class="k">'+w+'</span>':m;
+    });
+  });
+  document.querySelectorAll(".q").forEach(function(q){
+    var why=q.querySelector(".why"), btns=q.querySelectorAll("button");
+    btns.forEach(function(b){
+      b.addEventListener("click",function(){
+        btns.forEach(function(x){x.classList.remove("right","wrong");});
+        if(b.hasAttribute("data-ok")){b.classList.add("right");}
+        else{b.classList.add("wrong");q.querySelector("button[data-ok]").classList.add("right");}
+        why.hidden=false;
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>

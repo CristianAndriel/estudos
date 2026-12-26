@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>7. Registry, tag e digest · Docker do zero ao avançado</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FFFFFF;--subtle:#F5F7F9;--ink:#1B2632;--body:#263444;--muted:#4A5D72;--faint:#677A8E;
+--line:#E3E8ED;--line2:#CBD3DB;--sand-bg:#FCFAF7;--sand-bd:#E6D5C1;--sand-ink:#5B4630;
+--term:#5A4BD1;--term-bg:#ECEAFB;--ok:#2F8A5B;--ok-bg:#E3F3EA;--no:#B83A31;--no-bg:#FBE6E3;--focus:#3767A8;
+--blue:#3767A8;--amber:#B87A12;--purple:#5A4BD1;--green:#2F8A5B;--teal:#0E7C86;--sand:#8A6A3F;
+--out:#3767A8;--back:#C9A96E;--err:#B83A31;color-scheme:light}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--body);font:400 16.5px/1.65 Onest,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:28px 16px 80px}
+a{color:var(--blue);text-underline-offset:2px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.top{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;font-size:14px;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:12px}
+.top a{color:var(--muted);text-decoration:none}.top a:hover{color:var(--ink)}
+.num{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}
+h1{font:700 clamp(24px,3.4vw,30px)/1.2 Onest,system-ui,sans-serif;letter-spacing:-0.03em;color:var(--ink);margin:28px 0 8px;text-wrap:balance}
+.promise{font-size:18px;color:var(--muted);margin:0 0 24px;text-wrap:pretty}
+h2{font:600 20px/1.3 Onest,system-ui,sans-serif;letter-spacing:-0.03em;color:var(--ink);margin:10px 0 12px;text-wrap:balance}
+h3{font:600 16.5px/1.4 Onest,system-ui,sans-serif;color:var(--ink);margin:22px 0 6px}
+section{margin-top:52px}
+.sh{--c:var(--blue);display:flex;align-items:center;gap:10px;font:600 12px/1 Oxanium,"JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--c)}
+.ic{width:26px;height:26px;border-radius:4px;background:color-mix(in srgb,var(--c) 12%,transparent);display:grid;place-items:center;flex:none}
+.ic svg{width:15px;height:15px;stroke:var(--c);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+p{margin:0 0 14px;text-wrap:pretty}
+ul,ol{padding-left:22px;margin:0 0 14px}li{margin:4px 0}
+strong{font-weight:600;color:var(--ink)}
+code{font:400 .88em "JetBrains Mono",ui-monospace,Consolas,monospace;background:var(--subtle);border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--ink)}
+pre{background:#0F161E;color:#D9DFE5;border-radius:4px;padding:14px 16px;overflow:auto;margin:14px 0 18px;font:400 13.5px/1.6 "JetBrains Mono",ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}
+pre code{background:none;border:0;padding:0;color:inherit;font-size:inherit}
+pre .c{color:#8A9BAD}pre .k{color:#F2C98B}pre .s{color:#9FD8B4}pre .r{color:#F0857B}
+.key{background:var(--sand-bg);border:1px solid var(--sand-bd);border-radius:4px;padding:16px 18px;margin:22px 0}
+.key .kt{color:var(--sand-ink);font-weight:600;margin-bottom:4px;display:block}
+.key p:last-child{margin:0}
+figure{margin:18px 0 22px;border:1px solid var(--line);border-radius:4px;padding:14px;background:var(--bg)}
+figure.map{margin-top:4px}
+svg.d{width:100%;height:auto;display:block}
+.d text{font-family:Onest,system-ui,sans-serif;font-size:13px;fill:var(--body)}
+.d .m{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:11.5px}
+.d .mu{fill:var(--muted)}.d .st{font-weight:600;fill:var(--ink)}
+.d .ht{font-weight:600;fill:var(--sand-ink)}
+.d .et{fill:var(--no)}.d .ot{fill:var(--ok)}.d .bt{fill:var(--blue)}
+.d .b{fill:var(--subtle);stroke:var(--line2)}
+.d .w{fill:var(--bg);stroke:var(--line2)}
+.d .h{fill:var(--sand-bg);stroke:var(--sand-bd)}
+.d .x{fill:var(--no-bg);stroke:var(--no)}
+.d .ok{fill:var(--ok-bg);stroke:var(--ok)}
+.d .g{fill:none;stroke:var(--line2);stroke-dasharray:5 4}
+.d .ao{fill:none;stroke:var(--out);stroke-width:1.6;marker-end:url(#mo)}
+.d .ab{fill:none;stroke:var(--back);stroke-width:1.6;marker-end:url(#mb)}
+.d .ar{fill:none;stroke:var(--err);stroke-width:1.6;marker-end:url(#mr)}
+.d .ln{fill:none;stroke:var(--line2);stroke-width:1.2}
+table{width:100%;border-collapse:collapse;margin:14px 0 18px;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--ink);background:var(--subtle)}
+.fix{list-style:none;padding:0}
+.fix li{border:1px solid var(--line);border-radius:4px;padding:10px 14px;margin:8px 0}
+.fix b{font-weight:600;color:var(--ok)}
+dl.terms{margin:0}
+dl.terms div{padding:10px 0;border-bottom:1px solid var(--line)}
+dl.terms dt{color:var(--term);font-weight:600;display:inline}
+dl.terms dt::after{content:" — ";color:var(--faint);font-weight:400}
+dl.terms dd{display:inline;margin:0}
+dl.terms .avoid{display:block;font-size:14px;color:var(--muted);margin-top:2px}
+.q{margin:0 0 26px}
+.qt{font-weight:500;color:var(--ink);margin-bottom:8px}
+.opt{display:block;width:100%;text-align:left;font:inherit;font-size:15.5px;color:var(--body);background:var(--bg);border:1px solid var(--line2);border-radius:4px;padding:10px 14px;margin:6px 0;cursor:pointer}
+.opt:hover{background:var(--subtle)}
+.q.done .opt{cursor:default}
+.opt.right{background:var(--ok-bg);border-color:var(--ok);color:#1F5E3E}
+.opt.wrong{background:var(--no-bg);border-color:var(--no);color:#8A2A23}
+.why{display:none;font-size:15px;border:1px solid var(--line);background:var(--subtle);border-radius:4px;padding:10px 14px;margin-top:8px}
+.q.done .why{display:block}
+ol.src li{margin:10px 0}
+.next{display:inline-block;font:500 12px/1.6 Onest,sans-serif;color:var(--sand-ink);background:var(--sand-bg);border:1px solid var(--sand-bd);border-radius:4px;padding:0 7px;margin-left:6px;vertical-align:1px}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:56px}
+.pager a{display:block;border:1px solid var(--line2);border-radius:4px;padding:12px 14px;text-decoration:none;color:var(--ink);font-weight:500}
+.pager a:hover{background:var(--subtle)}
+.pager span{display:block;font-size:13px;color:var(--muted);font-weight:400}
+.pager .nx{text-align:right;grid-column:2}
+.idx{list-style:none;padding:0}
+.idx li{margin:8px 0}
+.idx a{display:grid;grid-template-columns:40px 1fr;gap:2px 12px;border:1px solid var(--line2);border-radius:4px;padding:12px 14px;text-decoration:none;color:var(--body)}
+.idx a:hover{background:var(--subtle)}
+.idx .n{font-family:"JetBrains Mono",monospace;color:var(--muted);grid-row:span 2}
+.idx .t{font-weight:600;color:var(--ink)}
+.idx .p{font-size:15px;color:var(--muted)}
+@media (max-width:560px){body{font-size:16px}.pager{grid-template-columns:1fr}.pager .nx{grid-column:1}}
+@media print{.top,.pager{display:none}.why{display:block}.opt[data-ok]{background:var(--ok-bg);border-color:var(--ok)}
+section,figure,.q{break-inside:avoid}pre{white-space:pre-wrap}a{color:var(--ink)}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<marker id="mo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3767A8"/></marker>
+<marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#C9A96E"/></marker>
+<marker id="mr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B83A31"/></marker>
+</defs></svg>
+<main>
+<nav class="top"><a href="../docker-00-indice/lesson.html">Docker do zero ao avançado</a><span>Lição <span class="num">7</span> de <span class="num">10</span> · Intermediário</span></nav>
+<h1>Registry, tag e digest: como a imagem chega ao servidor, e por que “latest” não diz qual imagem é</h1>
+<p class="promise">Você vai publicar a imagem da pedidos-api num registry e entender por que dois servidores podem rodar códigos diferentes com o mesmo nome de imagem.</p>
+<figure class="map">
+<svg class="d" viewBox="0 0 720 184" role="img" aria-label="O notebook envia a imagem ao registry com push; os servidores baixam do registry com pull">
+  <rect class="b" x="24" y="64" width="150" height="56" rx="4"/><text class="st" x="99" y="88" text-anchor="middle">Notebook</text><text class="m mu" x="99" y="107" text-anchor="middle">docker build</text>
+  <rect class="h" x="270" y="30" width="220" height="124" rx="4"/>
+  <text class="ht" x="380" y="58" text-anchor="middle">Registry</text>
+  <text class="m" x="380" y="84" text-anchor="middle">loja/pedidos-api</text>
+  <text class="m mu" x="380" y="106" text-anchor="middle">1.4.0 · 1.5.0 · latest</text>
+  <rect class="b" x="590" y="30" width="106" height="52" rx="4"/><text class="st" x="643" y="61" text-anchor="middle">servidor 1</text>
+  <rect class="b" x="590" y="102" width="106" height="52" rx="4"/><text class="st" x="643" y="133" text-anchor="middle">servidor 2</text>
+  <path class="ao" d="M174 92 L266 92"/><text class="m bt" x="220" y="84" text-anchor="middle">push</text>
+  <path class="ab" d="M490 74 L586 58"/>
+  <path class="ab" d="M490 110 L586 126"/>
+  <text class="m mu" x="538" y="98" text-anchor="middle">pull</text>
+</svg>
+</figure>
+
+<section>
+<div class="sh" style="--c:var(--blue)"><span class="ic"><svg viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></svg></span><span>Cenário</span></div>
+<h2>A imagem está no seu notebook; o servidor precisa dela</h2>
+<p>Você construiu a imagem <code>pedidos-api</code> no notebook. Os dois servidores de produção precisam rodá-la, e o <code>compose.yaml</code> deles diz:</p>
+<pre><code><span class="k">services:</span>
+  <span class="k">api:</span>
+    <span class="k">image:</span> loja/pedidos-api:latest</code></pre>
+<p>A empresa tem um <strong>registry</strong>, um serviço que guarda imagens para que qualquer pessoa com acesso possa baixá-las. Você envia a imagem para lá e os servidores a baixam. Quando um nome não indica registry, o Docker usa o Docker Hub (<code>docker.io</code>), o registry público padrão.</p>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--amber)"><span class="ic"><svg viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></span><span>O que quebra</span></div>
+<h2>O mesmo nome, dois códigos diferentes</h2>
+<ol>
+  <li><strong>Segunda:</strong> você envia a versão 1.4 como <code>loja/pedidos-api:latest</code>. Os dois servidores baixam e rodam a 1.4.</li>
+  <li><strong>Quarta:</strong> uma colega envia a 1.5, que tem um bug no cálculo do frete, também como <code>latest</code>.</li>
+  <li><strong>Quinta:</strong> o servidor 2 reinicia, baixa <code>latest</code> de novo e passa a rodar a 1.5. O servidor 1 continua na 1.4. Metade dos clientes paga o frete errado, e os dois servidores dizem rodar a mesma imagem.</li>
+  <li>Você quer voltar para a versão anterior, mas “a anterior” não tem nome: <code>latest</code> agora aponta para a 1.5.</li>
+</ol>
+<figure>
+<svg class="d" viewBox="0 0 720 150" role="img" aria-label="Na segunda, latest aponta para a imagem da versão 1.4; na quarta, passa a apontar para a 1.5 com bug">
+  <text class="st" x="24" y="45">segunda</text>
+  <rect class="b" x="120" y="24" width="120" height="34" rx="4"/><text class="m" x="180" y="46" text-anchor="middle">latest</text>
+  <rect class="b" x="330" y="24" width="366" height="34" rx="4"/><text class="m" x="346" y="46">sha256:a1f3…  versão 1.4</text>
+  <path class="ao" d="M240 41 L326 41"/>
+  <text class="st" x="24" y="115">quarta</text>
+  <rect class="b" x="120" y="94" width="120" height="34" rx="4"/><text class="m" x="180" y="116" text-anchor="middle">latest</text>
+  <rect class="x" x="330" y="94" width="366" height="34" rx="4"/><text class="m et" x="346" y="116">sha256:b7c9…  versão 1.5 (bug)</text>
+  <path class="ar" d="M240 111 L326 111"/>
+</svg>
+</figure>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--teal)"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span><span>Por que quebra</span></div>
+<h2>Uma tag é uma etiqueta que pode ser movida</h2>
+<p>O nome <code>loja/pedidos-api:latest</code> não identifica um conteúdo. Ele aponta para um conteúdo, e esse apontamento pode mudar. Pela documentação do Docker, “uma tag pode ser movida para uma imagem mais nova depois, mas um digest sempre significa exatamente estes bytes”.</p>
+<p><code>latest</code> também não tem nada de especial: é só a tag que o Docker usa quando você não escreve nenhuma. Ela não significa “a mais recente” nem “a estável”. Significa “a última que alguém enviou com esse nome”.</p>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--sand)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r="1"/></svg></span><span>O nome</span></div>
+<h2>Registry, repositório, tag e digest</h2>
+<p>O nome completo de uma imagem tem o formato <code>[HOST[:PORTA]/]NAMESPACE/REPOSITÓRIO[:TAG]</code>:</p>
+<figure>
+<svg class="d" viewBox="0 0 720 128" role="img" aria-label="registro.exemplo.com:5000 é o registry, loja é o namespace, pedidos-api é o repositório e 1.4.0 é a tag">
+  <rect class="b" x="24" y="20" width="256" height="40" rx="4"/><text class="m" x="152" y="45" text-anchor="middle">registro.exemplo.com:5000</text>
+  <rect class="b" x="292" y="20" width="96" height="40" rx="4"/><text class="m" x="340" y="45" text-anchor="middle">loja</text>
+  <rect class="b" x="400" y="20" width="160" height="40" rx="4"/><text class="m" x="480" y="45" text-anchor="middle">pedidos-api</text>
+  <rect class="h" x="572" y="20" width="124" height="40" rx="4"/><text class="m" x="634" y="45" text-anchor="middle">1.4.0</text>
+  <text class="st" x="152" y="84" text-anchor="middle">registry</text><text class="mu" x="152" y="104" text-anchor="middle">padrão: docker.io</text>
+  <text class="st" x="340" y="84" text-anchor="middle">namespace</text><text class="mu" x="340" y="104" text-anchor="middle">padrão: library</text>
+  <text class="st" x="480" y="84" text-anchor="middle">repositório</text><text class="mu" x="480" y="104" text-anchor="middle">obrigatório</text>
+  <text class="ht" x="634" y="84" text-anchor="middle">tag</text><text class="mu" x="634" y="104" text-anchor="middle">padrão: latest</text>
+</svg>
+</figure>
+<ul>
+  <li><strong>Registry:</strong> o serviço que guarda as imagens, como o Docker Hub.</li>
+  <li><strong>Namespace:</strong> um usuário ou organização dentro do registry. As imagens oficiais do Docker Hub usam <code>library</code>, por isso <code>node:22-slim</code> é o mesmo que <code>docker.io/library/node:22-slim</code>.</li>
+  <li><strong>Repositório:</strong> uma coleção de imagens com nome, normalmente de uma aplicação.</li>
+  <li><strong>Tag:</strong> o nome de uma imagem dentro do repositório, normalmente uma versão ou variante, como <code>22</code>, <code>22-slim</code> ou <code>1.4.0</code>.</li>
+  <li><strong>Digest:</strong> a impressão digital do conteúdo da imagem, como <code>sha256:a1f3…</code>. Conteúdo diferente gera digest diferente.</li>
+</ul>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--green)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span><span>A solução</span></div>
+<h2>Versão na tag; digest quando a garantia precisa ser total</h2>
+<pre><code><span class="c"># dá à imagem local um nome completo, com versão</span>
+docker tag pedidos-api registro.exemplo.com:5000/loja/pedidos-api:1.4.0
+
+<span class="c"># envia para o registry</span>
+docker push registro.exemplo.com:5000/loja/pedidos-api:1.4.0
+
+<span class="c"># no servidor: baixa exatamente estes bytes, nem que a tag mude</span>
+docker pull registro.exemplo.com:5000/loja/pedidos-api@sha256:a1f3…</code></pre>
+<ul class="fix">
+  <li><b>O registry</b> elimina o “como a imagem chega lá”: <code>push</code> envia, <code>pull</code> baixa, e qualquer servidor com acesso obtém a mesma imagem.</li>
+  <li><b>Uma tag por versão</b> (<code>1.4.0</code>, <code>1.5.0</code>) elimina a ambiguidade: o <code>compose.yaml</code> diz qual versão roda, e voltar atrás é trocar <code>1.5.0</code> por <code>1.4.0</code>. Uma tag de versão só é confiável se o time combinar nunca reenviá-la com outro conteúdo.</li>
+  <li><b>O digest</b> elimina a possibilidade de mudança: <code>@sha256:…</code> no lugar da tag sempre resolve para os mesmos bytes. Também funciona no <code>FROM</code> de um Dockerfile.</li>
+</ul>
+<p>O digest tem um preço, e a documentação avisa: com uma imagem fixada por digest, o Docker não baixa versões atualizadas, inclusive as que trazem correções de segurança. Para receber uma correção, você precisa trocar o digest de propósito.</p>
+<div class="key"><span class="kt">Ideia-chave</span><p>Uma tag é uma etiqueta móvel; um digest é o próprio conteúdo. Use tags de versão para dizer qual versão roda, e digests quando “o mesmo nome” precisa significar “os mesmos bytes”.</p></div>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--purple)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span><span>Termos</span></div>
+<dl class="terms">
+  <div><dt>Registry</dt><dd>Serviço que guarda imagens e as entrega a quem tem acesso, como o Docker Hub.<span class="avoid">Evite: “repositório” para o serviço inteiro. O repositório é uma coleção dentro do registry.</span></dd></div>
+  <div><dt>Docker Hub</dt><dd>Registry público do Docker e o padrão quando o nome não indica registry (<code>docker.io</code>).</dd></div>
+  <div><dt>Namespace</dt><dd>Usuário ou organização dono de repositórios num registry. <code>library</code> é o das imagens oficiais.</dd></div>
+  <div><dt>Repositório</dt><dd>Coleção de imagens com nome, normalmente de uma aplicação, dentro de um registry.</dd></div>
+  <div><dt>Tag</dt><dd>Nome móvel que aponta para uma imagem dentro de um repositório, como <code>1.4.0</code>.<span class="avoid">Evite: “versão” como sinônimo. A tag só é uma versão se o time mantiver essa convenção.</span></dd></div>
+  <div><dt>latest</dt><dd>Tag usada quando nenhuma é informada. Não garante que a imagem seja a mais nova nem a estável.</dd></div>
+  <div><dt>Digest</dt><dd>Impressão digital do conteúdo da imagem (<code>sha256:…</code>), que identifica sempre os mesmos bytes.</dd></div>
+  <div><dt>push / pull</dt><dd>Enviar uma imagem para um registry / baixar uma imagem de um registry.</dd></div>
+</dl>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--blue)"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg></span><span>Teste você</span></div>
+<div class="q"><p class="qt">1. Qual é o nome completo que o Docker usa quando você roda <code>docker pull redis</code>?</p>
+<button class="opt"><code>redis:stable</code></button>
+<button class="opt" data-ok><code>docker.io/library/redis:latest</code></button>
+<button class="opt"><code>localhost/redis</code></button>
+<div class="why">Sem registry, o Docker usa <code>docker.io</code>; sem namespace, <code>library</code>; sem tag, <code>latest</code>.</div></div>
+
+<div class="q"><p class="qt">2. Em <code>meuregistro.local:5000/time/app</code>, qual é a tag?</p>
+<button class="opt"><code>5000</code></button>
+<button class="opt"><code>app</code></button>
+<button class="opt" data-ok><code>latest</code>, porque nenhuma foi escrita.</button>
+<div class="why"><code>:5000</code> é a porta do registry, e não a tag, porque vem antes da primeira barra. Registry <code>meuregistro.local:5000</code>, namespace <code>time</code>, repositório <code>app</code>, tag <code>latest</code>.</div></div>
+
+<div class="q"><p class="qt">3. Uma auditoria exige provar que os dois servidores rodam exatamente a mesma imagem. O que você usa no <code>compose.yaml</code>?</p>
+<button class="opt"><code>image: loja/pedidos-api:latest</code></button>
+<button class="opt"><code>image: loja/pedidos-api:1.4.0</code></button>
+<button class="opt" data-ok><code>image: loja/pedidos-api@sha256:…</code></button>
+<div class="why">Só o digest garante os mesmos bytes. Uma tag, mesmo de versão, pode ser reenviada com outro conteúdo.</div></div>
+
+<div class="q"><p class="qt">4. Seu Dockerfile tem <code>FROM node:22@sha256:…</code> há um ano. Qual é o risco?</p>
+<button class="opt">Nenhum: o digest é a forma mais segura.</button>
+<button class="opt" data-ok>A imagem base nunca recebeu as correções de segurança desse ano. É preciso atualizar o digest de propósito.</button>
+<button class="opt">O build falha depois de um ano.</button>
+<div class="why">Fixar por digest troca atualização automática por previsibilidade. As atualizações passam a ser responsabilidade sua.</div></div>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--sand)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></span><span>Fontes</span></div>
+<ol class="src">
+  <li><a href="https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-registry/">What is a registry?</a>, Docker Docs: registry, repositório, tag, Docker Hub e o digest como impressão digital. <span class="next">Leia a seguir</span></li>
+  <li><a href="https://docs.docker.com/reference/cli/docker/image/tag/">docker image tag</a>, Docker Docs: a estrutura do nome e os padrões <code>docker.io</code>, <code>library</code> e <code>latest</code>.</li>
+  <li><a href="https://docs.docker.com/reference/cli/docker/image/pull/">docker image pull</a>, Docker Docs: baixar por digest e o aviso sobre correções de segurança.</li>
+</ol>
+</section>
+
+<nav class="pager"><a href="../docker-06-compose/lesson.html"><span>← Anterior</span>6. Docker Compose</a><a class="nx" href="../docker-08-multi-stage/lesson.html"><span>Próxima →</span>8. Build multi-stage</a></nav>
+</main>
+<script>
+document.querySelectorAll('.q').forEach(function(q){
+  q.querySelectorAll('.opt').forEach(function(b){
+    b.addEventListener('click',function(){
+      if(q.classList.contains('done'))return;
+      q.classList.add('done');
+      var ok=b.hasAttribute('data-ok');
+      b.classList.add(ok?'right':'wrong');
+      if(!ok){q.querySelector('.opt[data-ok]').classList.add('right');}
+    });
+  });
+});
+</script>
+</body>
+</html>

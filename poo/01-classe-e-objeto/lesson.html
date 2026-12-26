@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Classe e objeto em C# · POO 1/7</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FFFFFF;--subtle:#F5F7F9;
+  --ink:#1B2632;--body:#263444;--muted:#4A5D72;--faint:#677A8E;
+  --line:#E3E8ED;--line2:#CBD3DB;
+  --sand-bg:#FCFAF7;--sand-bd:#E6D5C1;--sand-ink:#5B4630;
+  --acc:#5A4BD1;--acc-bg:#ECEAFB;
+  --ok:#2F8A5B;--ok-bg:#E3F3EA;--bad:#B83A31;--bad-bg:#FBE6E3;
+  --focus:#3767A8;
+  --blue:#3767A8;--amber:#B87A12;--purple:#5A4BD1;--green:#2F8A5B;--teal:#0E7C86;--sandc:#8A6A3F;
+  --out:#3767A8;--back:#C9A96E;--err:#B83A31;
+  --code-bg:#0F161E;--code-ink:#D9DFE5;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--body);font:16px/1.65 Onest,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:48px 16px 80px}
+h1{font-weight:700;font-size:clamp(24px,3.4vw,30px);line-height:1.2;letter-spacing:-0.03em;color:var(--ink);text-wrap:balance;margin:0 0 10px}
+.promise{color:var(--muted);font-size:17px;margin:0 0 24px}
+section{margin:52px 0 0}
+.sh{display:flex;align-items:center;gap:10px;margin:0 0 8px}
+.sh .ic{width:26px;height:26px;flex:none;border-radius:4px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 12%,transparent);color:var(--c)}
+.sh .ic svg{width:16px;height:16px}
+.sh .lbl{font:600 12px/1 Oxanium,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--c)}
+h2{font-weight:600;font-size:20px;letter-spacing:-0.03em;line-height:1.3;color:var(--ink);text-wrap:balance;margin:0 0 12px}
+h3{font-weight:600;font-size:16px;color:var(--ink);margin:24px 0 8px}
+p{margin:0 0 14px}
+ul,ol{margin:0 0 14px;padding-left:22px}
+li{margin:4px 0}
+a{color:var(--focus)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+strong{font-weight:600;color:var(--ink)}
+code{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:.88em;background:var(--subtle);border:1px solid var(--line);border-radius:4px;padding:0 4px;font-variant-numeric:tabular-nums}
+pre{background:var(--code-bg);color:var(--code-ink);border-radius:4px;padding:16px 18px;margin:0 0 16px;overflow-x:auto;font:13.5px/1.6 "JetBrains Mono",ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}
+pre code{background:none;border:0;padding:0;font-size:inherit;color:inherit}
+pre .c{color:#8C9DB0}
+pre .e{color:#F0857B}
+pre .o{color:#7FD3A6}
+figure{margin:18px 0 22px}
+figure svg{display:block;width:100%;height:auto}
+.dia text{font-family:Onest,system-ui,sans-serif;font-size:13px;fill:var(--body)}
+.dia .m{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px}
+.dia .t{font-weight:600;fill:var(--ink)}
+.dia .s{fill:var(--muted);font-size:12px}
+.box{fill:var(--subtle);stroke:var(--line2);stroke-width:1}
+.hi{fill:var(--acc-bg);stroke:var(--acc);stroke-width:1.5}
+.dia .hi-t{fill:var(--acc);font-weight:600}
+.bad-box{fill:var(--bad-bg);stroke:var(--err);stroke-width:1}
+.ok-box{fill:var(--ok-bg);stroke:var(--ok);stroke-width:1}
+.dia .bad-t{fill:var(--bad)}
+.dia .ok-t{fill:var(--ok)}
+.zone{fill:none;stroke:var(--line2);stroke-dasharray:4 4}
+.a-out{stroke:var(--out);stroke-width:1.6;fill:none;marker-end:url(#mk-out)}
+.a-back{stroke:var(--back);stroke-width:1.6;fill:none;marker-end:url(#mk-back)}
+.a-err{stroke:var(--err);stroke-width:1.6;fill:none;marker-end:url(#mk-err)}
+.a-dim{stroke:var(--faint);stroke-width:1.2;fill:none;stroke-dasharray:4 3;marker-end:url(#mk-dim)}
+table{border-collapse:collapse;width:100%;margin:0 0 18px;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--subtle);font-weight:500;color:var(--ink)}
+td.m,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13px;font-variant-numeric:tabular-nums}
+td.bad{color:var(--bad);background:var(--bad-bg)}
+td.ok{color:var(--ok);background:var(--ok-bg)}
+.tbl{overflow-x:auto}
+.key{background:var(--sand-bg);border:1px solid var(--sand-bd);border-radius:4px;padding:16px 18px;margin:20px 0}
+.key .kt{font-weight:600;color:var(--sand-ink);margin:0 0 6px}
+.key p:last-child{margin:0}
+.fix{border:1px solid var(--line);border-radius:4px;padding:12px 16px;margin:0 0 12px}
+.fix p:last-child{margin:0}
+.removes{color:var(--ok);font-weight:500}
+dl.terms{margin:0}
+dl.terms dt{color:var(--acc);font-weight:500;margin:16px 0 2px}
+dl.terms dd{margin:0}
+dl.terms .avoid{color:var(--faint);font-size:14px}
+.q{border:1px solid var(--line);border-radius:4px;padding:16px 18px;margin:0 0 16px}
+.q .qt{font-weight:500;color:var(--ink)}
+.q pre{margin:0 0 8px}
+.opt{display:block;width:100%;text-align:left;font:500 15px/1.45 Onest,system-ui,sans-serif;color:var(--body);background:var(--bg);border:1px solid var(--line2);border-radius:4px;padding:10px 14px;margin:8px 0 0;cursor:pointer}
+.opt:hover{background:var(--subtle)}
+.opt code{font-size:.85em}
+.opt.right{border-color:var(--ok);background:var(--ok-bg);color:var(--ok)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}
+.q.done .opt{cursor:default}
+.why{display:none;margin:12px 0 0;padding:12px 14px;background:var(--subtle);border:1px solid var(--line);border-radius:4px}
+.why p:last-child{margin:0}
+.q.done .why{display:block}
+.src li{margin:8px 0}
+.next{display:inline-block;font:500 12px/1 Onest,system-ui,sans-serif;color:var(--focus);border:1px solid var(--focus);border-radius:4px;padding:3px 6px;margin-left:6px;vertical-align:1px}
+nav.series{display:flex;justify-content:space-between;gap:16px;margin:56px 0 0;padding:16px 0 0;border-top:1px solid var(--line);font-size:15px}
+nav.series a{text-decoration:none}
+nav.series a:hover{text-decoration:underline}
+@media print{
+  main{padding:0;max-width:none}
+  .why{display:block}
+  .opt[data-ok]{border-color:var(--ok);background:var(--ok-bg);color:var(--ok)}
+  figure,pre,.q{break-inside:avoid}
+  nav.series{display:none}
+  pre{white-space:pre-wrap}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <marker id="mk-out" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3767A8"/></marker>
+    <marker id="mk-back" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#C9A96E"/></marker>
+    <marker id="mk-err" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B83A31"/></marker>
+    <marker id="mk-dim" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#677A8E"/></marker>
+  </defs>
+  <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></symbol>
+  <symbol id="i-wrench" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.940l-3.76 3.76z"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+</svg>
+<main>
+<h1>Classe e objeto</h1>
+<p class="promise">Por que o C# pede que você declare uma <code>class</code> antes de criar qualquer conta, e o que <code>new</code> realmente entrega para a sua variável.</p>
+
+<figure class="dia" role="img" aria-label="Mapa: Program.cs usa new com a class Conta, que funciona como molde e produz dois objetos, Ana e Bruno; o garbage collector libera a memória dos objetos.">
+<svg viewBox="0 0 720 200">
+  <rect class="box" x="20" y="75" width="130" height="50" rx="4"/>
+  <text class="m t" x="85" y="105" text-anchor="middle">Program.cs</text>
+  <rect class="hi" x="240" y="20" width="170" height="56" rx="4"/>
+  <text class="m hi-t" x="325" y="44" text-anchor="middle">class Conta</text>
+  <text class="s" x="325" y="63" text-anchor="middle">molde</text>
+  <rect class="box" x="240" y="130" width="170" height="50" rx="4"/>
+  <text x="325" y="160" text-anchor="middle">Garbage collector</text>
+  <rect class="box" x="490" y="20" width="210" height="56" rx="4"/>
+  <text class="t" x="595" y="44" text-anchor="middle">objeto (instância)</text>
+  <text class="m" x="595" y="63" text-anchor="middle">Ana · R$ 1.000</text>
+  <rect class="box" x="490" y="130" width="210" height="56" rx="4"/>
+  <text class="t" x="595" y="154" text-anchor="middle">objeto (instância)</text>
+  <text class="m" x="595" y="173" text-anchor="middle">Bruno · R$ 250</text>
+  <path class="a-out" d="M150 92 L238 56"/>
+  <text class="m" x="178" y="62">new</text>
+  <path class="a-back" d="M410 48 L488 48"/>
+  <path class="a-back" d="M410 70 L488 142"/>
+  <path class="a-dim" d="M410 165 L488 165"/>
+</svg>
+</figure>
+
+<section>
+<div class="sh" style="--c:var(--blue)"><span class="ic"><svg><use href="#i-pin"/></svg></span><span class="lbl">1 · Cenário</span></div>
+<h2>Um banco pequeno com dois clientes</h2>
+<p>Você está escrevendo um programa de console para um banco de bairro. Hoje ele tem dois clientes: <strong>Ana</strong>, com R$ 1.000, e <strong>Bruno</strong>, com R$ 250. A primeira versão usa só variáveis:</p>
+<pre><code>string titular1 = "Ana";
+decimal saldo1  = 1000m;
+
+string titular2 = "Bruno";
+decimal saldo2  = 250m;
+
+saldo1 += 100m;   <span class="c">// Ana depositou R$ 100</span></code></pre>
+<p>Funciona. Mas o banco abre a terceira conta, a décima, a milésima. Ninguém quer escrever <code>titular1000</code>, então o código passa a usar dois arrays, um para nomes e outro para saldos, ligados pela posição:</p>
+<pre><code>string[]  titulares = { "Bruno", "Ana" };
+decimal[] saldos    = { 250m,    1000m };
+<span class="c">// titulares[i] e saldos[i] são "a mesma conta"</span></code></pre>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--amber)"><span class="ic"><svg><use href="#i-alert"/></svg></span><span class="lbl">2 · O que quebra</span></div>
+<h2>Ordenar os nomes troca o dinheiro de dono</h2>
+<p>O gerente pede o extrato em ordem alfabética. Alguém escreve o que parece óbvio:</p>
+<pre><code>Array.Sort(titulares);
+
+for (int i = 0; i &lt; titulares.Length; i++)
+    Console.WriteLine($"{titulares[i]}: R$ {saldos[i]}");</code></pre>
+<div class="tbl"><table>
+<tr><th>Momento</th><th>titulares</th><th>saldos</th><th>O extrato mostra</th></tr>
+<tr><td>Antes do <code>Sort</code></td><td class="m">["Bruno", "Ana"]</td><td class="m">[250, 1000]</td><td class="m">Bruno: R$ 250 · Ana: R$ 1000</td></tr>
+<tr><td>Depois do <code>Sort</code></td><td class="m">["Ana", "Bruno"]</td><td class="m">[250, 1000]</td><td class="m bad">Ana: R$ 250 · Bruno: R$ 1000</td></tr>
+</table></div>
+<p>O programa compila e roda sem erro. Ele só informa que a Ana tem R$ 250 e o Bruno tem R$ 1.000. O <code>Sort</code> moveu os nomes, e os saldos ficaram onde estavam.</p>
+<p>O mesmo problema aparece com o comportamento. A regra "não sacar mais do que o saldo" precisa ser reescrita em cada trecho que mexe em <code>saldos[i]</code>: tela de saque, débito automático, transferência. Nada no código diz que essa regra pertence a uma conta.</p>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--teal)"><span class="ic"><svg><use href="#i-search"/></svg></span><span class="lbl">3 · Por que quebra</span></div>
+<h2>"Conta" existe na sua cabeça, não no código</h2>
+<p>Para você, titular e saldo formam uma coisa só: uma conta. Para o compilador, são dois arrays independentes que por acaso têm o mesmo tamanho. A única ligação entre <code>"Ana"</code> e <code>1000</code> é o índice, e qualquer operação que mexa num array sem mexer no outro quebra essa ligação em silêncio.</p>
+<p>As regras ficam soltas pelo mesmo motivo. Como não existe um lugar chamado "conta", não existe um lugar onde a regra do saque possa morar.</p>
+<p>O que falta é um jeito de dizer à linguagem: <em>isto é um tipo novo, ele tem estes dados e sabe fazer estas operações</em>.</p>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--purple)"><span class="ic"><svg><use href="#i-tag"/></svg></span><span class="lbl">4 · O nome</span></div>
+<h2>Classe é o tipo; objeto é a instância</h2>
+<p>A documentação do C# define: <em>"A class defines a type that groups data and behavior."</em> Uma <strong>classe</strong> é a declaração de um tipo novo que agrupa dados (campos, propriedades) e comportamento (métodos).</p>
+<p>A declaração sozinha não cria nada. Nas palavras da Microsoft, <em>"The class declaration defines the type; it doesn't create an object. The <code>new</code> operator creates an instance."</em> Cada <code>new Conta()</code> produz um <strong>objeto</strong>, também chamado <strong>instância</strong>, com os próprios valores de campo.</p>
+<div class="key">
+<p class="kt">Ideia-chave</p>
+<p>A classe é o molde, escrito uma vez. O objeto é o que o <code>new</code> fabrica a partir dele, quantas vezes você precisar. A variável não guarda o objeto: guarda uma <strong>referência</strong> para ele.</p>
+</div>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--green)"><span class="ic"><svg><use href="#i-wrench"/></svg></span><span class="lbl">5 · Como se resolve</span></div>
+<h2>Declarar <code>Conta</code> e criar uma instância por cliente</h2>
+<pre><code>public class Conta
+{
+    public string  Titular = "";
+    public decimal Saldo;
+
+    public void Depositar(decimal valor)
+    {
+        Saldo += valor;
+    }
+}</code></pre>
+<p>Os campos estão <code>public</code> de propósito, para manter este primeiro passo simples. A lição 2 mostra por que isso é um problema.</p>
+<pre><code>var ana = new Conta();
+ana.Titular = "Ana";
+ana.Saldo   = 1000m;
+
+var bruno = new Conta { Titular = "Bruno", Saldo = 250m };   <span class="c">// inicializador de objeto</span>
+
+var contas = new List&lt;Conta&gt; { bruno, ana };
+contas.Sort((a, b) =&gt; a.Titular.CompareTo(b.Titular));
+
+foreach (var c in contas)
+    Console.WriteLine($"{c.Titular}: R$ {c.Saldo}");
+<span class="o">// Ana: R$ 1000
+// Bruno: R$ 250</span></code></pre>
+<p>Cada mudança remove uma parte do problema:</p>
+<div class="fix"><p><strong>Titular e saldo dentro do mesmo objeto.</strong> <span class="removes">Remove o desalinhamento de índices:</span> ordenar a lista move a conta inteira, e o saldo viaja junto com o nome.</p></div>
+<div class="fix"><p><strong><code>Depositar</code> declarado dentro da classe.</strong> <span class="removes">Remove a regra solta:</span> o comportamento passa a ter endereço (<code>conta.Depositar(...)</code>), e as regras que você acrescentar ficam num lugar só.</p></div>
+<div class="fix"><p><strong><code>new</code> quantas vezes for preciso.</strong> <span class="removes">Remove o <code>titular3</code>, <code>saldo3</code>…:</span> um molde atende mil clientes.</p></div>
+
+<h3>A variável guarda uma referência</h3>
+<p>Classes são <strong>tipos por referência</strong>: <em>"a variable holds a reference to an object rather than the object's data. Multiple variables can refer to the same object."</em> Atribuir uma variável a outra copia a referência, não o objeto:</p>
+<pre><code>var alias = ana;                                  <span class="c">// copia a referência</span>
+alias.Depositar(50m);
+Console.WriteLine(ana.Saldo);                     <span class="o">// 1050</span>
+Console.WriteLine(ReferenceEquals(ana, alias));   <span class="o">// True</span></code></pre>
+<p>Um <code>struct</code> é um <strong>tipo por valor</strong>: <em>"A variable of a value type contains an instance of the type."</em> Na atribuição, o valor inteiro é copiado:</p>
+<pre><code>public struct Ponto { public int X; public int Y; }
+
+var p1 = new Ponto { X = 1, Y = 2 };
+var p2 = p1;          <span class="c">// copia X e Y</span>
+p2.Y = 200;
+Console.WriteLine(p1.Y);   <span class="o">// 2</span>
+Console.WriteLine(p2.Y);   <span class="o">// 200</span></code></pre>
+<figure class="dia" role="img" aria-label="À esquerda, as variáveis ana e alias apontam para o mesmo objeto Conta com saldo 1050. À direita, p1 e p2 guardam cada uma a sua cópia: p1 tem Y igual a 2 e p2 tem Y igual a 200.">
+<svg viewBox="0 0 720 160">
+  <text class="t" x="20" y="18">class Conta: a variável guarda a referência</text>
+  <rect class="box" x="20" y="40" width="90" height="36" rx="4"/>
+  <text class="m" x="65" y="63" text-anchor="middle">ana</text>
+  <rect class="box" x="20" y="104" width="90" height="36" rx="4"/>
+  <text class="m" x="65" y="127" text-anchor="middle">alias</text>
+  <rect class="box" x="190" y="50" width="180" height="80" rx="4"/>
+  <text class="t" x="280" y="74" text-anchor="middle">objeto Conta</text>
+  <text class="m" x="280" y="96" text-anchor="middle">Titular = "Ana"</text>
+  <text class="m" x="280" y="116" text-anchor="middle">Saldo = 1050</text>
+  <path class="a-out" d="M110 58 L188 78"/>
+  <path class="a-out" d="M110 122 L188 104"/>
+  <text class="t" x="420" y="18">struct Ponto: a variável guarda o valor</text>
+  <rect class="box" x="420" y="40" width="280" height="36" rx="4"/>
+  <line x1="476" y1="40" x2="476" y2="76" stroke="var(--line2)"/>
+  <text class="m" x="448" y="63" text-anchor="middle">p1</text>
+  <text class="m" x="496" y="63">X = 1 · Y = 2</text>
+  <rect class="box" x="420" y="104" width="280" height="36" rx="4"/>
+  <line x1="476" y1="104" x2="476" y2="140" stroke="var(--line2)"/>
+  <text class="m" x="448" y="127" text-anchor="middle">p2</text>
+  <text class="m" x="496" y="127">X = 1 · Y = 200</text>
+</svg>
+</figure>
+<p>Duas consequências práticas:</p>
+<ul>
+<li>Para uma classe comum, <code>==</code> compara referências. Dois objetos <code>Conta</code> distintos com os mesmos dados dão <code>False</code>.</li>
+<li>Você não destrói objetos à mão. <em>"The garbage collector reclaims their memory when they're no longer reachable."</em></li>
+</ul>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--purple)"><span class="ic"><svg><use href="#i-book"/></svg></span><span class="lbl">Termos</span></div>
+<h2>Vocabulário da lição</h2>
+<dl class="terms">
+<dt>Classe</dt><dd>Declaração de um tipo que agrupa dados e comportamento. <span class="avoid">Evite: "objeto", quando você quer dizer o molde.</span></dd>
+<dt>Objeto (instância)</dt><dd>Um valor concreto de uma classe, criado por <code>new</code>, com os próprios valores de campo. <span class="avoid">Evite: "a classe Ana".</span></dd>
+<dt><code>new</code></dt><dd>Operador que cria uma instância de um tipo e entrega uma referência a ela.</dd>
+<dt>Membro</dt><dd>Qualquer coisa declarada dentro da classe: campo, propriedade, método, construtor.</dd>
+<dt>Campo</dt><dd>Variável que pertence a cada objeto e guarda parte do estado dele (<code>Saldo</code>). <span class="avoid">Evite: "atributo", que em C# é outra coisa (<code>[Obsolete]</code>).</span></dd>
+<dt>Método</dt><dd>Operação declarada na classe que age sobre o objeto (<code>Depositar</code>). <span class="avoid">Evite: "função solta".</span></dd>
+<dt>Tipo por referência</dt><dd>Tipo cujas variáveis guardam uma referência ao objeto; atribuir copia a referência. Toda <code>class</code> é assim.</dd>
+<dt>Tipo por valor</dt><dd>Tipo cujas variáveis guardam a própria instância; atribuir copia o valor. <code>struct</code>, <code>int</code>, <code>decimal</code> e <code>bool</code> são assim.</dd>
+<dt>Referência</dt><dd>O "endereço" que a variável de um tipo por referência guarda e que leva até o objeto. <span class="avoid">Evite: "ponteiro", que em C# é um recurso de código <code>unsafe</code>.</span></dd>
+<dt>Inicializador de objeto</dt><dd>A sintaxe <code>new Conta { Titular = "Bruno" }</code>, que atribui membros logo após a criação.</dd>
+<dt>Garbage collector</dt><dd>Parte do runtime do .NET que libera a memória de objetos que nenhuma referência alcança mais.</dd>
+</dl>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--blue)"><span class="ic"><svg><use href="#i-help"/></svg></span><span class="lbl">Verifique</span></div>
+<h2>Aplique a um caso novo</h2>
+
+<div class="q">
+<p class="qt">1. O que este código imprime?</p>
+<pre><code>var c1 = new Conta { Titular = "Caio", Saldo = 100m };
+var c2 = c1;
+c2.Saldo = 0m;
+Console.WriteLine(c1.Saldo);</code></pre>
+<button class="opt">100</button>
+<button class="opt" data-ok>0</button>
+<button class="opt">Erro de compilação</button>
+<div class="why" aria-live="polite"><p><strong>0.</strong> <code>Conta</code> é classe, então <code>c2 = c1</code> copia a referência. As duas variáveis apontam para o mesmo objeto, e zerar por uma zera pela outra.</p></div>
+</div>
+
+<div class="q">
+<p class="qt">2. Troque <code>class Conta</code> por <code>struct Conta</code> e rode o mesmo código. O que sai agora?</p>
+<button class="opt" data-ok>100</button>
+<button class="opt">0</button>
+<button class="opt">Depende do garbage collector</button>
+<div class="why" aria-live="polite"><p><strong>100.</strong> Num tipo por valor, <code>c2 = c1</code> copia a instância inteira. Alterar <code>c2</code> não toca em <code>c1</code>.</p></div>
+</div>
+
+<div class="q">
+<p class="qt">3. Quantos objetos <code>Conta</code> existem depois destas linhas?</p>
+<pre><code>var x = new Conta();
+var y = x;
+var z = new Conta();
+var w = z;</code></pre>
+<button class="opt">4</button>
+<button class="opt" data-ok>2</button>
+<button class="opt">1</button>
+<div class="why" aria-live="polite"><p><strong>2.</strong> Só <code>new</code> cria objetos, e ele aparece duas vezes. <code>y</code> e <code>w</code> são referências extras para objetos que já existem.</p></div>
+</div>
+
+<div class="q">
+<p class="qt">4. Uma biblioteca guarda <code>List&lt;string&gt; titulos</code> e <code>List&lt;string&gt; autores</code> ligados pelo índice. Alguém remove um título com <code>titulos.RemoveAt(3)</code>. Qual é o problema, e qual mudança o elimina?</p>
+<button class="opt">Nenhum: os autores se ajustam sozinhos</button>
+<button class="opt" data-ok>Todos os autores depois da posição 3 passam a pertencer ao livro errado. Criar <code>class Livro { Titulo; Autor; }</code> e manter uma <code>List&lt;Livro&gt;</code> resolve</button>
+<button class="opt">Usar <code>struct</code> em vez de array resolve</button>
+<div class="why" aria-live="polite"><p>É o mesmo bug do <code>Array.Sort</code>: dados que pertencem juntos estão ligados só pela posição. Com uma classe <code>Livro</code>, remover um item tira título e autor juntos.</p></div>
+</div>
+
+<div class="q">
+<p class="qt">5. Duas contas criadas com <code>new</code>, ambas com <code>Titular = "Ana"</code> e <code>Saldo = 10m</code>. Quanto vale <code>a == b</code>?</p>
+<button class="opt">True, porque os dados são iguais</button>
+<button class="opt" data-ok>False, porque são dois objetos diferentes</button>
+<button class="opt">Não compila</button>
+<div class="why" aria-live="polite"><p><strong>False.</strong> Para uma classe comum, <code>==</code> compara se as referências apontam para o mesmo objeto. Cada <code>new</code> criou um objeto distinto.</p></div>
+</div>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--sandc)"><span class="ic"><svg><use href="#i-link"/></svg></span><span class="lbl">Fontes</span></div>
+<h2>Onde isto está escrito</h2>
+<ul class="src">
+<li><a href="https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/types/classes">C# classes</a>, Microsoft Learn. Define classe, tipo por referência e o que a atribuição copia. <span class="next">Leia a seguir</span></li>
+<li><a href="https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/object-oriented/objects">Objects: create instances of types</a>, Microsoft Learn. <code>new</code>, várias instâncias e o garbage collector.</li>
+<li><a href="https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/value-types">Value types</a>, referência do C#. Cópia na atribuição em <code>struct</code>.</li>
+<li><a href="https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/tutorials/classes">Classes and objects tutorial</a>, Microsoft Learn. O mesmo exemplo de conta bancária (<code>BankAccount</code>), para praticar no editor.</li>
+</ul>
+</section>
+
+<nav class="series" aria-label="Série POO">
+<span></span>
+<a href="../02-encapsulamento/lesson.html">2 · Encapsulamento →</a>
+</nav>
+</main>
+<script>
+document.querySelectorAll('.q').forEach(function (q) {
+  var opts = q.querySelectorAll('.opt');
+  opts.forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (q.classList.contains('done')) return;
+      q.classList.add('done');
+      b.classList.add(b.hasAttribute('data-ok') ? 'right' : 'wrong');
+      var ok = q.querySelector('.opt[data-ok]');
+      if (ok) ok.classList.add('right');
+      opts.forEach(function (o) { o.setAttribute('aria-disabled', 'true'); });
+    });
+  });
+});
+</script>
+</body>
+</html>

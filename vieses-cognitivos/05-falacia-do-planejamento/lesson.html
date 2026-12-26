@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Falácia do planejamento · Vieses cognitivos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>:root{--bg:#FFFFFF;--subtle:#F5F7F9;--ink-strong:#1B2632;--ink:#263444;--muted:#4A5D72;--soft:#677A8E;
+--line:#E3E8ED;--line-strong:#CBD3DB;--sand-bg:#FCFAF7;--sand-border:#E6D5C1;--sand-ink:#5B4630;
+--term:#5A4BD1;--term-bg:#ECEAFB;--right:#2F8A5B;--right-bg:#E3F3EA;--wrong:#B83A31;--wrong-bg:#FBE6E3;
+--focus:#3767A8;--blue:#3767A8;--amber:#B87A12;--purple:#5A4BD1;--green:#2F8A5B;--teal:#0E7C86;--sand:#8A6A3F;
+--out:#3767A8;--back:#C9A96E;--err:#B83A31;--code-bg:#0F161E;--code-ink:#D9DFE5;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Onest,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:760px;margin:0 auto;padding:44px 16px 72px}
+h1{font-size:clamp(24px,3.4vw,30px);font-weight:700;letter-spacing:-0.03em;line-height:1.2;color:var(--ink-strong);text-wrap:balance;margin:0 0 8px}
+.promise{color:var(--muted);font-size:17px;margin:0 0 22px}
+section{margin:48px 0 0}
+h2{display:flex;align-items:center;gap:10px;font:600 12px/1 Oxanium,ui-monospace,Consolas,monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--c);margin:0 0 12px}
+.ico{width:26px;height:26px;border-radius:4px;display:inline-grid;place-items:center;background:color-mix(in srgb,var(--c) 12%,transparent);color:var(--c);flex:none}
+.ico svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+h3{font-size:20px;font-weight:600;letter-spacing:-0.03em;line-height:1.3;color:var(--ink-strong);text-wrap:balance;margin:0 0 10px}
+p{margin:0 0 14px}
+ul,ol{margin:0 0 14px;padding-left:22px}li{margin:0 0 6px}
+strong{font-weight:600;color:var(--ink-strong)}
+q{font-style:italic}
+a{color:var(--blue);text-underline-offset:2px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+code{font:0.88em "JetBrains Mono",ui-monospace,Consolas,monospace;background:var(--subtle);border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--ink-strong);font-variant-numeric:tabular-nums}
+pre{background:var(--code-bg);color:var(--code-ink);font:14px/1.6 "JetBrains Mono",ui-monospace,Consolas,monospace;padding:14px 18px;border-radius:4px;overflow-x:auto;margin:0 0 16px;font-variant-numeric:tabular-nums}
+pre .k{color:#9CC3FF}pre .s{color:#E6C99A}pre .c{color:#8FA1B3}pre .b{color:#9BE0B8}pre .e{color:#F0857B}pre .n{color:#F2B880}
+pre.out{background:var(--subtle);color:var(--ink);border:1px solid var(--line)}pre.out .e{color:var(--wrong)}
+.fig{margin:6px 0 20px;border:1px solid var(--line);border-radius:4px;padding:16px;background:var(--bg)}
+.fig svg{display:block;width:100%;height:auto}
+svg .bx{fill:var(--subtle);stroke:var(--line-strong);stroke-width:1}
+svg .hl{fill:var(--sand-bg);stroke:var(--sand);stroke-width:2}
+svg .okb{fill:var(--right-bg);stroke:var(--right);stroke-width:1}
+svg .badb{fill:var(--wrong-bg);stroke:var(--wrong);stroke-width:1}
+svg text{font-family:Onest,system-ui,sans-serif;font-size:14px;font-weight:500;fill:var(--ink)}
+svg .th{fill:var(--sand-ink);font-weight:600}
+svg .sm{font-size:12.5px;font-weight:400;fill:var(--muted)}
+svg .mono{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace}
+svg .ttl{font-family:Oxanium,ui-monospace,monospace;font-size:12px;font-weight:600;letter-spacing:.08em;fill:var(--muted)}
+svg .ar{stroke:var(--out);stroke-width:1.6;fill:none}
+svg .arb{stroke:var(--back);stroke-width:1.6;fill:none}
+svg .are{stroke:var(--err);stroke-width:1.6;fill:none}
+svg .ah{fill:var(--out)}svg .ahb{fill:var(--back)}svg .ahe{fill:var(--err)}
+svg .errt{fill:var(--wrong)}svg .okt{fill:var(--right)}svg .backt{fill:var(--sand-ink)}
+svg .axis{stroke:var(--line-strong);stroke-width:1.5}
+svg .band{fill:color-mix(in srgb,var(--blue) 14%,transparent);stroke:var(--blue);stroke-width:1}
+svg .band2{fill:color-mix(in srgb,var(--amber) 16%,transparent);stroke:var(--amber);stroke-width:1}
+svg .dot{fill:var(--ink-strong)}svg .dotr{fill:var(--wrong)}
+table{width:100%;border-collapse:collapse;font-size:15px;margin:0 0 16px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--subtle);font-weight:500;color:var(--ink-strong)}
+td.m,th.m{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:14px;font-variant-numeric:tabular-nums}
+td.ok{color:var(--right);background:var(--right-bg)}td.bad{color:var(--wrong);background:var(--wrong-bg)}
+.tw{overflow-x:auto}
+.key{background:var(--sand-bg);border:1px solid var(--sand-border);border-radius:4px;padding:16px 18px;margin:22px 0;color:var(--sand-ink)}
+.key b{display:block;font-weight:600;margin-bottom:4px}
+dl{margin:0}dt{color:var(--term);font-weight:500;margin-top:14px}
+dt code{color:var(--term);background:var(--term-bg);border-color:transparent}
+dd{margin:2px 0 0}.avoid{display:block;color:var(--soft);font-size:14px}
+.q{border:1px solid var(--line);border-radius:4px;padding:16px;margin:0 0 14px}
+.q .ask{font-weight:500;color:var(--ink-strong);margin:0 0 4px}
+.q pre{margin:8px 0}
+.opt{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line-strong);border-radius:4px;padding:10px 12px;margin:8px 0 0;cursor:pointer}
+.opt:hover{background:var(--subtle)}
+.opt.right{border-color:var(--right);background:var(--right-bg);color:var(--right)}
+.opt.wrong{border-color:var(--wrong);background:var(--wrong-bg);color:var(--wrong)}
+.why{display:none;margin:10px 0 0;padding:10px 12px;background:var(--subtle);border:1px solid var(--line);border-radius:4px;font-size:15px}
+.q.done .why{display:block}
+.tag{font:500 12px "JetBrains Mono",ui-monospace,monospace;color:var(--sand-ink);background:var(--sand-bg);border:1px solid var(--sand-border);border-radius:4px;padding:1px 6px;margin-left:6px;white-space:nowrap}
+.sources li{margin-bottom:10px}
+.pager{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:56px;padding-top:16px;border-top:1px solid var(--line);font-weight:500}
+.cards{list-style:none;padding:0}.cards li{border:1px solid var(--line);border-radius:4px;padding:14px 16px;margin:0 0 12px}
+.cards a{font-weight:600;font-size:18px;letter-spacing:-0.02em}.cards p{margin:4px 0 0;color:var(--muted)}
+code,pre,td.m,th.m,svg .mono,.tag{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+@media print{main{padding:0;max-width:none}.why{display:block!important}.opt[data-right]{border-color:var(--right);color:var(--right)}
+pre{white-space:pre-wrap;break-inside:avoid}.fig,.q,table{break-inside:avoid}.pager{display:none}a{color:var(--ink)}}</style>
+</head>
+<body>
+<main>
+<h1>Falácia do planejamento: por que o prazo sempre estoura</h1>
+<p class="promise">Por que uma equipe experiente estima 3 semanas para um trabalho que, nas últimas quatro vezes, levou de 5 a 9, e como trocar a lista de tarefas pelo histórico de casos parecidos.</p>
+
+<div class="fig"><svg viewBox="0 0 720 150" role="img" aria-label="Mapa: o ciclo de decisão da equipe, com a falácia do planejamento agindo sobre o julgamento"><defs><marker id="m5o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
+<rect class="bx" x="1" y="16" width="118" height="48" rx="4"/><text x="60" y="45" text-anchor="middle">Informação</text>
+<path class="ar" d="M122 40 L146 40" marker-end="url(#m5o)"/>
+<rect class="bx" x="151" y="16" width="118" height="48" rx="4"/><text x="210" y="45" text-anchor="middle">Julgamento</text>
+<path class="ar" d="M272 40 L296 40" marker-end="url(#m5o)"/>
+<rect class="bx" x="301" y="16" width="118" height="48" rx="4"/><text x="360" y="45" text-anchor="middle">Decisão</text>
+<path class="ar" d="M422 40 L446 40" marker-end="url(#m5o)"/>
+<rect class="bx" x="451" y="16" width="118" height="48" rx="4"/><text x="510" y="45" text-anchor="middle">Resultado</text>
+<path class="ar" d="M572 40 L596 40" marker-end="url(#m5o)"/>
+<rect class="bx" x="601" y="16" width="118" height="48" rx="4"/><text x="660" y="45" text-anchor="middle">Revisão</text>
+<path d="M210 66 L210 96" stroke="var(--sand)" stroke-width="2"/>
+<rect class="hl" x="90" y="96" width="240" height="50" rx="4"/><text x="210" y="117" text-anchor="middle" class="th">Falácia do planejamento</text><text x="210" y="136" text-anchor="middle" class="sm">visão de dentro</text>
+</svg></div>
+
+<section>
+<h2 style="--c:var(--blue)"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>1 · Cenário</h2>
+<h3>A loja Vento vai trocar de provedor de pagamento</h3>
+<p>A cena desta aula é fictícia; a pesquisa citada nas seções 3 a 5 é real. O contrato da loja Vento com o provedor de pagamento atual vence daqui a 5 semanas. Marta, gerente de produto, pergunta à equipe quanto tempo leva migrar o checkout para o provedor novo. Lia, a tech lead, reúne Rafa e os outros desenvolvedores, e eles quebram o trabalho em tarefas:</p>
+<div class="tw"><table>
+<tr><th>Tarefa</th><th class="m">Dias úteis</th></tr>
+<tr><td>Integrar a API de cobrança do provedor novo</td><td class="m">4</td></tr>
+<tr><td>Receber os webhooks de confirmação de pagamento</td><td class="m">2</td></tr>
+<tr><td>Estornos e cancelamentos</td><td class="m">2</td></tr>
+<tr><td>Testes ponta a ponta do checkout</td><td class="m">3</td></tr>
+<tr><td>Homologação com o provedor</td><td class="m">2</td></tr>
+<tr><td>Virada gradual: 10%, 50%, 100% dos pedidos</td><td class="m">2</td></tr>
+<tr><th>Total</th><th class="m">15 dias = 3 semanas</th></tr>
+</table></div>
+<p>A lista é cuidadosa, cada número foi discutido, e sobram 2 semanas de folga antes do contrato vencer. Marta avisa a diretoria: <q>migração em 3 semanas</q>.</p>
+</section>
+
+<section>
+<h2 style="--c:var(--amber)"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></span>2 · O que quebra</h2>
+<h3>Sete semanas depois, a migração termina</h3>
+<p>Semana 1: a API de cobrança anda bem. Semana 2: o provedor exige um questionário de segurança antes de liberar a homologação, e a resposta demora 9 dias. Semana 3: os webhooks chegam fora de ordem e às vezes em duplicidade, e um pedido aparece como pago duas vezes. Semana 4: o provedor novo não faz estorno parcial do jeito que o checkout da Vento usa. Nenhum desses problemas estava na lista. O contrato antigo vence, a Vento paga um mês extra, e a migração só termina na <strong>semana 7</strong>.</p>
+<p>Na retrospectiva, Rafa abre o histórico do Jira. A equipe já tinha feito quatro integrações parecidas no checkout (números fictícios):</p>
+<div class="fig"><svg viewBox="0 0 720 222" role="img" aria-label="Estimativa de 3 semanas comparada com as quatro integrações anteriores: 5, 6, 7 e 9 semanas">
+<text x="150" y="35" text-anchor="end">Plano da migração</text>
+<rect x="170" y="20" width="156" height="22" rx="4" class="band"/><text x="334" y="36" class="mono">3</text>
+<text x="150" y="75" text-anchor="end" class="sm">Pix</text>
+<rect x="170" y="60" width="260" height="22" rx="4" fill="var(--sand-bg)" stroke="var(--back)"/><text x="438" y="76" class="mono backt">5</text>
+<text x="150" y="107" text-anchor="end" class="sm">Antifraude</text>
+<rect x="170" y="92" width="364" height="22" rx="4" fill="var(--sand-bg)" stroke="var(--back)"/><text x="542" y="108" class="mono backt">7</text>
+<text x="150" y="139" text-anchor="end" class="sm">Cálculo de frete</text>
+<rect x="170" y="124" width="312" height="22" rx="4" fill="var(--sand-bg)" stroke="var(--back)"/><text x="490" y="140" class="mono backt">6</text>
+<text x="150" y="171" text-anchor="end" class="sm">Boleto</text>
+<rect x="170" y="156" width="468" height="22" rx="4" fill="var(--sand-bg)" stroke="var(--back)"/><text x="646" y="172" class="mono backt">9</text>
+<path class="axis" d="M170 192 L690 192"/>
+<g class="sm mono" text-anchor="middle"><text x="170" y="212">0</text><text x="274" y="212">2</text><text x="378" y="212">4</text><text x="482" y="212">6</text><text x="586" y="212">8</text><text x="690" y="212">10 sem.</text></g>
+</svg></div>
+<p>A estimativa de 3 semanas ficou abaixo até da integração mais rápida que a equipe já tinha feito. E ninguém escondeu esses números: estavam no Jira, e Lia participou de três daquelas integrações. Quando alguém lembra do boleto, Rafa responde: <q>aquilo foi porque o provedor mudou a API no meio do projeto, foi azar</q>.</p>
+</section>
+
+<section>
+<h2 style="--c:var(--teal)"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>3 · Por que quebra</h2>
+<h3>A lista só contém o que a equipe já sabe</h3>
+<p>A equipe construiu a estimativa contando a história do plano: primeiro a API, depois os webhooks, depois os testes. Cada passo da história é razoável. Mas a lista só tem as tarefas que já são conhecidas no primeiro dia. O questionário de segurança, os webhooks duplicados e o estorno parcial não estavam lá porque ninguém sabia deles ainda.</p>
+<p>As quatro integrações anteriores também tiveram surpresas, cada uma diferente. Nenhuma surpresa isolada era previsível; que alguma surpresa aconteceria era quase certo. Os números 5, 6, 7 e 9 já trazem essas surpresas embutidas. A lista de tarefas não traz nenhuma.</p>
+<p>Buehler, Griffin e Ross (1994) gravaram estudantes pensando em voz alta enquanto estimavam quando terminariam um trabalho da faculdade (Estudo 3). Em média, 74% dos pensamentos eram sobre cenários futuros e só 7% sobre experiências passadas relevantes. 71% eram sobre como executar o plano, e só 3% sobre possíveis obstáculos.</p>
+<p>O mesmo estudo explica a frase do Rafa. Quando os participantes lembravam de um atraso próprio, atribuíam a causa a fatores mais externos, passageiros e específicos do que quando explicavam o atraso de um amigo. <q>Foi azar, o provedor mudou a API</q> transforma o boleto num caso que não conta. Feito isso para cada projeto atrasado, não sobra histórico nenhum.</p>
+<p>Pedir o pior cenário também não resolve, porque o pior cenário é imaginado a partir do mesmo plano. No Estudo 1 dos autores, menos da metade dos estudantes (48,7%) terminou até a data que eles mesmos tinham dado para o caso de <q>tudo dar o mais errado possível</q>.</p>
+</section>
+
+<section>
+<h2 style="--c:var(--purple)"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></svg></span>4 · O nome</h2>
+<h3>Isso se chama falácia do planejamento</h3>
+<p>Daniel Kahneman e Amos Tversky deram o nome em 1979. Buehler, Griffin e Ross (1994) a descrevem como <q>a tendência de manter a crença confiante de que o próprio projeto vai seguir o plano, mesmo sabendo que a grande maioria dos projetos parecidos atrasou</q> (tradução livre). É o que aconteceu com a Vento: a equipe conhecia o histórico e mesmo assim confiou na lista.</p>
+<p>Kahneman e Tversky separam dois tipos de informação para prever um prazo:</p>
+<ul>
+<li><strong>informação singular</strong>: os detalhes deste caso. A lista de tarefas da migração.</li>
+<li><strong>informação distribucional</strong>: quanto tempo levaram casos parecidos, a <strong>taxa-base</strong>. As 5, 6, 7 e 9 semanas.</li>
+</ul>
+<p>Quem estima só com a informação singular adota a <strong>visão de dentro</strong>: trata o projeto como único e imagina como vai executá-lo. Quem usa a distribuição adota a <strong>visão de fora</strong>: trata o projeto como mais um de uma classe. Lovallo e Kahneman (2003), citados por Flyvbjerg (2006), atribuem a falácia justamente a essa visão de dentro: olhar as partes do plano, e não os resultados de ações parecidas já concluídas.</p>
+<p>O estudo de referência é o das monografias. Buehler, Griffin e Ross entrevistaram por telefone 37 estudantes de psicologia da Universidade de Waterloo no último semestre da monografia. Os prazos médios são dos 33 que entregaram dentro do período acompanhado; os percentuais, dos 37:</p>
+<div class="tw"><table>
+<tr><th>Pergunta feita ao estudante</th><th class="m">Previsto</th><th class="m">Real</th><th class="m">Entregou até a data</th></tr>
+<tr><td>Melhor estimativa</td><td class="m">33,9 dias</td><td class="m">55,5 dias</td><td class="m bad">29,7%</td></tr>
+<tr><td>Se tudo der o mais certo possível</td><td class="m">27,4 dias</td><td class="m">55,5 dias</td><td class="m bad">10,8%</td></tr>
+<tr><td>Se tudo der o mais errado possível</td><td class="m">48,6 dias</td><td class="m">55,5 dias</td><td class="m bad">48,7%</td></tr>
+</table></div>
+<p>Há um detalhe importante: as estimativas tinham forte correlação com o tempo real (r = 0,77). Quem previa mais tempo de fato levava mais. A lista não é inútil; ela erra sempre para o mesmo lado.</p>
+<p>Kahneman viveu isso em primeira pessoa, num relato que Flyvbjerg (2006) reproduz. Uma equipe que montava um currículo escolar em Israel estimou de 18 a 30 meses. Perguntado sobre equipes parecidas, um especialista do próprio grupo lembrou que cerca de 40% tinham desistido, e que nenhuma das outras levou menos de 7 anos nem mais de 10. A equipe seguiu em frente e terminou 8 anos depois.</p>
+<p>A ligação com a <a href="../02-ancoragem/lesson.html">Aula 2</a>: a soma da lista vira a âncora, e os ajustes a partir dela ficam curtos demais.</p>
+</section>
+
+<section>
+<h2 style="--c:var(--green)"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span>5 · Como resolver</h2>
+<h3>Começar pela classe de referência, não pela lista</h3>
+<p>A correção se chama <strong>previsão por classe de referência</strong> (<em>reference class forecasting</em>). Flyvbjerg (2006) a descreve em três passos:</p>
+<ol>
+<li>identificar uma classe de projetos passados parecidos, ampla o bastante para ter dados e estreita o bastante para ser comparável;</li>
+<li>montar a distribuição de resultados dessa classe;</li>
+<li>comparar o projeto atual com a distribuição para chegar ao resultado mais provável.</li>
+</ol>
+<p>Na próxima migração, Lia faz isso antes de abrir a lista de tarefas:</p>
+<div class="fig"><svg viewBox="0 0 720 150" role="img" aria-label="Classe de referência, distribuição, ajuste e registro, com o registro alimentando a próxima classe">
+<defs><marker id="m5r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker><marker id="m5b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahb" d="M0 0L10 5L0 10z"/></marker></defs>
+<rect class="bx" x="1" y="14" width="160" height="62" rx="4"/><text x="81" y="40" text-anchor="middle">1 · Classe</text><text x="81" y="60" text-anchor="middle" class="sm">integrações no checkout</text>
+<path class="ar" d="M164 45 L184 45" marker-end="url(#m5r)"/>
+<rect class="bx" x="187" y="14" width="160" height="62" rx="4"/><text x="267" y="40" text-anchor="middle">2 · Distribuição</text><text x="267" y="60" text-anchor="middle" class="sm mono">5 · 6 · 7 · 9 sem.</text>
+<path class="ar" d="M350 45 L370 45" marker-end="url(#m5r)"/>
+<rect class="hl" x="373" y="14" width="160" height="62" rx="4"/><text x="453" y="40" text-anchor="middle" class="th">3 · Ajuste</text><text x="453" y="60" text-anchor="middle" class="sm">só com evidência</text>
+<path class="ar" d="M536 45 L556 45" marker-end="url(#m5r)"/>
+<rect class="bx" x="559" y="14" width="160" height="62" rx="4"/><text x="639" y="40" text-anchor="middle">Registro</text><text x="639" y="60" text-anchor="middle" class="sm">estimado × real</text>
+<path class="arb" d="M639 78 L639 112 L81 112 L81 81" marker-end="url(#m5b)"/>
+<text x="360" y="134" text-anchor="middle" class="sm">o real de hoje entra na classe da próxima estimativa</text>
+</svg></div>
+<p>Com a classe de quatro integrações, a mediana é 6,5 semanas e o intervalo vai de 5 a 9. Quatro casos são poucos para estatística; ainda assim, é a mesma distribuição aproximada que o especialista de Kahneman montou de memória, e ela já diz que 3 semanas está fora do que a equipe já conseguiu. Lia então pergunta o que faz este projeto diferente da classe, e só aceita respostas com evidência (<q>já usamos esse provedor no Pix</q>), não com esperança (<q>dessa vez a gente conhece melhor</q>). A previsão que vai para Marta: <q>6 a 7 semanas; para compromisso com contrato, 9</q>. A lista de tarefas continua útil, agora para organizar o trabalho, não para dar o prazo.</p>
+<p>Flyvbjerg mostra a mesma lógica em escala de governo. Desde 2004, o Departamento de Transportes do Reino Unido aplica sobre o orçamento de grandes obras de transporte um acréscimo tirado da distribuição de estouros de obras parecidas. Para estradas, com base em 172 obras concluídas: 15% para 50% de chance de não estourar, 32% para 80% de chance. No bonde de Edimburgo, o plano previa £255 milhões mais 25% de reserva, cerca de £320 milhões; aplicando os acréscimos da classe, a consultoria Ove Arup calculou £400 milhões no percentil 80, o valor com 80% de chance de não ser estourado.</p>
+<p>Duas práticas do estudo de Buehler, Griffin e Ross completam a correção:</p>
+<ul>
+<li><strong>Ligar o passado ao plano, não só lembrar dele.</strong> No Estudo 4, quem apenas recordou trabalhos anteriores antes de estimar continuou otimista. Quem também respondeu <q>se você terminar como costuma terminar, quando seria?</q> e escreveu um cenário plausível baseado nesse passado deixou de subestimar em média: 60,0% terminaram no prazo previsto, contra 38,1% de quem só recordou e 29,3% do grupo de controle.</li>
+<li><strong>Pedir a estimativa a quem está de fora.</strong> No Estudo 5, observadores que previam o prazo de outra pessoa citaram o histórico dela em 48,0% dos casos; as próprias pessoas, em 2,4%. Os observadores erraram para o outro lado, superestimando o prazo. Por isso a estimativa de fora serve de contraponto à de dentro, não de substituta.</li>
+</ul>
+<div class="tw"><table>
+<tr><th>Parte do problema</th><th>O que a remove</th></tr>
+<tr><td>A estimativa nasce da história do plano</td><td>Começar pela <strong>classe de referência</strong>, antes da lista</td></tr>
+<tr><td>As surpresas desconhecidas não estão na lista</td><td>A <strong>distribuição</strong> dos reais, que já traz as surpresas embutidas</td></tr>
+<tr><td><q>Aquele atrasou por azar</q> tira casos da conta</td><td><strong>Ajustar só com evidência</strong> de que este projeto é diferente</td></tr>
+<tr><td>Lembrar do passado sem usá-lo</td><td>Perguntar <q>se terminar como costumamos terminar, quando seria?</q></td></tr>
+<tr><td>Não existe histórico para consultar</td><td><strong>Registrar estimado × real</strong> em todo projeto</td></tr>
+</table></div>
+<div class="key"><b>A ideia central</b>A lista de tarefas conta como o projeto vai andar se só acontecer o que já se sabe. O histórico de projetos parecidos conta como projetos assim andam de fato, com as surpresas incluídas. Comece pelo histórico, ajuste só com evidência, e registre o real para que a próxima estimativa tenha de onde partir.</div>
+</section>
+
+<section>
+<h2 style="--c:var(--purple)"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg></span>Termos</h2>
+<dl>
+<dt>Falácia do planejamento</dt><dd>Tendência a prever que o próprio projeto vai terminar mais cedo do que terminaram projetos parecidos, mesmo conhecendo esse histórico.<span class="avoid">Evite: “otimismo” sozinho (a falácia junta otimismo sobre o caso atual com uma visão realista do histórico) e “erro de estimativa” (erro pode ir para qualquer lado; este vai sempre para o mesmo).</span></dd>
+<dt>Visão de dentro</dt><dd>Prever a partir dos detalhes do caso atual: seu plano, seus recursos, seus obstáculos conhecidos.<span class="avoid">Evite: “estimativa detalhada” como sinônimo de estimativa boa.</span></dd>
+<dt>Visão de fora</dt><dd>Prever a partir dos resultados de uma classe de casos parecidos, ignorando de início os detalhes do caso atual.<span class="avoid">Evite: “opinião de fora” (não é a opinião de outra pessoa, é o dado de outros projetos).</span></dd>
+<dt>Informação singular</dt><dd>Informação sobre o caso específico que está sendo previsto.</dd>
+<dt>Informação distribucional</dt><dd>Informação sobre como terminaram casos parecidos: o histórico, a taxa-base.<span class="avoid">Evite: “experiência” (experiência lembrada sem números não é distribuição).</span></dd>
+<dt>Taxa-base</dt><dd>A frequência ou o valor típico de um resultado numa classe de casos, antes de olhar os detalhes do caso atual.</dd>
+<dt>Classe de referência</dt><dd>O conjunto de projetos passados escolhido como comparável ao atual.<span class="avoid">Evite: “benchmark” (sugere comparar com o melhor do mercado, não com casos parecidos).</span></dd>
+<dt>Previsão por classe de referência</dt><dd>Método em três passos: escolher a classe, montar a distribuição dos resultados, posicionar o projeto atual nela.</dd>
+<dt>Deturpação estratégica</dt><dd>Estimativa otimista dada de propósito, para aprovar um projeto. Flyvbjerg a separa do viés, que acontece sem intenção.<span class="avoid">Evite: tratar todo prazo estourado como má-fé.</span></dd>
+<dt>Percentil</dt><dd>O valor abaixo do qual fica uma dada parte dos casos. No percentil 80, 80% dos projetos da classe ficaram dentro daquele valor.</dd>
+</dl>
+</section>
+
+<section>
+<h2 style="--c:var(--blue)"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></span>Verifique</h2>
+<div class="q"><p class="ask">Rafa estima em 2 dias a nova tela de cupons de desconto, somando quatro subtarefas. As três últimas telas parecidas que ele fez levaram 4, 5 e 4 dias. O que a visão de fora sugere?</p>
+<button class="opt" data-why="A lista só inclui o que Rafa já sabe hoje. É justamente a visão de dentro.">Manter 2 dias, porque a lista está detalhada</button>
+<button class="opt" data-right data-why="A classe de referência são as três telas parecidas, e a distribuição dela fica entre 4 e 5 dias. É dali que a estimativa parte; só evidência concreta justifica ficar abaixo.">Partir de 4 a 5 dias e só baixar com evidência de que esta tela é mais simples</button>
+<button class="opt" data-why="Uma margem fixa ainda parte da lista. Aqui ela dá 3 dias, abaixo de todos os casos anteriores.">Somar 50% de margem aos 2 dias</button>
+<div class="why" aria-live="polite"></div></div>
+
+<div class="q"><p class="ask">Para se proteger, Marta pede à equipe uma estimativa de pior caso para a próxima migração, além da normal. Isso resolve?</p>
+<button class="opt" data-why="O pior caso também é imaginado a partir do plano.">Sim, o pior caso cobre as surpresas</button>
+<button class="opt" data-right data-why="No Estudo 1 de Buehler, Griffin e Ross, menos da metade (48,7%) terminou até a data de pior caso. O pior caso imaginado ainda é visão de dentro; falta olhar a distribuição real dos casos parecidos.">Não totalmente: o pior caso imaginado ainda sai da história do plano</button>
+<button class="opt" data-why="O problema não é a quantidade de estimativas, é de onde elas vêm.">Sim, desde que a equipe faça três estimativas em vez de duas</button>
+<div class="why" aria-live="polite"></div></div>
+
+<div class="q"><p class="ask">Antes de estimar um novo relatório financeiro, a equipe relê a retrospectiva dos últimos relatórios, todos atrasados, e mantém a estimativa de 2 semanas. O que faltou?</p>
+<button class="opt" data-why="Ler mais retrospectivas é o mesmo passo, repetido.">Ler mais retrospectivas</button>
+<button class="opt" data-right data-why="No Estudo 4, só recordar o passado não mudou nada. O viés sumiu quando as pessoas responderam quando terminariam se terminassem como de costume e escreveram um cenário baseado nisso.">Ligar o passado à estimativa: “se terminarmos como de costume, quando seria?”</button>
+<button class="opt" data-why="Detalhar a lista aprofunda a visão de dentro.">Quebrar o relatório em tarefas menores</button>
+<div class="why" aria-live="polite"></div></div>
+
+<div class="q"><p class="ask">Lia vai estimar a integração com um novo provedor de frete. Qual classe de referência faz mais sentido?</p>
+<button class="opt" data-why="Ninguém fez essa integração antes, então a classe fica vazia: estreita demais.">Só integrações com esse mesmo provedor de frete</button>
+<button class="opt" data-why="Inclui projetos muito diferentes (redesenho de tela, migração de banco), então deixa de ser comparável: ampla demais.">Todos os projetos que a Vento já fez</button>
+<button class="opt" data-right data-why="É ampla o bastante para ter vários casos e estreita o bastante para que sejam comparáveis, o primeiro passo descrito por Flyvbjerg.">Integrações da Vento com serviços externos no checkout</button>
+<div class="why" aria-live="polite"></div></div>
+
+<div class="q"><p class="ask">Depois de ver a distribuição 5, 6, 7 e 9 semanas, Rafa diz: <q>Mas o boleto foi azar, tira ele da conta.</q> Como Lia deve responder?</p>
+<button class="opt" data-why="Cada projeto atrasado tem seu “azar” específico. Tirar um por um apaga a distribuição.">Tirar o boleto, porque foi um caso atípico</button>
+<button class="opt" data-right data-why="Atribuir atrasos próprios a causas externas e passageiras é o padrão que Buehler, Griffin e Ross encontraram. Os imprevistos fazem parte da distribuição; o caso só sai se houver evidência de que a causa não existe mais.">Manter o boleto: imprevistos assim são justamente o que a distribuição captura</button>
+<button class="opt" data-why="Isso troca um dado ruim por uma média que inclui o próprio viés.">Substituir o boleto pela estimativa original dele</button>
+<div class="why" aria-live="polite"></div></div>
+</section>
+
+<section class="sources">
+<h2 style="--c:var(--sand)"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></span>Fontes</h2>
+<ul>
+<li><a href="https://bear.warrington.ufl.edu/brenner/mar7588/Papers/buehler-et-al-1994.pdf">Exploring the “Planning Fallacy”: Why People Underestimate Their Task Completion Times</a>, Roger Buehler, Dale Griffin e Michael Ross, <em>Journal of Personality and Social Psychology</em> 67(3), 366–381, 1994. Os cinco estudos citados aqui: monografias, pensar em voz alta, ligar o passado ao plano e observadores. <span class="tag">próximo: leia</span></li>
+<li><a href="https://arxiv.org/abs/1302.3642">From Nobel Prize to Project Management: Getting Risks Right</a>, Bent Flyvbjerg, <em>Project Management Journal</em> 37(3), 5–15, 2006. Os três passos da previsão por classe de referência, o relato do currículo de Kahneman, os acréscimos do Reino Unido e o bonde de Edimburgo. Resume Kahneman e Tversky (1979) e Lovallo e Kahneman (2003).</li>
+</ul>
+</section>
+<nav class="pager"><a href="../04-vies-de-confirmacao/lesson.html">← Aula 4: Viés de confirmação</a><a href="../index.html">Índice</a><a href="../06-custo-irrecuperavel/lesson.html">Aula 6: Custo irrecuperável →</a></nav>
+</main>
+<script>document.querySelectorAll('.q').forEach(function(q){
+  var why=q.querySelector('.why'),opts=q.querySelectorAll('.opt'),right=q.querySelector('.opt[data-right]');
+  why.textContent='Resposta: '+right.textContent+' — '+right.dataset.why;
+  opts.forEach(function(b){b.addEventListener('click',function(){
+    opts.forEach(function(o){o.classList.remove('right','wrong')});
+    var ok=b.hasAttribute('data-right');
+    b.classList.add(ok?'right':'wrong');
+    why.textContent=(ok?'Isso. ':'Ainda não. ')+b.dataset.why;
+    q.classList.add('done');
+  })});
+});</script>
+</body>
+</html>

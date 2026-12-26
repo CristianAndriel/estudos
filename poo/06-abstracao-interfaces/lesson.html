@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Abstração e interfaces em C# · POO 6/7</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FFFFFF;--subtle:#F5F7F9;
+  --ink:#1B2632;--body:#263444;--muted:#4A5D72;--faint:#677A8E;
+  --line:#E3E8ED;--line2:#CBD3DB;
+  --sand-bg:#FCFAF7;--sand-bd:#E6D5C1;--sand-ink:#5B4630;
+  --acc:#5A4BD1;--acc-bg:#ECEAFB;
+  --ok:#2F8A5B;--ok-bg:#E3F3EA;--bad:#B83A31;--bad-bg:#FBE6E3;
+  --focus:#3767A8;
+  --blue:#3767A8;--amber:#B87A12;--purple:#5A4BD1;--green:#2F8A5B;--teal:#0E7C86;--sandc:#8A6A3F;
+  --out:#3767A8;--back:#C9A96E;--err:#B83A31;
+  --code-bg:#0F161E;--code-ink:#D9DFE5;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--body);font:16px/1.65 Onest,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:48px 16px 80px}
+h1{font-weight:700;font-size:clamp(24px,3.4vw,30px);line-height:1.2;letter-spacing:-0.03em;color:var(--ink);text-wrap:balance;margin:0 0 10px}
+.promise{color:var(--muted);font-size:17px;margin:0 0 24px}
+section{margin:52px 0 0}
+.sh{display:flex;align-items:center;gap:10px;margin:0 0 8px}
+.sh .ic{width:26px;height:26px;flex:none;border-radius:4px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 12%,transparent);color:var(--c)}
+.sh .ic svg{width:16px;height:16px}
+.sh .lbl{font:600 12px/1 Oxanium,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--c)}
+h2{font-weight:600;font-size:20px;letter-spacing:-0.03em;line-height:1.3;color:var(--ink);text-wrap:balance;margin:0 0 12px}
+h3{font-weight:600;font-size:16px;color:var(--ink);margin:24px 0 8px}
+p{margin:0 0 14px}
+ul,ol{margin:0 0 14px;padding-left:22px}
+li{margin:4px 0}
+a{color:var(--focus)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+strong{font-weight:600;color:var(--ink)}
+code{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:.88em;background:var(--subtle);border:1px solid var(--line);border-radius:4px;padding:0 4px;font-variant-numeric:tabular-nums}
+pre{background:var(--code-bg);color:var(--code-ink);border-radius:4px;padding:16px 18px;margin:0 0 16px;overflow-x:auto;font:13.5px/1.6 "JetBrains Mono",ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}
+pre code{background:none;border:0;padding:0;font-size:inherit;color:inherit}
+pre .c{color:#8C9DB0}
+pre .e{color:#F0857B}
+pre .o{color:#7FD3A6}
+figure{margin:18px 0 22px}
+figure svg{display:block;width:100%;height:auto}
+.dia text{font-family:Onest,system-ui,sans-serif;font-size:13px;fill:var(--body)}
+.dia .m{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px}
+.dia .t{font-weight:600;fill:var(--ink)}
+.dia .s{fill:var(--muted);font-size:12px}
+.box{fill:var(--subtle);stroke:var(--line2);stroke-width:1}
+.hi{fill:var(--acc-bg);stroke:var(--acc);stroke-width:1.5}
+.dia .hi-t{fill:var(--acc);font-weight:600}
+.bad-box{fill:var(--bad-bg);stroke:var(--err);stroke-width:1}
+.ok-box{fill:var(--ok-bg);stroke:var(--ok);stroke-width:1}
+.dia .bad-t{fill:var(--bad)}
+.dia .ok-t{fill:var(--ok)}
+.zone{fill:none;stroke:var(--line2);stroke-dasharray:4 4}
+.a-out{stroke:var(--out);stroke-width:1.6;fill:none;marker-end:url(#mk-out)}
+.a-back{stroke:var(--back);stroke-width:1.6;fill:none;marker-end:url(#mk-back)}
+.a-err{stroke:var(--err);stroke-width:1.6;fill:none;marker-end:url(#mk-err)}
+.a-dim{stroke:var(--faint);stroke-width:1.2;fill:none;stroke-dasharray:4 3;marker-end:url(#mk-dim)}
+table{border-collapse:collapse;width:100%;margin:0 0 18px;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--subtle);font-weight:500;color:var(--ink)}
+td.m,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13px;font-variant-numeric:tabular-nums}
+td.bad{color:var(--bad);background:var(--bad-bg)}
+td.ok{color:var(--ok);background:var(--ok-bg)}
+.tbl{overflow-x:auto}
+.key{background:var(--sand-bg);border:1px solid var(--sand-bd);border-radius:4px;padding:16px 18px;margin:20px 0}
+.key .kt{font-weight:600;color:var(--sand-ink);margin:0 0 6px}
+.key p:last-child{margin:0}
+.fix{border:1px solid var(--line);border-radius:4px;padding:12px 16px;margin:0 0 12px}
+.fix p:last-child{margin:0}
+.removes{color:var(--ok);font-weight:500}
+dl.terms{margin:0}
+dl.terms dt{color:var(--acc);font-weight:500;margin:16px 0 2px}
+dl.terms dd{margin:0}
+dl.terms .avoid{color:var(--faint);font-size:14px}
+.q{border:1px solid var(--line);border-radius:4px;padding:16px 18px;margin:0 0 16px}
+.q .qt{font-weight:500;color:var(--ink)}
+.q pre{margin:0 0 8px}
+.opt{display:block;width:100%;text-align:left;font:500 15px/1.45 Onest,system-ui,sans-serif;color:var(--body);background:var(--bg);border:1px solid var(--line2);border-radius:4px;padding:10px 14px;margin:8px 0 0;cursor:pointer}
+.opt:hover{background:var(--subtle)}
+.opt code{font-size:.85em}
+.opt.right{border-color:var(--ok);background:var(--ok-bg);color:var(--ok)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}
+.q.done .opt{cursor:default}
+.why{display:none;margin:12px 0 0;padding:12px 14px;background:var(--subtle);border:1px solid var(--line);border-radius:4px}
+.why p:last-child{margin:0}
+.q.done .why{display:block}
+.src li{margin:8px 0}
+.next{display:inline-block;font:500 12px/1 Onest,system-ui,sans-serif;color:var(--focus);border:1px solid var(--focus);border-radius:4px;padding:3px 6px;margin-left:6px;vertical-align:1px}
+nav.series{display:flex;justify-content:space-between;gap:16px;margin:56px 0 0;padding:16px 0 0;border-top:1px solid var(--line);font-size:15px}
+nav.series a{text-decoration:none}
+nav.series a:hover{text-decoration:underline}
+@media print{
+  main{padding:0;max-width:none}
+  .why{display:block}
+  .opt[data-ok]{border-color:var(--ok);background:var(--ok-bg);color:var(--ok)}
+  figure,pre,.q{break-inside:avoid}
+  nav.series{display:none}
+  pre{white-space:pre-wrap}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <marker id="mk-out" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3767A8"/></marker>
+    <marker id="mk-back" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#C9A96E"/></marker>
+    <marker id="mk-err" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B83A31"/></marker>
+    <marker id="mk-dim" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#677A8E"/></marker>
+  </defs>
+  <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></symbol>
+  <symbol id="i-wrench" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.940l-3.76 3.76z"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+</svg>
+<main>
+<h1>Abstração e interfaces</h1>
+<p class="promise">Como testar o saque sem disparar um e-mail de verdade, e trocar e-mail por SMS sem abrir a classe do caixa.</p>
+
+<figure class="dia" role="img" aria-label="Mapa: o Caixa depende só da interface INotificador. Três classes implementam essa interface: EmailNotificador, SmsNotificador e NotificadorFalso, usado nos testes.">
+<svg viewBox="0 0 720 200">
+  <rect class="box" x="20" y="75" width="160" height="50" rx="4"/>
+  <text class="m t" x="100" y="105" text-anchor="middle">Caixa</text>
+  <rect class="hi" x="250" y="75" width="170" height="50" rx="4"/>
+  <text class="m hi-t" x="335" y="105" text-anchor="middle">INotificador</text>
+  <rect class="box" x="500" y="10" width="200" height="44" rx="4"/>
+  <text class="m" x="600" y="37" text-anchor="middle">EmailNotificador</text>
+  <rect class="box" x="500" y="78" width="200" height="44" rx="4"/>
+  <text class="m" x="600" y="105" text-anchor="middle">SmsNotificador</text>
+  <rect class="box" x="500" y="146" width="200" height="44" rx="4"/>
+  <text class="m" x="600" y="173" text-anchor="middle">NotificadorFalso</text>
+  <path class="a-out" d="M180 100 L248 100"/>
+  <path class="a-dim" d="M500 34 L422 88"/>
+  <path class="a-dim" d="M500 100 L422 100"/>
+  <path class="a-dim" d="M500 166 L422 112"/>
+</svg>
+</figure>
+
+<section>
+<div class="sh" style="--c:var(--blue)"><span class="ic"><svg><use href="#i-pin"/></svg></span><span class="lbl">1 · Cenário</span></div>
+<h2>O caixa saca e avisa o cliente por e-mail</h2>
+<p>O caixa eletrônico é uma classe de serviço: recebe uma <code>Conta</code> (lições 1 a 5), executa o saque e avisa o titular. A primeira versão escreve o aviso do jeito mais direto:</p>
+<pre><code>public class Caixa
+{
+    private readonly EmailService _email = new();   <span class="c">// conecta num servidor SMTP</span>
+
+    public void Sacar(Conta conta, decimal valor)
+    {
+        conta.Sacar(valor);
+        _email.Enviar(conta.Titular, $"Saque de R$ {valor} realizado");
+    }
+}</code></pre>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--amber)"><span class="ic"><svg><use href="#i-alert"/></svg></span><span class="lbl">2 · O que quebra</span></div>
+<h2>O teste falha por causa do e-mail, e o SMS exige mexer no caixa</h2>
+<p>Alguém escreve um teste para a regra do saque e o põe no pipeline de integração contínua (CI):</p>
+<pre><code>[Fact]
+public void Sacar_ComSaldo_DiminuiSaldo()
+{
+    var conta = new ContaCorrente("Ana", 1000m);
+    new Caixa().Sacar(conta, 100m);
+    Assert.Equal(900m, conta.Saldo);
+}</code></pre>
+<div class="tbl"><table>
+<tr><th>Passo</th><th>Na máquina do dev</th><th>No servidor de CI</th></tr>
+<tr><td class="m">conta.Sacar(100m)</td><td class="ok">saldo 900</td><td class="ok">saldo 900</td></tr>
+<tr><td class="m">_email.Enviar(…)</td><td class="bad">e-mail real enviado para a Ana</td><td class="bad">exceção: SMTP inacessível</td></tr>
+<tr><td>Resultado</td><td>passa, com efeito colateral</td><td class="bad">falha, com a regra correta</td></tr>
+</table></div>
+<p>Depois, o banco pede SMS para quem não tem e-mail. O único jeito é abrir <code>Caixa</code> e acrescentar um <code>if (cliente.PrefereSms) … else …</code>. O WhatsApp do ano que vem vai pedir outro <code>else</code>.</p>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--teal)"><span class="ic"><svg><use href="#i-search"/></svg></span><span class="lbl">3 · Por que quebra</span></div>
+<h2>O caixa depende de <em>como</em> se avisa, não de <em>que</em> se avisa</h2>
+<p>O <code>Caixa</code> precisa de "alguém que avise o cliente". Mas o código diz "preciso exatamente de <code>EmailService</code>, e eu mesmo o crio". A documentação do .NET lista o custo desse tipo de dependência fixa no código:</p>
+<ul>
+<li><em>"To replace MessageWriter with a different implementation, you must modify the Worker class."</em> No nosso caso: SMS exige editar <code>Caixa</code>.</li>
+<li><em>"This implementation is difficult to unit test."</em> Não há como colocar um substituto no lugar do e-mail.</li>
+</ul>
+<p>O que falta é separar <strong>o que</strong> o caixa precisa (uma operação <code>Notificar</code>) de <strong>quem</strong> a executa (SMTP, operadora de SMS, uma lista em memória).</p>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--purple)"><span class="ic"><svg><use href="#i-tag"/></svg></span><span class="lbl">4 · O nome</span></div>
+<h2>Abstração, interface e inversão de dependência</h2>
+<p><strong>Abstração</strong> é depender do que algo faz, ignorando como faz. Em C#, a forma mais direta de escrever uma abstração é a <strong>interface</strong>: <em>"An interface defines a contract: a group of related methods, properties, events, and indexers that a class or struct must implement."</em></p>
+<p>O princípio de arquitetura que dá direção a isso é a <strong>inversão de dependência</strong>: <em>"The direction of dependency within the application should be in the direction of abstraction, not implementation details."</em> Junto com ele vem o das <strong>dependências explícitas</strong>: <em>"Methods and classes should explicitly require any collaborating objects they need in order to function correctly."</em></p>
+<div class="key">
+<p class="kt">Ideia-chave</p>
+<p>O <code>Caixa</code> passa a conhecer só o contrato <code>INotificador</code> e o recebe pronto no construtor. Quem monta o sistema escolhe a implementação: e-mail na produção, SMS para alguns clientes, uma lista em memória no teste.</p>
+</div>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--green)"><span class="ic"><svg><use href="#i-wrench"/></svg></span><span class="lbl">5 · Como se resolve</span></div>
+<h2>Um contrato, várias implementações, injetadas pelo construtor</h2>
+<pre><code>public interface INotificador
+{
+    void Notificar(string titular, string mensagem);
+}
+
+public class EmailNotificador : INotificador
+{
+    public void Notificar(string titular, string mensagem) { <span class="c">/* SMTP */</span> }
+}
+
+public class SmsNotificador : INotificador
+{
+    public void Notificar(string titular, string mensagem) { <span class="c">/* API da operadora */</span> }
+}
+
+public class Caixa(INotificador notificador)        <span class="c">// construtor primário (lição 3)</span>
+{
+    public void Sacar(Conta conta, decimal valor)
+    {
+        conta.Sacar(valor);
+        notificador.Notificar(conta.Titular, $"Saque de R$ {valor} realizado");
+    }
+}</code></pre>
+<p>No teste, um substituto que só anota o que receberia:</p>
+<pre><code>class NotificadorFalso : INotificador
+{
+    public List&lt;string&gt; Enviadas { get; } = new();
+    public void Notificar(string titular, string mensagem) =&gt; Enviadas.Add(mensagem);
+}
+
+[Fact]
+public void Sacar_ComSaldo_DiminuiSaldoEAvisa()
+{
+    var falso = new NotificadorFalso();
+    var conta = new ContaCorrente("Ana", 1000m);
+
+    new Caixa(falso).Sacar(conta, 100m);
+
+    Assert.Equal(900m, conta.Saldo);     <span class="o">// passa em qualquer máquina</span>
+    Assert.Single(falso.Enviadas);       <span class="o">// e prova que o aviso foi pedido</span>
+}</code></pre>
+<p>Na aplicação, o contêiner de injeção de dependência do .NET entrega a implementação. Trocar de canal é trocar uma linha:</p>
+<pre><code>builder.Services.AddSingleton&lt;INotificador, EmailNotificador&gt;();
+<span class="c">// builder.Services.AddSingleton&lt;INotificador, SmsNotificador&gt;();</span></code></pre>
+
+<div class="fix"><p><strong><code>INotificador</code> no lugar de <code>EmailService</code>.</strong> <span class="removes">Remove do caixa o conhecimento do canal:</span> SMS e WhatsApp viram classes novas, e <code>Caixa</code> não é editado.</p></div>
+<div class="fix"><p><strong>Dependência recebida no construtor.</strong> <span class="removes">Remove o <code>new EmailService()</code> escondido:</span> a classe declara do que precisa, e quem a cria escolhe o quê.</p></div>
+<div class="fix"><p><strong><code>NotificadorFalso</code> no teste.</strong> <span class="removes">Remove o SMTP do teste:</span> ele roda no CI, não envia nada a ninguém e ainda verifica que o aviso foi pedido.</p></div>
+
+<h3>Classe abstrata: uma base que não pode ser instanciada</h3>
+<p>Na lição 5, <code>Conta.FecharMes()</code> era <code>virtual</code> e vazio, então um tipo novo podia simplesmente esquecer de defini-lo. Quando toda conta concreta <em>precisa</em> decidir, a base vira abstrata:</p>
+<pre><code>public abstract class Conta
+{
+    <span class="c">// Titular, Saldo, construtor protected, Creditar, Debitar...</span>
+    public abstract void FecharMes();      <span class="c">// sem corpo: cada derivada é obrigada a escrever</span>
+}
+
+public class ContaCorrente : Conta
+{
+    <span class="c">// construtor com : base(...)</span>
+    public override void FecharMes() { }   <span class="c">// decisão explícita: nada a fazer</span>
+}
+
+var c = new Conta("Ana", 10m);            <span class="e">// erro: não é possível criar instância de classe abstrata</span>
+class ContaInfantil : Conta { <span class="c">/* construtor, sem FecharMes */</span> }   <span class="e">// erro: não implementa FecharMes</span></code></pre>
+<p>Por isso os testes acima usam <code>ContaCorrente</code>. A Microsoft resume as regras: <em>"You can't create an instance of an abstract class"</em> e <em>"Non-abstract classes that derive from the abstract class must implement members marked as abstract."</em></p>
+
+<h3>Interface ou classe abstrata?</h3>
+<div class="tbl"><table>
+<tr><th></th><th>Interface</th><th>Classe abstrata</th></tr>
+<tr><td>Uma classe pode ter</td><td>várias (<code>: INotificador, IAuditavel</code>)</td><td>uma só, como qualquer base</td></tr>
+<tr><td>Guarda estado (campos de instância)?</td><td>não</td><td>sim</td></tr>
+<tr><td>Tem construtor?</td><td>não</td><td>sim</td></tr>
+<tr><td>Use quando</td><td>tipos sem parentesco compartilham uma <em>capacidade</em> (notificar)</td><td>tipos aparentados compartilham <em>estado e construtor</em> (titular, saldo)</td></tr>
+</table></div>
+<p>Desde o C# 8, uma interface pode trazer um corpo padrão para um membro (<em>default interface members</em>), mas continua sem campos de instância e sem construtor.</p>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--purple)"><span class="ic"><svg><use href="#i-book"/></svg></span><span class="lbl">Termos</span></div>
+<h2>Vocabulário da lição</h2>
+<dl class="terms">
+<dt>Abstração</dt><dd>Depender do que um componente faz, através de um contrato, sem conhecer como ele faz. <span class="avoid">Evite: "deixar genérico", que não diz qual contrato.</span></dd>
+<dt>Interface</dt><dd>Tipo que declara um contrato de membros que uma classe ou struct se compromete a implementar. Não pode ser instanciado.</dd>
+<dt>Implementar (uma interface)</dt><dd>Declarar <code>: INotificador</code> e fornecer todos os membros do contrato. <span class="avoid">Evite: "herdar a interface".</span></dd>
+<dt>Classe abstrata</dt><dd>Classe marcada <code>abstract</code>, feita para servir de base: não pode ser instanciada e pode ter membros sem corpo.</dd>
+<dt>Membro abstrato</dt><dd>Membro sem implementação que toda derivada não abstrata deve sobrescrever.</dd>
+<dt>Inversão de dependência</dt><dd>Princípio de que o código depende de abstrações, e não de detalhes de implementação.</dd>
+<dt>Injeção de dependência</dt><dd>Técnica de entregar a uma classe, de fora (em geral pelo construtor), as implementações de que ela precisa. <span class="avoid">Evite: "contêiner de DI", que é só a ferramenta que automatiza a técnica.</span></dd>
+<dt>Dublê de teste (fake)</dt><dd>Implementação simples de um contrato, usada no lugar da real durante um teste (<code>NotificadorFalso</code>).</dd>
+</dl>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--blue)"><span class="ic"><svg><use href="#i-help"/></svg></span><span class="lbl">Verifique</span></div>
+<h2>Aplique a um caso novo</h2>
+
+<div class="q">
+<p class="qt">1. <code>GeradorDeRelatorio</code> grava com <code>File.WriteAllText(@"C:\relatorios\mes.txt", …)</code> e o teste falha no CI, que roda em Linux. Qual mudança resolve?</p>
+<button class="opt">Trocar o caminho por <code>/tmp/mes.txt</code></button>
+<button class="opt" data-ok>Criar <code>IArmazenamento</code> com <code>Salvar(nome, conteudo)</code>, receber no construtor e usar um fake em memória no teste</button>
+<button class="opt">Marcar <code>GeradorDeRelatorio</code> como <code>abstract</code></button>
+<div class="why" aria-live="polite"><p>É o mesmo problema do e-mail: a classe depende de um detalhe de infraestrutura que ela mesma escolheu. Com um contrato injetado, o teste verifica o conteúdo sem tocar no disco.</p></div>
+</div>
+
+<div class="q">
+<p class="qt">2. <code>var n = new INotificador();</code> compila?</p>
+<button class="opt">Sim, cria um notificador vazio</button>
+<button class="opt" data-ok>Não: interface não pode ser instanciada</button>
+<div class="why" aria-live="polite"><p>Uma interface é só o contrato. O que se instancia é uma classe que o implementa: <code>new EmailNotificador()</code>.</p></div>
+</div>
+
+<div class="q">
+<p class="qt">3. <code>ContaPoupanca</code> já deriva de <code>Conta</code> e agora precisa ser "notificável" e "auditável". Como expressar isso?</p>
+<button class="opt"><code>class ContaPoupanca : Conta, Notificavel, Auditavel</code>, com duas classes base a mais</button>
+<button class="opt" data-ok><code>class ContaPoupanca : Conta, INotificavel, IAuditavel</code>, uma base e duas interfaces</button>
+<div class="why" aria-live="polite"><p>C# aceita uma só classe base direta, mas quantas interfaces você quiser. Capacidades transversais são o caso típico de interface.</p></div>
+</div>
+
+<div class="q">
+<p class="qt">4. <code>Conta</code> é <code>abstract</code> com <code>public abstract void FecharMes();</code>. O que acontece com <code>class ContaSalario : Conta { /* construtor, sem FecharMes */ }</code>?</p>
+<button class="opt">Compila, e <code>FecharMes</code> não faz nada</button>
+<button class="opt" data-ok>Erro de compilação: a derivada não abstrata precisa implementar <code>FecharMes</code></button>
+<div class="why" aria-live="polite"><p>É exatamente o que o <code>abstract</code> compra em relação ao <code>virtual</code> vazio: esquecer deixa de ser possível.</p></div>
+</div>
+</section>
+
+<section>
+<div class="sh" style="--c:var(--sandc)"><span class="ic"><svg><use href="#i-link"/></svg></span><span class="lbl">Fontes</span></div>
+<h2>Onde isto está escrito</h2>
+<ul class="src">
+<li><a href="https://learn.microsoft.com/en-us/dotnet/core/extensions/dependency-injection">Dependency injection</a>, Microsoft Learn. O exemplo <code>IMessageWriter</code>, os problemas da dependência fixa no código e o registro no contêiner. <span class="next">Leia a seguir</span></li>
+<li><a href="https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/types/interfaces">Interfaces</a>, Microsoft Learn. Contrato, várias interfaces por classe, membros padrão e quando preferir classe abstrata.</li>
+<li><a href="https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/abstract">abstract keyword</a>, referência do C#.</li>
+<li><a href="https://learn.microsoft.com/en-us/dotnet/architecture/modern-web-apps-azure/architectural-principles">Architectural principles</a>, Microsoft Learn. Inversão de dependência e dependências explícitas.</li>
+</ul>
+</section>
+
+<nav class="series" aria-label="Série POO">
+<a href="../05-polimorfismo/lesson.html">← 5 · Polimorfismo</a>
+<a href="../07-composicao/lesson.html">7 · Composição →</a>
+</nav>
+</main>
+<script>
+document.querySelectorAll('.q').forEach(function (q) {
+  var opts = q.querySelectorAll('.opt');
+  opts.forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (q.classList.contains('done')) return;
+      q.classList.add('done');
+      b.classList.add(b.hasAttribute('data-ok') ? 'right' : 'wrong');
+      var ok = q.querySelector('.opt[data-ok]');
+      if (ok) ok.classList.add('right');
+      opts.forEach(function (o) { o.setAttribute('aria-disabled', 'true'); });
+    });
+  });
+});
+</script>
+</body>
+</html>
